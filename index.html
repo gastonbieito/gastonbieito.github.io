@@ -319,6 +319,8 @@ html.oscuro .mini .teclas i{filter:saturate(.85) brightness(.85)}
 <footer><a href="ideas/">Profe</a><button type="button" id="cambiarCole" hidden>Cambiar de colegio</button></footer>
 <script src="datos.js"></script>
 <script src="config.js"></script>
+<script src="cine-datos.js"></script>
+<script src="cine.js"></script>
 <script>
 (function () {
   'use strict';
@@ -433,6 +435,7 @@ html.oscuro .mini .teclas i{filter:saturate(.85) brightness(.85)}
     setCrumbs([['Inicio', '#/'], [c.nombre, '#/' + c.id, escudo(c, 'ce')], [k.nombre, '#/' + c.id + '/' + k.id]]);
     app.innerHTML = '<h1 class="tit">' + escudo(c, 'te') + esc(c.nombre) + ' · ' + esc(k.nombre) + '</h1><p class="sub">' + esc(k.detalle) + ' · ' + plural(k.juegos.length) + ' · con las teclas 1 a ' + Math.min(9, k.juegos.length) + ' se abre cada juego</p><div class="grid games">' +
       k.juegos.map(function (j, i) { return card({ j: j, c: c, k: k }, { key: i < 9 ? String(i + 1) : '' }); }).join('') + '</div>';
+    if (window.cinePoner) cinePoner(app.querySelector('.grid.games'), c.id + '/' + k.id); // película de la clase, con contraseña (cine.js)
     document.title = c.nombre + ' ' + k.nombre + ' · Rincón Digital';
   }
 
