@@ -7,8 +7,8 @@ window.CINE = {
   "posterPelicula": "img/cine/tunel-pelicula.jpg",
   "posterTrailer": "img/cine/tunel-trailer.jpg",
   "iter": 250000,
-  "sal": "P+qAg+7kS5TZFx65fbwc0Q==",
-  "iv": "+ETldyEDCeL78rs+",
-  "datos": "TaNGgeGoxaC7hkhqULeKaf3+ohpTxDNpJuepHoRu7ev9QV4wGMdexEMbIIOw/9SWBAzLOJM9nEVlvYoHjHT6FaZq1tWAGJgg5x95CP6UkNLQa6+nhSipLj+V+wS7zT3bWaatkE5S1nGaXLdQUgY9KuS9mh+WrDtsp8bPLqk2VhM7bQ=="
+  "sal": "fY9Z9gt+6aKzv1eCCt73+g==",
+  "iv": "Cpq5etug1GGL4x/Y",
+  "datos": "gqoWFbgWofDtZ1IP6ELf9i/aBhMl1Muznd1JnacxFgCJToe/w25fgc8OUqLvAzVcU4mOVYOn5EaT35QQP1YwMxjG2163A87M3fGPc+vMQM08ynJNhe1KCbY3tjKWSLghqZVUy89ByGxBhbbh0dGMxUhXwDv7YfAWsU7THwQkyCS5Kw=="
  }
 };
