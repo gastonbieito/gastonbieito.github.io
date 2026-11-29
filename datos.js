@@ -23,6 +23,13 @@ window.JUEGOS = {
      "color": "#ffc93c",
      "juegos": [
       {
+       "slug": "pesca-teclas",
+       "titulo": "Pesca de teclas",
+       "desc": "Tirá la caña y pescá letras, números y palabras.",
+       "href": "j/pesca-teclas/",
+       "nuevo": "2026-11-30"
+      },
+      {
        "slug": "lumi2",
        "titulo": "Lumi y el faro dormido",
        "desc": "Encendé el faro: doble clic, teclado y caminos.",
