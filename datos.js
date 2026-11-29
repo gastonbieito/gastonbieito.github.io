@@ -137,6 +137,13 @@ window.JUEGOS = {
      "color": "#9b7bff",
      "juegos": [
       {
+       "slug": "cartero-chismoso",
+       "titulo": "El cartero chismoso",
+       "desc": "Mandá un secreto sin que Polilla lo lea.",
+       "href": "j/cartero-chismoso/",
+       "nuevo": "2026-11-30"
+      },
+      {
        "slug": "pensar-en-voz-alta",
        "titulo": "Pensar en voz alta",
        "desc": "Lola te entrevista: solo o en equipo.",

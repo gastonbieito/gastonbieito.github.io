@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El cartero chismoso</title>
+<style>
+:root{--f:"Trebuchet MS","Segoe UI",Verdana,system-ui,sans-serif;--osc:#2b2150;--vio:#7e5bc4;--am:#ffc857}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:var(--f);background:#f4efe6;color:#2b2150;user-select:none}
+button{font-family:var(--f);cursor:pointer}
+.pant{position:fixed;inset:0;display:none;flex-direction:column}
+.pant.on{display:flex}
+/* portada */
+#portada{align-items:center;justify-content:center;gap:14px;text-align:center;background:radial-gradient(circle at 50% 35%,#fff7e3,#f1e3c4)}
+#portada h1{font-size:clamp(40px,6vw,68px);line-height:1;color:var(--osc)}
+#portada h1 span{color:var(--vio)}
+#portada p{font-size:20px;max-width:640px;line-height:1.4}
+.big{font:800 24px var(--f);padding:14px 34px;border-radius:18px;border:none;background:var(--vio);color:#fff;box-shadow:0 6px 0 #4a3577;transition:transform .1s}
+.big:hover{transform:translateY(-2px)}.big:active{transform:translateY(3px);box-shadow:0 2px 0 #4a3577}
+.big.sec{background:#fff;color:var(--osc);border:3px solid var(--osc);box-shadow:0 5px 0 #b7aacc}
+/* mapa */
+#mapa{align-items:center;justify-content:center;gap:16px;background:#f4efe6;padding:20px}
+#mapa h2{font-size:34px}
+.misiones{display:grid;grid-template-columns:repeat(3,minmax(180px,250px));gap:16px}
+.mis{position:relative;background:#fff;border:4px solid var(--osc);border-radius:22px;padding:14px 12px 12px;text-align:center;box-shadow:0 6px 0 #c9bedb;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 17px var(--f);color:var(--osc)}
+.mis svg{width:74px;height:62px}
+.mis small{font-weight:400;font-size:14px;color:#5b5078}
+.mis .n{position:absolute;top:8px;left:12px;font-size:15px;color:#9b8fb5}
+.mis.hecha{border-color:#2f9e5b;box-shadow:0 6px 0 #a8dcb9}
+.mis.hecha::after{content:"✓";position:absolute;top:6px;right:12px;color:#2f9e5b;font-size:24px;font-weight:900}
+.mis.cerrada{opacity:.45;cursor:default;filter:grayscale(.8)}
+.mis:not(.cerrada):hover{transform:translateY(-3px)}
+#chusme{display:flex;align-items:center;gap:10px;font-size:17px}
+#chusme b{font-size:22px;color:#c2185b}
+/* juego */
+#juego{background:linear-gradient(#dff0ff 0,#eef7ff 58%,#f4efe6 58%)}
+#top{display:flex;align-items:center;gap:12px;padding:8px 14px 0}
+#top h3{font-size:20px;flex:1}
+#top .ch{font-size:15px;background:#fff;border:2px solid #c2185b;color:#c2185b;border-radius:12px;padding:4px 10px;font-weight:700}
+.chico{font:700 15px var(--f);background:#fff;border:3px solid var(--osc);border-radius:12px;padding:5px 12px;color:var(--osc)}
+#escena{position:relative;flex:1;min-height:0}
+.pj{position:absolute;bottom:4%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.pj .nom{font:800 17px var(--f);background:#fff;border:2px solid var(--osc);border-radius:10px;padding:1px 10px;margin-top:2px}
+#pVos{left:14%}#pLu{left:86%}#pPol{left:50%;bottom:10%}
+.pj svg.nene{width:clamp(100px,12vw,150px);height:auto}
+#pol{width:clamp(150px,18vw,220px);height:auto;transition:transform .3s}
+#pol .ala{transform-origin:60px 55px;animation:aleteo .5s infinite alternate}
+#pol .ala.d{animation-delay:.25s}
+@keyframes aleteo{to{transform:scaleX(.9)}}
+#pPol{animation:flota 2.4s ease-in-out infinite}
+@keyframes flota{50%{transform:translate(-50%,-10px)}}
+#pPol.jiji #pol{animation:salta .35s 3}
+@keyframes salta{50%{transform:translateY(-14px) rotate(-4deg)}}
+#pPol.enojada #pol{animation:sacude .12s 6;filter:drop-shadow(0 0 8px #ff3355)}
+@keyframes sacude{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#pPol.lee #pol{transform:scale(1.08)}
+.camino{position:absolute;left:14%;right:14%;bottom:30%;border-top:4px dashed #b9c6d8}
+.globo{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:6px;background:#fff;border:3px solid var(--osc);border-radius:16px;padding:8px 12px;font-size:16px;line-height:1.3;width:max-content;max-width:min(330px,30vw);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:3}
+.globo.ver{opacity:1}
+.globo::after{content:"";position:absolute;top:100%;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--osc)}
+#gPol{border-color:#7e5bc4;background:#f6f1ff}
+.globo.izq{left:0;transform:none}.globo.izq::after{left:40px}
+.globo.der{left:auto;right:0;transform:none}.globo.der::after{left:auto;right:32px}
+#paq{position:absolute;left:28%;bottom:26%;transform:translate(-50%,0);width:clamp(80px,9vw,110px);z-index:2;display:none}
+#paq svg{width:100%;height:auto;display:block}
+.objeto{position:absolute;bottom:3%;display:flex;gap:6px;align-items:flex-end;z-index:1}
+.objeto svg{width:clamp(52px,5.5vw,70px);height:auto}
+#oVos{left:20%}#oLu{right:20%}#oPol{left:50%;transform:translateX(-50%);bottom:auto;top:4%}
+.lbl{font-size:12px;font-weight:700;text-align:center;color:#5b5078}
+/* panel */
+#panel{background:#fff;border-top:4px solid var(--osc);padding:14px 22px 16px 80px;min-height:34%;display:flex;flex-direction:column;gap:10px;overflow:auto}
+#panel h4{font-size:22px}
+#panel p{font-size:18px;line-height:1.4;max-width:920px}
+#panel .charla{background:#fff5d6;border-left:6px solid var(--am);padding:8px 12px;border-radius:8px;font-size:17px}
+.ops{display:flex;gap:10px;flex-wrap:wrap}
+.op{font:700 17px var(--f);padding:10px 18px;border-radius:14px;border:3px solid var(--osc);background:#fff;color:var(--osc);box-shadow:0 4px 0 #c9bedb}
+.op:hover{background:#f6f1ff}
+.op.prin{background:var(--vio);color:#fff;border-color:#4a3577;box-shadow:0 4px 0 #4a3577}
+.op:disabled{opacity:.4;cursor:default}
+input[type=text]{font:700 19px var(--f);padding:9px 14px;border-radius:12px;border:3px solid var(--osc);width:min(520px,60vw);color:var(--osc)}
+.fila{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cifrado{font:800 22px Consolas,monospace;letter-spacing:2px;background:#2b2150;color:#ffc857;padding:8px 14px;border-radius:10px}
+.tira{display:flex;gap:2px;font:700 14px Consolas,monospace}
+.tira span{display:flex;flex-direction:column;align-items:center;width:22px;background:#f1ecf8;border-radius:5px;padding:2px 0}
+.tira span i{font-style:normal;color:#c2185b}
+input[type=range]{width:260px;accent-color:#7e5bc4}
+.colores{display:flex;gap:10px}
+.col{width:52px;height:52px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px #c9bedb;cursor:pointer}
+.col.on{box-shadow:0 0 0 4px var(--osc)}
+.prueba{font:700 16px Consolas,monospace;background:#2b2150;color:#cfc4ea;border-radius:10px;padding:8px 12px;height:96px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;width:min(560px,70vw)}
+.prueba div.ok{color:#7fe3a0}
+.res{display:flex;gap:10px;align-items:center;font-size:19px;font-weight:800}
+.res svg{width:40px;height:40px}
+.mal{color:#c2185b}.bien{color:#2f9e5b}
+.comp{display:flex;gap:20px;align-items:flex-end}
+.comp div{text-align:center;font-size:14px;font-weight:700}
+.comp i{display:block;width:70px;height:70px;border-radius:50%;border:4px solid var(--osc);margin:0 auto 4px}
+/* quiz y final */
+.carta{background:#fff;border:4px solid var(--osc);border-radius:22px;padding:22px 26px;max-width:720px;width:92vw;box-shadow:0 8px 0 #c9bedb;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.carta p{font-size:21px;line-height:1.4}
+.carta .exp{font-size:18px;background:#f6f1ff;border-radius:12px;padding:10px 14px}
+#quiz,#final{align-items:center;justify-content:center;gap:14px;background:#f4efe6;padding:16px}
+.puntos{display:flex;gap:6px}.puntos i{width:16px;height:16px;border-radius:50%;background:#ddd5ea}.puntos i.si{background:#2f9e5b}.puntos i.no{background:#c2185b}.puntos i.ya{outline:3px solid var(--vio)}
+.frases{display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+.frases div{display:flex;gap:12px;align-items:center;font-size:19px;background:#f6f1ff;border-radius:12px;padding:10px 14px}
+.frases b{font-size:28px;color:var(--vio)}
+</style>
+</head>
+<body>
+
+<div id="portada" class="pant on">
+  <div id="polPortada"></div>
+  <h1>El cartero <span>chismoso</span></h1>
+  <p>Polilla consiguió trabajo de cartera. Todo lo que le mandes a Lu pasa por sus manos… y le encanta chusmear.<br><b>¿Podés mandar un secreto sin que lo lea?</b></p>
+  <button class="big" id="bEmpezar">Empezar</button>
+</div>
+
+<div id="mapa" class="pant">
+  <h2>Misiones</h2>
+  <div id="chusme"></div>
+  <div class="misiones" id="lista"></div>
+</div>
+
+<div id="juego" class="pant">
+  <div id="top"><button class="chico" id="bMapa">← Misiones</button><h3 id="tit"></h3><span class="ch" id="chT"></span></div>
+  <div id="escena">
+    <div class="camino"></div>
+    <div class="objeto" id="oVos"></div>
+    <div class="objeto" id="oPol"></div>
+    <div class="objeto" id="oLu"></div>
+    <div class="pj" id="pVos"><div class="globo izq" id="gVos"></div><div id="sVos"></div><span class="nom" id="nVos">Vos</span></div>
+    <div class="pj" id="pPol"><div class="globo" id="gPol"></div><div id="sPol"></div></div>
+    <div class="pj" id="pLu"><div class="globo der" id="gLu"></div><div id="sLu"></div><span class="nom">Lu</span></div>
+    <div id="paq"></div>
+  </div>
+  <div id="panel"></div>
+</div>
+
+<div id="quiz" class="pant"></div>
+<div id="final" class="pant"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const KEY = 'carteroChismoso';
+let S = { hechas: [], chusme: 0 };
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.hechas)) S = Object.assign(S, o); } catch (e) { }
+const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+let NOMBRE = 'Vos';
+try { const p = JSON.parse(localStorage.getItem('portalPerfil') || 'null'); if (p && p.n) NOMBRE = p.n; } catch (e) { }
+let corrida = 0; // cambia al salir de una misión, para cortar las animaciones viejas
+
+// ---------- sonido ----------
+let AC = null;
+function tono(f, d = .12, tipo = 'triangle', v = .1, t0 = 0, f2) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + t0;
+    o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .05);
+  } catch (e) { }
+}
+const SND = {
+  click() { tono(800, .06, 'sine', .08, 0, 1200); },
+  viaje() { tono(400, .3, 'sine', .05, 0, 800); },
+  jiji() { [880, 740, 880, 740].forEach((f, i) => tono(f, .09, 'square', .03, i * .09)); },
+  no() { tono(260, .25, 'sine', .12, 0, 160); },
+  bien() { [523, 659, 784, 1047].forEach((f, i) => tono(f, .3, 'triangle', .09, i * .08)); },
+  enojo() { tono(180, .35, 'sawtooth', .04, 0, 120); },
+  candado() { tono(1400, .04, 'square', .04); tono(900, .06, 'square', .04, .05); },
+  mezcla() { for (let i = 0; i < 5; i++) tono(300 + Math.random() * 200, .1, 'sine', .05, i * .07); },
+};
+
+// ---------- dibujos ----------
+function polSVG(id) {
+  return `<svg ${id ? 'id="' + id + '"' : ''} viewBox="0 0 120 103" width="170" height="146">` +
+    '<g class="ala"><ellipse cx="33" cy="42" rx="30" ry="22" fill="#7E5BC4"/><ellipse cx="38" cy="74" rx="20" ry="15" fill="#9C7CE0"/><circle cx="30" cy="40" r="8" fill="#D9C9FF"/><circle cx="30" cy="40" r="3.5" fill="#3A2A5E"/><circle cx="38" cy="76" r="4" fill="#D9C9FF"/></g>' +
+    '<g class="ala d"><ellipse cx="87" cy="42" rx="30" ry="22" fill="#7E5BC4"/><ellipse cx="82" cy="74" rx="20" ry="15" fill="#9C7CE0"/><circle cx="90" cy="40" r="8" fill="#D9C9FF"/><circle cx="90" cy="40" r="3.5" fill="#3A2A5E"/><circle cx="82" cy="76" r="4" fill="#D9C9FF"/></g>' +
+    '<rect x="52" y="36" width="16" height="58" rx="8" fill="#3A2A5E"/><path d="M54 52h12M54 62h12M54 72h12M55 82h10" stroke="#5A4385" stroke-width="2"/>' +
+    '<path d="M56 40 L76 66" stroke="#8a5a2b" stroke-width="3"/><rect x="68" y="62" width="24" height="17" rx="3" fill="#c98a4a"/><path d="M68 64 l12 7 12-7" stroke="#8a5a2b" stroke-width="2" fill="none"/>' +
+    '<path d="M54 22 Q48 8 40 6" stroke="#3A2A5E" stroke-width="2.5" fill="none"/><path d="M66 22 Q72 8 80 6" stroke="#3A2A5E" stroke-width="2.5" fill="none"/><circle cx="40" cy="6" r="3.5" fill="#FFC857"/><circle cx="80" cy="6" r="3.5" fill="#FFC857"/>' +
+    '<circle cx="60" cy="33" r="16" fill="#4A3577"/>' +
+    '<path d="M44 23 Q60 6 76 23 Z" fill="#2a5fc4"/><path d="M70 21 h15 a3 3 0 0 1 0 5 h-15z" fill="#1d3f87"/><rect x="56" y="13" width="8" height="6" rx="2" fill="#ffc857"/>' +
+    '<circle cx="53.5" cy="31" r="5.5" fill="#FFFFFF"/><circle cx="66.5" cy="31" r="5.5" fill="#FFFFFF"/><circle cx="54.5" cy="31.5" r="2.6" fill="#110A1D"/><circle cx="67.5" cy="31.5" r="2.6" fill="#110A1D"/>' +
+    '<path d="M47 24 L58 28 M73 24 L62 28" stroke="#FF3355" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M53 40 Q60 46 67 40" stroke="#FFE27A" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M57 42.5 l1 3 l1.5-2.6" fill="#FFFFFF"/></svg>';
+}
+function nene(remera, pelo, piel, nena) {
+  return `<svg class="nene" viewBox="0 0 100 130"><rect x="30" y="98" width="15" height="30" rx="6" fill="#34527f"/><rect x="55" y="98" width="15" height="30" rx="6" fill="#34527f"/>` +
+    `<rect x="22" y="58" width="56" height="50" rx="18" fill="${remera}"/>` +
+    (nena ? `<path d="M22 32 Q20 70 34 64 L34 30Z M78 32 Q80 70 66 64 L66 30Z" fill="${pelo}"/>` : '') +
+    `<circle cx="50" cy="34" r="24" fill="${piel}"/><path d="M26 32 Q28 6 50 8 Q74 6 74 32 Q64 18 50 20 Q36 18 26 32Z" fill="${pelo}"/>` +
+    `<circle cx="41" cy="36" r="3.4" fill="#1b2333"/><circle cx="59" cy="36" r="3.4" fill="#1b2333"/><circle cx="36" cy="44" r="4" fill="#ff9a9a" opacity=".5"/><circle cx="64" cy="44" r="4" fill="#ff9a9a" opacity=".5"/>` +
+    `<path d="M43 46 Q50 52 57 46" stroke="#7a3b2e" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`;
+}
+const SOBRE = abierto => abierto
+  ? `<svg viewBox="0 0 80 64"><rect x="4" y="18" width="72" height="42" rx="5" fill="#fff" stroke="#2b2150" stroke-width="3"/><path d="M4 20 L40 2 L76 20" fill="#fff6d8" stroke="#2b2150" stroke-width="3" stroke-linejoin="round"/><rect x="16" y="10" width="48" height="26" rx="3" fill="#fffdf4" stroke="#c9bedb" stroke-width="2"/><path d="M22 18h36M22 25h28" stroke="#9b8fb5" stroke-width="3"/></svg>`
+  : `<svg viewBox="0 0 80 64"><rect x="4" y="10" width="72" height="48" rx="5" fill="#fff" stroke="#2b2150" stroke-width="3"/><path d="M6 13l34 24 34-24" fill="none" stroke="#2b2150" stroke-width="3"/><circle cx="40" cy="37" r="6" fill="#e53935"/></svg>`;
+function candadoSVG(col, x, y, abierto) {
+  return `<g transform="translate(${x} ${y})"><path d="${abierto ? 'M4 10 V3 a8 8 0 0 1 16 0 V2' : 'M4 10 V6 a8 8 0 0 1 16 0 V10'}" stroke="#555" stroke-width="4" fill="none" ${abierto ? 'transform="translate(-6 -6)"' : ''}/><rect x="0" y="9" width="24" height="20" rx="4" fill="${col}" stroke="#2b2150" stroke-width="2"/><circle cx="12" cy="18" r="3" fill="#2b2150"/><rect x="10.5" y="19" width="3" height="6" fill="#2b2150"/></g>`;
+}
+function CAJA(locks = [], abierta) {
+  const ls = locks.map((c, i) => candadoSVG(c, 28 + (i - (locks.length - 1) / 2) * 30, 34, false)).join('');
+  return `<svg viewBox="0 0 104 80"><rect x="6" y="${abierta ? 30 : 26}" width="92" height="50" rx="6" fill="#b5793f" stroke="#2b2150" stroke-width="3"/>` +
+    (abierta ? `<rect x="2" y="6" width="100" height="14" rx="5" fill="#c98a4a" stroke="#2b2150" stroke-width="3" transform="rotate(-14 10 20)"/><rect x="30" y="18" width="44" height="22" rx="3" fill="#fffdf4" stroke="#c9bedb" stroke-width="2"/>`
+      : `<rect x="2" y="14" width="100" height="18" rx="5" fill="#c98a4a" stroke="#2b2150" stroke-width="3"/>`) +
+    `<path d="M20 48h64" stroke="#8a5a2b" stroke-width="3"/>${ls}</svg>`;
+}
+const LLAVE = col => `<svg viewBox="0 0 60 30"><circle cx="12" cy="15" r="10" fill="none" stroke="${col}" stroke-width="5"/><path d="M22 15 H56 M46 15 v9 M54 15 v7" stroke="${col}" stroke-width="5" stroke-linecap="round"/></svg>`;
+const OLLA = (col, tapa, txt) => `<div><svg viewBox="0 0 60 60"><ellipse cx="30" cy="18" rx="24" ry="7" fill="${tapa ? '#9b8fb5' : col}" stroke="#2b2150" stroke-width="3"/><path d="M6 18 V48 Q30 60 54 48 V18" fill="#e9e4f2" stroke="#2b2150" stroke-width="3"/><path d="M6 26 Q30 36 54 26 V46 Q30 58 6 46Z" fill="${tapa ? '#9b8fb5' : col}"/>${tapa ? '<text x="30" y="46" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="Trebuchet MS">?</text>' : ''}</svg><div class="lbl">${txt || ''}</div></div>`;
+const CANDADO_COLOR = col => `<svg viewBox="0 0 104 80"><rect x="6" y="26" width="92" height="50" rx="6" fill="#b5793f" stroke="#2b2150" stroke-width="3"/><rect x="2" y="14" width="100" height="18" rx="5" fill="#c98a4a" stroke="#2b2150" stroke-width="3"/><g transform="translate(36 30)"><path d="M6 12 V7 a10 10 0 0 1 20 0 V12" stroke="#555" stroke-width="5" fill="none"/><rect x="0" y="10" width="32" height="28" rx="6" fill="${col}" stroke="#2b2150" stroke-width="3"/><circle cx="16" cy="22" r="4" fill="#2b2150"/></g></svg>`;
+
+// ---------- escena ----------
+$('#sVos').innerHTML = nene('#3fa7ff', '#4a2f1d', '#f1c9a5', false);
+$('#sLu').innerHTML = nene('#ff6fb5', '#1f1410', '#c98d5f', true);
+$('#sPol').innerHTML = polSVG('pol');
+$('#polPortada').innerHTML = polSVG();
+$('#nVos').textContent = NOMBRE;
+const POS = { vos: '28%', pol: '50%', lu: '72%' };
+function globo(quien, html, ms) {
+  const g = $('#g' + quien); g.innerHTML = html; g.classList.add('ver');
+  clearTimeout(g._t); if (ms) g._t = setTimeout(() => g.classList.remove('ver'), ms);
+}
+function callar() { ['Vos', 'Pol', 'Lu'].forEach(q => $('#g' + q).classList.remove('ver')); }
+function polEstado(e) { const p = $('#pPol'); p.classList.remove('jiji', 'enojada', 'lee'); void p.offsetWidth; if (e) p.classList.add(e); if (e === 'jiji') SND.jiji(); if (e === 'enojada') SND.enojo(); }
+function paquete(html, donde) { const p = $('#paq'); if (html === null) { p.style.display = 'none'; return; } p.innerHTML = html; p.style.display = 'block'; if (donde) p.style.left = POS[donde]; }
+async function viajar(a, b, ms = 1100) {
+  const p = $('#paq'), id = corrida; SND.viaje();
+  const an = p.animate([{ left: POS[a], transform: 'translate(-50%,0)' }, { left: `calc((${POS[a]} + ${POS[b]}) / 2)`, transform: 'translate(-50%,-40px)' }, { left: POS[b], transform: 'translate(-50%,0)' }], { duration: ms, easing: 'ease-in-out' });
+  await an.finished.catch(() => { }); p.style.left = POS[b];
+  if (id !== corrida) throw 'corte';
+}
+async function espera(ms) { const id = corrida; await sleep(ms); if (id !== corrida) throw 'corte'; }
+function objetos(q, html) { $('#o' + q).innerHTML = html || ''; }
+function sumarChusme() { S.chusme++; guardar(); $('#chT').textContent = `Secretos chusmeados: ${S.chusme}`; }
+
+// ---------- panel ----------
+function panel(html) { $('#panel').innerHTML = html; }
+function opciones(titulo, texto, ops, extra = '') {
+  return new Promise(res => {
+    panel(`${titulo ? `<h4>${titulo}</h4>` : ''}${texto ? `<p>${texto}</p>` : ''}${extra}<div class="ops">${ops.map((o, i) => `<button class="op ${o.prin ? 'prin' : ''}" data-i="${i}">${o.t}</button>`).join('')}</div>`);
+    $('#panel').querySelectorAll('.op[data-i]').forEach(b => b.onclick = () => { SND.click(); res(ops[+b.dataset.i].v); });
+  });
+}
+const seguir = (titulo, texto, extra, t = 'Seguir') => opciones(titulo, texto, [{ t, v: 1, prin: true }], extra);
+function resultado(ok, txt) { return `<div class="res ${ok ? 'bien' : 'mal'}">${ok ? '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#2f9e5b"/><path d="M11 21l6 6 12-13" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#c2185b"/><path d="M13 13l14 14M27 13L13 27" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>'}${txt}</div>`; }
+
+// ---------- misiones ----------
+const ABC = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+const correr = (t, n) => [...t.toUpperCase()].map(ch => { const i = ABC.indexOf(ch); return i < 0 ? ch : ABC[(i + n) % ABC.length]; }).join('');
+let MENSAJE = 'Mañana traigo alfajores para vos';
+const limpio = t => t.replace(/[<>&"]/g, '').slice(0, 60);
+const MIS = [
+  { n: 'El sobre', d: 'Mandalo y listo.', ico: SOBRE(false), fn: m1 },
+  { n: 'La caja con candado', d: '¿Y la llave?', ico: CAJA(['#e53935']), fn: m2 },
+  { n: 'El código secreto', d: 'Letras corridas.', ico: '<svg viewBox="0 0 80 64"><rect x="4" y="12" width="72" height="40" rx="8" fill="#2b2150"/><text x="40" y="40" text-anchor="middle" font-family="Consolas,monospace" font-weight="900" font-size="20" fill="#ffc857">DEF?</text></svg>', fn: m3 },
+  { n: 'Dos candados', d: 'Un truco con dos cerraduras.', ico: CAJA(['#e53935', '#1e6fd9']), fn: m4 },
+  { n: 'Las pinturas', d: 'El truco de verdad.', ico: '<svg viewBox="0 0 80 64"><circle cx="26" cy="34" r="18" fill="#ffc857"/><circle cx="54" cy="34" r="18" fill="#e53935" opacity=".85"/><circle cx="40" cy="22" r="14" fill="#1e6fd9" opacity=".7"/></svg>', fn: m5 },
+  { n: '¿Lo puede leer Polilla?', d: 'Seis casos de la vida real.', ico: '<svg viewBox="0 0 80 64"><circle cx="34" cy="30" r="20" fill="none" stroke="#2b2150" stroke-width="6"/><path d="M48 44l18 14" stroke="#2b2150" stroke-width="8" stroke-linecap="round"/><text x="34" y="38" text-anchor="middle" font-size="22" font-weight="900" fill="#7e5bc4" font-family="Trebuchet MS">?</text></svg>', fn: m6 },
+];
+
+async function m1() {
+  objetos('Vos', ''); objetos('Lu', ''); objetos('Pol', '');
+  globo('Vos', '¡Tengo un secreto para Lu!', 2500);
+  const p = new Promise(res => {
+    panel(`<h4>Misión 1: El sobre</h4><p>Escribí un secreto para Lu. Lo ponemos en un sobre y se lo lleva la cartera.</p><div class="fila"><input type="text" id="msj" maxlength="60" value="${MENSAJE}"><button class="op prin" id="bm">Mandar ✉</button></div>`);
+    const i = $('#msj'); i.focus(); i.select();
+    const ir = () => { MENSAJE = limpio(i.value.trim()) || MENSAJE; SND.click(); res(); };
+    $('#bm').onclick = ir; i.onkeydown = e => { if (e.key === 'Enter') ir(); };
+  });
+  await p; panel('<p>El sobre va en camino…</p>');
+  paquete(SOBRE(false), 'vos'); await viajar('vos', 'pol');
+  polEstado('lee'); globo('Pol', '¿Un sobre? A ver…'); await espera(1200);
+  paquete(SOBRE(true)); globo('Pol', `«${MENSAJE}» <b>¡Jijiji! Ya lo sé.</b>`); polEstado('jiji'); sumarChusme(); await espera(2200);
+  paquete(SOBRE(false)); await viajar('pol', 'lu'); globo('Lu', '¡Me llegó! Pero… ¿alguien lo abrió?', 3000);
+  await seguir('', '', `${resultado(false, 'Polilla leyó tu secreto.')}<p>En internet, tu mensaje no viaja directo: pasa por el wifi, por la empresa de internet y por varias computadoras más. <b>Cualquiera en el medio puede mirar</b>, como Polilla con el sobre.</p><p class="charla">Para charlar: ¿por qué computadoras pasa un mensaje antes de llegar a tu amigo?</p>`);
+}
+
+async function m2() {
+  objetos('Vos', ''); objetos('Lu', '');
+  paquete(CAJA([]), 'vos');
+  await opciones('Misión 2: La caja con candado', 'Ahora el secreto va en una caja. Cerrala con tu candado.', [{ t: 'Cerrar con candado 🔒', v: 1, prin: true }]);
+  SND.candado(); paquete(CAJA(['#e53935'])); objetos('Vos', `<div>${LLAVE('#e53935')}<div class="lbl">tu llave</div></div>`);
+  globo('Vos', 'Listo. Pero Lu no tiene la llave…', 2600);
+  let probadas = 0;
+  for (; ;) {
+    const v = await opciones('', '¿Cómo hacés para que Lu pueda abrir la caja?', [
+      { t: 'Mando la llave adentro de la caja', v: 'dentro' },
+      { t: 'Mando la llave en otro paquete', v: 'otro' },
+      { t: 'Se la doy en el recreo', v: 'recreo' },
+    ]);
+    probadas++; panel('<p>Mirá qué pasa…</p>'); callar();
+    if (v === 'dentro') {
+      globo('Vos', '¡Ups! La llave quedó adentro…', 2200); await espera(1500);
+      globo('Lu', 'Me llegó una caja cerrada… ¿y cómo la abro?', 3000); await espera(1200);
+      await seguir('', '', `${resultado(false, 'Ni Lu la puede abrir.')}<p>Si la llave va adentro de la caja cerrada, nadie la puede sacar. Ni Polilla… ni Lu.</p>`, 'Probar otra');
+    } else if (v === 'otro') {
+      paquete(`<div style="width:60%;margin:auto">${LLAVE('#e53935')}</div>`, 'vos'); objetos('Vos', '');
+      await viajar('vos', 'pol'); polEstado('lee'); globo('Pol', '¿Una llave? Le saco una copia… ¡clic!'); objetos('Pol', `<div>${LLAVE('#e53935')}<div class="lbl">copia de Polilla</div></div>`); SND.candado(); await espera(1500);
+      await viajar('pol', 'lu'); objetos('Lu', `<div>${LLAVE('#e53935')}<div class="lbl">llave</div></div>`);
+      paquete(CAJA(['#e53935']), 'vos'); await viajar('vos', 'pol');
+      paquete(CAJA([], true)); globo('Pol', `Con mi copia la abro: «${MENSAJE}». <b>¡Jijiji!</b>`); polEstado('jiji'); sumarChusme(); SND.candado(); await espera(2300);
+      paquete(CAJA(['#e53935'])); await viajar('pol', 'lu'); globo('Lu', '¡La abrí con la llave! Pero Polilla tiene una copia…', 3000);
+      await seguir('', '', `${resultado(false, 'Polilla copió la llave y abrió la caja.')}<p>Si la llave viaja por el mismo camino, Polilla la puede copiar.</p>`, 'Probar otra');
+    } else {
+      globo('Pol', 'Mmm… eso funciona. Pero en internet no conocés a nadie en persona. ¿Vas a ir a darle una llave a la compu de YouTube?', 4500); polEstado('lee');
+      await espera(2500);
+      await seguir('', '', `${resultado(false, 'En internet no hay recreo.')}<p>Le mandás cosas a computadoras que nunca viste: un juego, una página, un amigo que vive lejos. No les podés dar una llave en la mano.</p>`, 'Probar otra');
+    }
+    objetos('Pol', ''); objetos('Lu', ''); paquete(CAJA(['#e53935']), 'vos'); objetos('Vos', `<div>${LLAVE('#e53935')}<div class="lbl">tu llave</div></div>`); callar();
+    if (probadas >= 2) {
+      const r = await opciones('', '', [{ t: 'Probar otra forma', v: 0 }, { t: 'Seguir', v: 1, prin: true }], `<p><b>El problema de la llave:</b> para abrir, Lu necesita la llave. Y si la llave viaja, Polilla la copia.</p><p class="charla">Para charlar: ¿se les ocurre cómo mandar la llave sin que pase por Polilla?</p>`);
+      if (r) break;
+    }
+  }
+}
+
+async function m3() {
+  objetos('Vos', ''); objetos('Lu', ''); objetos('Pol', ''); paquete(null);
+  let n = 3;
+  const tira = () => `<div class="tira">${[...ABC].map(ch => `<span>${ch}<i>${correr(ch, n)}</i></span>`).join('')}</div>`;
+  await new Promise(res => {
+    const pintar = () => {
+      $('#tira').innerHTML = tira(); $('#cod').textContent = correr(MENSAJE, n); $('#nn').textContent = n;
+    };
+    panel(`<h4>Misión 3: El código secreto</h4><p>Cambiá cada letra por otra que está <b id="nn">${n}</b> lugares más adelante. Así nadie lo entiende… ¿no?</p><div class="fila"><input type="range" id="rg" min="1" max="26" value="${n}"><button class="op prin" id="bm">Mandar ✉</button></div><div id="tira"></div><div class="fila">Así queda: <span class="cifrado" id="cod"></span></div>`);
+    pintar(); $('#rg').oninput = e => { n = +e.target.value; pintar(); tono(500 + n * 20, .04, 'sine', .04); };
+    $('#bm').onclick = () => { SND.click(); res(); };
+  });
+  const cod = correr(MENSAJE, n);
+  panel(`<p>El mensaje va así: <span class="cifrado">${cod}</span></p>`);
+  paquete(SOBRE(false), 'vos'); await viajar('vos', 'pol');
+  paquete(SOBRE(true)); polEstado('lee'); globo('Pol', `«${cod}»… Letras raras. Pruebo correrlas para atrás, de a una.`); await espera(1800);
+  panel(`<h4>Polilla prueba todas</h4><div class="prueba" id="pr"></div>`);
+  const pr = $('#pr');
+  for (let k = 1; k <= n; k++) {
+    const d = document.createElement('div'); d.textContent = `Prueba ${k}: ${correr(cod, ABC.length - k)}`; if (k === n) d.className = 'ok';
+    pr.appendChild(d); tono(600 + k * 30, .03, 'square', .02); await espera(k === n ? 400 : Math.max(60, 380 - k * 25));
+  }
+  globo('Pol', `¡En la prueba ${n} lo encontré! «${MENSAJE}» <b>Jijiji.</b>`); polEstado('jiji'); sumarChusme(); await espera(2000);
+  globo('Pol', `Y además… ¿cómo sabe Lu que corriste ${n} lugares? Se lo vas a tener que mandar. Y yo lo leo.`, 5000); await espera(2600);
+  paquete(SOBRE(false)); await viajar('pol', 'lu');
+  await seguir('', '', `${resultado(false, `Polilla lo descubrió probando todas.`)}<p>Con un código chico hay pocas pruebas para hacer. <b>Una compu prueba millones por segundo.</b> Y el problema de la llave sigue: Lu tiene que saber el número.</p><p class="charla">Para charlar: ¿qué tendría que tener un código para que nadie lo pueda adivinar probando?</p>`);
+}
+
+async function m4() {
+  objetos('Vos', ''); objetos('Lu', ''); objetos('Pol', '');
+  paquete(CAJA([]), 'vos');
+  objetos('Vos', `<div>${LLAVE('#e53935')}<div class="lbl">tu llave</div></div>`);
+  objetos('Lu', `<div>${LLAVE('#1e6fd9')}<div class="lbl">llave de Lu</div></div>`);
+  await opciones('Misión 4: Dos candados', 'Ahora cada uno tiene su candado y su llave, y <b>las llaves no viajan nunca</b>. Primero cerrá la caja con el tuyo (rojo).', [{ t: 'Poner mi candado rojo 🔒', v: 1, prin: true }]);
+  SND.candado(); paquete(CAJA(['#e53935']));
+  await opciones('', 'Mandásela a Lu.', [{ t: 'Mandar', v: 1, prin: true }]);
+  panel('<p>La caja viaja…</p>');
+  await viajar('vos', 'pol'); polEstado('enojada'); globo('Pol', '¡Un candado rojo! No tengo esa llave… grrr.', 2000); await espera(1600);
+  await viajar('pol', 'lu'); globo('Lu', 'No la puedo abrir, no es mi llave. ¡Le pongo el mío también y la devuelvo!', 3000); await espera(1400);
+  SND.candado(); paquete(CAJA(['#e53935', '#1e6fd9'])); await espera(1200);
+  await viajar('lu', 'pol'); polEstado('enojada'); globo('Pol', '¡Ahora tiene DOS candados! ¿Qué están haciendo?', 2200); await espera(1500);
+  await viajar('pol', 'vos'); globo('Vos', 'Volvió con dos candados…', 2500);
+  for (; ;) {
+    const v = await opciones('', 'La caja volvió con dos candados. ¿Qué hacés?', [{ t: 'Saco mi candado rojo', v: 'rojo' }, { t: 'Saco el candado azul de Lu', v: 'azul' }, { t: 'La abro y leo', v: 'abro' }]);
+    if (v === 'rojo') break;
+    SND.no(); globo('Vos', v === 'azul' ? 'No puedo: no tengo la llave de Lu.' : 'No puedo abrirla: el candado de Lu sigue puesto.', 2600);
+  }
+  SND.candado(); paquete(CAJA(['#1e6fd9'])); globo('Vos', 'Listo, ahora solo queda el de Lu.', 2200);
+  await opciones('', 'Ahora la caja tiene solo el candado de Lu. Mandala.', [{ t: 'Mandar', v: 1, prin: true }]);
+  panel('<p>Último viaje…</p>');
+  await viajar('vos', 'pol'); polEstado('enojada'); globo('Pol', '¡Otro candado! ¡No es justo!', 2000); await espera(1500);
+  await viajar('pol', 'lu'); SND.candado(); paquete(CAJA([], true)); await espera(500);
+  globo('Lu', `¡La abrí con mi llave! «${MENSAJE}» 😄`, 4000); SND.bien(); await espera(1500);
+  await seguir('', '', `${resultado(true, '¡Polilla no pudo leer nada!')}<p>La caja nunca viajó abierta y <b>ninguna llave pasó por Polilla</b>: cada uno usó solo la suya.</p><p class="charla">Pero la caja viajó tres veces… Las compus usan un truco parecido y más rápido. Lo descubrís en la próxima misión.</p>`);
+}
+
+// pinturas: se suman cantidades y el color es el promedio (no se pueden "despintar")
+const PINT = [['Rojo', [230, 57, 53]], ['Azul', [30, 111, 217]], ['Verde', [47, 158, 91]], ['Violeta', [126, 91, 196]], ['Rosa', [255, 111, 181]], ['Celeste', [79, 195, 247]]];
+const AMA = [255, 205, 40];
+const mezclar = cs => { const s = [0, 0, 0]; cs.forEach(c => c.forEach((v, i) => s[i] += v)); return `rgb(${s.map(v => Math.round(v / cs.length)).join(',')})`; };
+async function m5() {
+  objetos('Vos', ''); objetos('Lu', ''); paquete(null);
+  objetos('Pol', OLLA('rgb(255,205,40)', false, 'amarillo: lo ven todos'));
+  await seguir('Misión 5: Las pinturas', 'Hay una pintura que conoce todo el mundo: <b>amarillo</b>. Polilla también la tiene. Y cada uno va a tener además un <b>color secreto</b> que no le muestra a nadie… ni siquiera al otro.', '', 'Empezar');
+  let mio = null;
+  await new Promise(res => {
+    panel(`<h4>Elegí tu color secreto</h4><p>Solo lo ves vos. El de Lu es un misterio: ni vos lo vas a ver.</p><div class="colores">${PINT.map((p, i) => `<div class="col" style="background:rgb(${p[1]})" title="${p[0]}" data-i="${i}"></div>`).join('')}</div><div class="ops"><button class="op prin" id="bok" disabled>Listo</button></div>`);
+    $('#panel').querySelectorAll('.col').forEach(c => c.onclick = () => { mio = +c.dataset.i; $('#panel').querySelectorAll('.col').forEach(x => x.classList.toggle('on', x === c)); $('#bok').disabled = false; SND.click(); });
+    $('#bok').onclick = () => res();
+  });
+  const opcLu = PINT.map((p, i) => i).filter(i => i !== mio), suyo = opcLu[Math.floor(Math.random() * opcLu.length)];
+  const A = PINT[mio][1], B = PINT[suyo][1];
+  const mezVos = mezclar([AMA, A]), mezLu = mezclar([AMA, B]), fin = mezclar([AMA, A, B]), pol = mezclar([AMA, A, AMA, B]);
+  objetos('Vos', OLLA(`rgb(${A})`, false, 'tu secreto')); objetos('Lu', OLLA('', true, 'secreto de Lu'));
+  await opciones('', 'Mezclá tu secreto con el amarillo. Lu hace lo mismo con el suyo.', [{ t: 'Mezclar 🎨', v: 1, prin: true }]);
+  SND.mezcla();
+  objetos('Vos', OLLA(`rgb(${A})`, false, 'tu secreto') + OLLA(mezVos, false, 'tu mezcla'));
+  objetos('Lu', OLLA('', true, 'secreto de Lu') + OLLA(mezLu, false, 'mezcla de Lu'));
+  globo('Lu', '¡Yo también mezclé!', 2000);
+  await opciones('', 'Ahora se mandan las <b>mezclas</b>. Ojo: pasan por Polilla.', [{ t: 'Mandar mi mezcla', v: 1, prin: true }]);
+  panel('<p>Las mezclas viajan…</p>');
+  paquete(OLLA(mezVos, false, ''), 'vos'); await viajar('vos', 'pol');
+  polEstado('lee'); globo('Pol', 'Anoto este color… jiji.'); objetos('Pol', OLLA('rgb(255,205,40)', false, 'amarillo') + OLLA(mezVos, false, 'tu mezcla')); await espera(1300);
+  await viajar('pol', 'lu');
+  paquete(OLLA(mezLu, false, ''), 'lu'); await viajar('lu', 'pol');
+  globo('Pol', 'Y anoto este otro. ¡Ya tengo todo!'); objetos('Pol', OLLA('rgb(255,205,40)', false, 'amarillo') + OLLA(mezVos, false, 'tu mezcla') + OLLA(mezLu, false, 'mezcla de Lu')); polEstado('jiji'); await espera(1500);
+  await viajar('pol', 'vos'); paquete(null); callar();
+  objetos('Vos', OLLA(`rgb(${A})`, false, 'tu secreto') + OLLA(mezLu, false, 'llegó de Lu'));
+  await opciones('', 'Te llegó la mezcla de Lu. Agregale <b>tu color secreto</b>. Lu le agrega el suyo a la tuya.', [{ t: 'Agregar mi secreto 🎨', v: 1, prin: true }]);
+  SND.mezcla(); await espera(300);
+  objetos('Vos', OLLA(fin, false, 'color final')); objetos('Lu', OLLA(fin, false, 'color final de Lu'));
+  SND.bien(); globo('Vos', '¡Tenemos el mismo color!', 2500); globo('Lu', '¡Igualito al mío!', 2500); await espera(1200);
+  await seguir('', '', `${resultado(true, '¡Llegaron al mismo color!')}<p>Los dos tienen amarillo + tu secreto + el secreto de Lu. <b>Y nunca se mandaron los secretos.</b></p>`, 'Y Polilla, ¿qué hace?');
+  polEstado('lee'); globo('Pol', 'Fácil: mezclo las dos mezclas que vi…'); await espera(1800);
+  SND.mezcla(); objetos('Pol', OLLA(pol, false, 'lo que logró Polilla'));
+  globo('Pol', 'Mmm… me sobra amarillo. ¡Y la pintura no se puede despintar! Grrr.'); polEstado('enojada'); await espera(1500);
+  await seguir('', '', `<div class="comp"><div><i style="background:${fin}"></i>Color de ustedes</div><div><i style="background:${pol}"></i>Color de Polilla</div></div><p>Parecido… pero no igual. Mezclar es fácil; <b>separar es imposible</b>.</p>`, 'Usar el color como llave');
+  paquete(CANDADO_COLOR(fin), 'vos'); objetos('Vos', OLLA(fin, false, 'color final'));
+  globo('Vos', 'Cierro el secreto con un candado de nuestro color.', 2400); SND.candado(); await espera(1200);
+  await viajar('vos', 'pol'); polEstado('enojada'); globo('Pol', 'Pruebo con mi color… ¡NO ABRE!', 2200); SND.no(); await espera(1700);
+  await viajar('pol', 'lu'); paquete(CAJA([], true)); SND.candado(); globo('Lu', `Con nuestro color abre: «${MENSAJE}» 🎉`, 4000); SND.bien(); await espera(1500);
+  await seguir('', '', `${resultado(true, 'Secreto a salvo, y viajó una sola vez.')}<p>Esto se llama <b>intercambio de claves</b>. Las compus hacen lo mismo, pero con cuentas en vez de pinturas: cuentas fáciles para un lado e imposibles para atrás.</p><p class="charla">Con 6 colores, Polilla podría probar uno por uno. Por eso las compus usan números de cientos de cifras: probar todos tardaría más que la edad del universo.</p>`);
+}
+
+const CASOS = [
+  ['Le mandás un mensaje a tu amiga por WhatsApp.', false, 'WhatsApp cifra de punta a punta: a Polilla le llegan letras mezcladas, sin la llave.'],
+  ['Ponés tu contraseña en una página que tiene el candadito al lado de la dirección (https).', false, 'Ese candadito quiere decir que lo que viaja va cifrado.'],
+  ['Entrás a una página sin candadito desde el wifi gratis de un shopping.', true, 'Sin candadito, todo viaja como un sobre abierto. Y el wifi es de otro.'],
+  ['Subís una foto a una cuenta pública.', true, 'Si lo publicás, lo ve todo el mundo. Polilla también.'],
+  ['Mandás un mensaje cifrado, pero tu amigo le saca captura y la reenvía.', true, 'El candado cuida el viaje, no lo que hace la otra persona después.'],
+  ['Dejás el celu desbloqueado arriba del banco y te vas al recreo.', true, 'El cifrado no sirve de nada si Polilla agarra tu celular abierto.'],
+];
+async function m6() {
+  mostrar('quiz'); let ok = 0; const res = [];
+  for (let i = 0; i < CASOS.length; i++) {
+    const [txt, si, exp] = CASOS[i];
+    const pts = () => `<div class="puntos">${CASOS.map((c, k) => `<i class="${res[k] === true ? 'si' : res[k] === false ? 'no' : k === i ? 'ya' : ''}"></i>`).join('')}</div>`;
+    const v = await new Promise(r => {
+      $('#quiz').innerHTML = `<div class="carta">${polSVG()}${pts()}<p>${txt}</p><b style="font-size:22px">¿Lo puede leer Polilla?</b><div class="ops"><button class="op" data-v="1">Sí, lo lee 👀</button><button class="op" data-v="0">No, no puede 🔒</button></div></div>`;
+      $('#quiz').querySelectorAll('.op').forEach(b => b.onclick = () => r(b.dataset.v === '1'));
+    });
+    const bien = v === si; res[i] = bien; if (bien) { ok++; SND.bien(); } else SND.no();
+    await new Promise(r => {
+      $('#quiz').innerHTML = `<div class="carta">${polSVG()}${pts()}<p>${txt}</p>${resultado(bien, (si ? 'Sí, lo puede leer.' : 'No, no puede.'))}<p class="exp">${exp}</p><button class="big" id="bs">${i < CASOS.length - 1 ? 'Siguiente' : 'Terminar'}</button></div>`;
+      $('#bs').onclick = () => { SND.click(); r(); };
+    });
+  }
+  S.quiz = Math.max(S.quiz || 0, ok);
+}
+
+// ---------- navegación ----------
+function mostrar(id) { document.querySelectorAll('.pant').forEach(p => p.classList.toggle('on', p.id === id)); }
+function mapa() {
+  corrida++; callar(); paquete(null);
+  $('#chusme').innerHTML = S.chusme ? `${polSVG().replace('width="170" height="146"', 'width="60" height="52"')}<span>Secretos que chusmeó Polilla: <b>${S.chusme}</b></span>` : '';
+  $('#lista').innerHTML = MIS.map((m, i) => {
+    const hecha = S.hechas.includes(i), abierta = i === 0 || S.hechas.includes(i - 1) || hecha;
+    return `<button class="mis ${hecha ? 'hecha' : ''} ${abierta ? '' : 'cerrada'}" data-i="${i}" ${abierta ? '' : 'disabled'}><span class="n">${i + 1}</span>${m.ico}${m.n}<small>${m.d}</small></button>`;
+  }).join('') ;
+  $('#lista').querySelectorAll('.mis:not(.cerrada)').forEach(b => b.onclick = () => { SND.click(); jugar(+b.dataset.i); });
+  mostrar('mapa');
+}
+async function jugar(i) {
+  corrida++; const id = corrida;
+  $('#tit').textContent = `Misión ${i + 1}: ${MIS[i].n}`; $('#chT').textContent = `Secretos chusmeados: ${S.chusme}`;
+  callar(); polEstado(''); paquete(null); ['Vos', 'Pol', 'Lu'].forEach(q => objetos(q, ''));
+  if (i < 5) mostrar('juego');
+  try { await MIS[i].fn(); } catch (e) { if (e === 'corte') return; throw e; }
+  if (id !== corrida) return;
+  if (!S.hechas.includes(i)) S.hechas.push(i); guardar();
+  if (i === MIS.length - 1) final(); else mapa();
+}
+function final() {
+  corrida++;
+  $('#final').innerHTML = `<div class="carta">${polSVG()}<h2>¡Le arruinaste el chusmerío a Polilla!</h2>
+  <div class="frases"><div><b>1</b>Todo lo que mandás por internet pasa por muchas manos.</div><div><b>2</b>Las compus cierran los mensajes con candados de cuentas: fáciles de cerrar, imposibles de abrir sin la clave.</div><div><b>3</b>El candado cuida el viaje. Lo que publicás o lo que hace el otro después, no.</div></div>
+  <p>En el caso por caso acertaste <b>${S.quiz || 0} de ${CASOS.length}</b>.</p>
+  <div class="ops"><button class="big sec" id="bVolver">Ver las misiones</button></div></div>`;
+  $('#bVolver').onclick = () => { SND.click(); mapa(); };
+  mostrar('final'); SND.bien();
+  setTimeout(() => { if (window.portalIdea) window.portalIdea('fin'); }, 1500);
+}
+$('#bEmpezar').onclick = () => { SND.click(); mapa(); };
+$('#bMapa').onclick = () => { SND.click(); mapa(); };
+addEventListener('keydown', e => {
+  if (e.shiftKey && (e.key === 'D' || e.key === 'd') && !(e.target && e.target.tagName === 'INPUT')) { S.hechas = MIS.map((m, i) => i); guardar(); if ($('#mapa').classList.contains('on')) mapa(); }
+});
+</script>
+<script src="/volver.js" data-pos="bl"></script>
+<script src="/idea.js"></script>
+</body>
+</html>
