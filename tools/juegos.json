@@ -26,7 +26,7 @@
           { "slug": "atrapados", "titulo": "Atrapados en la compu", "desc": "Sala de escape con Polilla.", "src": "Polilla/Polilla.html" }
         ] },
         { "id": "6", "nombre": "6.º", "detalle": "Lunes y jueves", "color": "#9b7bff", "juegos": [
-          { "slug": "cartero-chismoso", "titulo": "El cartero chismoso", "desc": "Mandá un secreto sin que Polilla lo lea.", "src": "2026-11-30_Rosario_6_El_Cartero_Chismoso/El_Cartero_Chismoso.html", "nuevo": "2026-11-30" },
+          { "slug": "cartero-chismoso", "titulo": "El cartero chismoso", "desc": "Sala de escape: descifrá los códigos de Polilla.", "src": "2026-11-30_Rosario_6_El_Cartero_Chismoso/El_Cartero_Chismoso.html", "nuevo": "2026-11-30" },
           { "slug": "pensar-en-voz-alta", "titulo": "Pensar en voz alta", "desc": "Lola te entrevista: solo o en equipo.", "src": "2026-11-26_Rosario_6_Pensar_En_Voz_Alta/Pensar_en_voz_alta.html", "nuevo": "2026-11-25" },
           { "slug": "rumor", "titulo": "El rumor", "desc": "Cómo se difunde un mensaje y cómo se frena.", "url": "/rumor/", "nuevo": "2026-11-22" },
           { "slug": "bucle", "volverY": 50, "titulo": "bucle", "desc": "El algoritmo te conoce.", "src": "2026-11-09_Rosario_6_El_Algoritmo_Te_Conoce/Bucle.html" },

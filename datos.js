@@ -139,7 +139,7 @@ window.JUEGOS = {
       {
        "slug": "cartero-chismoso",
        "titulo": "El cartero chismoso",
-       "desc": "Mandá un secreto sin que Polilla lo lea.",
+       "desc": "Sala de escape: descifrá los códigos de Polilla.",
        "href": "j/cartero-chismoso/",
        "nuevo": "2026-11-30"
       },
