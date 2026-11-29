@@ -564,14 +564,15 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
     ok: function () { this.air(0, .32, 600, 6000, .09, .7); this.glide(660, 1320, .04, .2, .05); this.bell(1760, .24, 1.2, .07); this.bell(2637, .33, 1.4, .045); },
     no: function () { this.bell(330, 0, .25, .07); this.bell(294, .12, .3, .06); },
   };
+  window.portalSnd = Snd; // musica.js agrega la música y los sonidos al pasar el mouse
   var muteBtn = document.createElement('button');
   muteBtn.className = 'mute'; muteBtn.type = 'button'; muteBtn.setAttribute('aria-label', 'Sonido');
   var drawMute = function () { muteBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#24204a"/>' + (Snd.off ? '<path d="M16 9l5 6M21 9l-5 6" stroke="#ef476f" stroke-width="2.4" stroke-linecap="round"/>' : '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#24204a" stroke-width="2.2" fill="none" stroke-linecap="round"/>') + '</svg>'; };
-  drawMute();
+  drawMute(); Snd.drawMute = drawMute;
   muteBtn.addEventListener('click', function () { Snd.off = !Snd.off; ls.set('portalMute', Snd.off); drawMute(); Snd.pop(); });
   document.querySelector('header').appendChild(muteBtn);
   // Cada tarjeta o botón del portal hace "pop" al tocarlo.
-  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a.tile,a.chip,a.crumb,a.logo')) Snd.pop(); });
+  document.addEventListener('click', function (e) { var el = e.target.closest && e.target.closest('a.tile,a.chip,a.crumb,a.logo'); if (el) (Snd.sel ? Snd.sel(el) : Snd.pop()); });
   // Papelitos de festejo que salen desde un elemento.
   function confetti(from) {
     var r = from.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, cols = ['#ff7a59', '#ffd23f', '#4fc3f7', '#9b7bff', '#2fbf8f', '#ef476f'];
@@ -996,6 +997,7 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
   if (mute) mute.parentNode.insertBefore(b, mute); else document.querySelector('header').appendChild(b);
 })();
 </script>
+<script src="musica.js"></script>
 <script src="bit-datos.js"></script>
 <script src="deco.js"></script>
 </body>
