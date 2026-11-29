@@ -76,7 +76,7 @@
       '<form><input type="password" autocomplete="off" placeholder="Contraseña secreta" aria-label="Contraseña secreta"><button class="ent" type="submit">Entrar</button></form><div class="msg" aria-live="polite"></div></div>';
     m.hidden = false;
     var f = m.querySelector('form'), inp = m.querySelector('input'), msg = m.querySelector('.msg'), ent = m.querySelector('.ent');
-    setTimeout(function () { inp.focus(); }, 60);
+    if (!matchMedia('(pointer:coarse)').matches || matchMedia('(pointer:fine)').matches) setTimeout(function () { inp.focus(); }, 60); // en el celu no abrir el teclado solo
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var espera = Math.ceil((hasta - Date.now()) / 1000);

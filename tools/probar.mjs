@@ -110,22 +110,23 @@ for (const [w, h] of [[1366, 768], [1024, 600], [390, 844]]) {
   if (!(await p.isVisible('#ideaToast'))) fail('ideas: no aparece la invitación');
   await p.screenshot({ path: path.join(out, 'ideas-invitacion.png') });
   await p.click('#ideaToast [data-open]'); await p.waitForTimeout(400);
+  // Primero tipo y clase: hasta ahí no se puede escribir ni mandar.
+  if (!(await p.$eval('#fIdea textarea', t => t.disabled)) || !(await p.$eval('#fIdea .send', t => t.disabled))) fail('ideas: se puede escribir o mandar sin elegir tipo y clase');
+  if (!(await p.isChecked('#fIdea input[name=col][value=scjm]'))) fail('ideas: no viene elegido el colegio');
+  const grados = async () => (await p.locator('#fIdea .grados span').allTextContents()).join(' ');
+  if ((await grados()) !== 'Inicial 1.º 2.º 3.º 4.º 5.º 6.º') fail('ideas: grados de SCJM: ' + await grados());
+  await p.click('#fIdea label:has-text("Un juego nuevo")'); await p.waitForTimeout(150);
+  if (!(await p.$eval('#fIdea textarea', t => t.disabled))) fail('ideas: se habilita sin elegir la clase');
+  await p.screenshot({ path: path.join(out, 'ideas-sin-clase.png') });
+  await p.click('#fIdea .cls label:has-text("MTA")'); await p.waitForTimeout(150);
+  if ((await grados()) !== '5.º 6.º') fail('ideas: grados de MTA: ' + await grados());
+  await p.click('#fIdea .cls label:has-text("SCJM")'); await p.click('#fIdea .grados label:has-text("4.º")'); await p.waitForTimeout(150);
+  if (await p.$eval('#fIdea textarea', t => t.disabled)) fail('ideas: no se habilita con tipo y clase');
   await p.click('#fIdea .send'); await p.waitForTimeout(400);
   if (!(await p.textContent('#fIdea .thanks')).includes('Escribí tu idea')) fail('ideas: no aparece el aviso propio con la idea vacía');
   if (body) fail('ideas: mandó una idea vacía');
   await p.screenshot({ path: path.join(out, 'ideas-vacia.png') });
   await p.fill('#fIdea textarea', 'Un juego de detectives en el espacio');
-  // La clase: el colegio viene elegido (la última clase abierta fue de SCJM), el grado hay que tocarlo.
-  if (!(await p.isChecked('#fIdea input[name=col][value=scjm]'))) fail('ideas: no viene elegido el colegio');
-  const grados = async () => (await p.locator('#fIdea .grados span').allTextContents()).join(' ');
-  if ((await grados()) !== 'Inicial 1.º 2.º 3.º 4.º 5.º 6.º') fail('ideas: grados de SCJM: ' + await grados());
-  await p.click('#fIdea .send'); await p.waitForTimeout(300);
-  if (!(await p.textContent('#fIdea .thanks')).includes('clase')) fail('ideas: deja mandar sin elegir la clase');
-  if (body) fail('ideas: mandó una idea sin clase');
-  await p.screenshot({ path: path.join(out, 'ideas-sin-clase.png') });
-  await p.click('#fIdea .cls label:has-text("MTA")'); await p.waitForTimeout(150);
-  if ((await grados()) !== '5.º 6.º') fail('ideas: grados de MTA: ' + await grados());
-  await p.click('#fIdea .cls label:has-text("SCJM")'); await p.click('#fIdea .grados label:has-text("4.º")'); await p.waitForTimeout(150);
   await p.screenshot({ path: path.join(out, 'ideas-ventana.png') });
   await p.route('https://docs.google.com/**', async r => { body = r.request().postData() || ''; await new Promise(x => setTimeout(x, 900)); await r.fulfill({ status: 200, body: 'ok' }); });
   await p.click('#fIdea .send'); await p.waitForTimeout(700);
