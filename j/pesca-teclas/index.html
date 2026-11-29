@@ -27,6 +27,10 @@ html,body{height:100%;overflow:hidden;background:#0d3f7a;font-family:var(--f);us
 #mon svg{width:40px;height:40px}
 #mon.sube{animation:sube .4s}
 @keyframes sube{50%{transform:scale(1.18)}}
+.hb.reco{animation:reco 1s ease-in-out infinite;z-index:3}
+.hb.reco::before{content:attr(data-reco);position:absolute;top:100%;margin-top:10px;right:-4px;white-space:nowrap;background:#ff6fb5;color:#fff;font:700 16px var(--f);padding:6px 12px;border-radius:14px;box-shadow:0 4px 0 rgba(140,31,85,.4)}
+@keyframes reco{50%{transform:scale(1.12) rotate(-3deg);box-shadow:0 0 0 8px rgba(255,111,181,.55)}}
+.item.reco{outline:5px solid #ff6fb5;outline-offset:-5px;animation:sube 1s infinite}
 .velo{position:fixed;inset:0;background:rgba(6,30,60,.55);display:flex;align-items:center;justify-content:center;z-index:10}
 .oculto{display:none!important}
 .caja{background:#fff;border-radius:26px;border:4px solid var(--az);box-shadow:0 10px 0 rgba(0,0,0,.25);width:min(860px,94vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
@@ -112,7 +116,7 @@ h3:first-child{margin-top:0}
     <h1>Pesca de <span>teclas</span></h1>
     <p id="saludo">¡Hola! Vamos a pescar letras.</p>
     <div class="pasos">
-      <div class="paso"><svg viewBox="0 0 64 52"><rect x="20" y="4" width="24" height="40" rx="12" fill="#fff" stroke="#1d4f8a" stroke-width="3"/><path d="M32 4v14M20 18h24" stroke="#1d4f8a" stroke-width="3"/><path d="M21 17V16a11 11 0 0 1 11-12v14z" fill="#ffd23f" stroke="#1d4f8a" stroke-width="3" stroke-linejoin="round"/></svg>Mantené el clic<br>y soltá</div>
+      <div class="paso"><svg viewBox="0 0 64 52"><rect x="20" y="4" width="24" height="40" rx="12" fill="#fff" stroke="#1d4f8a" stroke-width="3"/><path d="M32 4v14M20 18h24" stroke="#1d4f8a" stroke-width="3"/><path d="M21 17V16a11 11 0 0 1 11-12v14z" fill="#ffd23f" stroke="#1d4f8a" stroke-width="3" stroke-linejoin="round"/></svg>Mantené el clic<br>(o el espacio)<br>y soltá</div>
       <div class="paso"><svg viewBox="0 0 64 52"><g fill="#fff" stroke="#1d4f8a" stroke-width="3"><rect x="23" y="3" width="18" height="18" rx="4"/><rect x="3" y="27" width="18" height="18" rx="4"/><rect x="23" y="27" width="18" height="18" rx="4"/><rect x="43" y="27" width="18" height="18" rx="4"/></g><g fill="#1d4f8a"><path d="M32 8l5 7h-10z"/><path d="M8 36l7-5v10z"/><path d="M32 40l5-7h-10z"/><path d="M56 36l-7-5v10z"/></g></svg>Mové el cebo<br>con las flechas</div>
       <div class="paso"><svg viewBox="0 0 64 52"><rect x="14" y="4" width="36" height="36" rx="8" fill="#ffd23f" stroke="#1d4f8a" stroke-width="3"/><rect x="14" y="40" width="36" height="6" rx="3" fill="#c98a00"/><text x="32" y="32" text-anchor="middle" font-family="Trebuchet MS,Arial" font-weight="900" font-size="24" fill="#1d4f8a">A</text></svg>Cuando pica,<br>apretá la tecla</div>
     </div>
@@ -724,7 +728,46 @@ function alBalde() {
   else if (p.nuevo) { CARTA = { t0: T, sp: p.sp, titulo: '¡Nuevo en tu pecera!', txt: p.sp.n, dur: 2.8 }; decir('¡Nuevo! ' + p.sp.n); }
   const i = PECES.indexOf(f); if (i >= 0) PECES.splice(i, 1);
   L.pez = null; L.st = 'listo'; idleListo = 0;
-  chequear();
+  autoCompra(); chequear();
+}
+// ---------- Inicial: compras solas y recomendaciones ----------
+// En Inicial las mejoras se compran solas. Cada dos mejoras se elige algo lindo (mascota, gorro, caña)
+// y se guarda esa plata: cuando alcanza, la Tienda titila para que lo compren ellos con el clic.
+const DIGO_MEJ = { cana: '¡Tu caña ahora tira más lejos!', hilo: '¡Tu hilo es más largo!', carrete: '¡Tu cebo se mueve más rápido!', anzuelo: '¡Tu anzuelo es más grande!' };
+function objetivo() {
+  if (!G.reco) return null;
+  const todo = [...MASCOTAS.map(x => [x, 'mascota']), ...GORROS.map(x => [x, 'pescador']), ...CANAS.map(x => [x, 'pescador'])];
+  const e = todo.find(([x]) => x.id === G.reco); return e ? { it: e[0], tab: e[1] } : null;
+}
+function elegirReco() {
+  const tengo = id => G.tiene.includes(id);
+  const lista = [...MASCOTAS, ...GORROS, ...CANAS].filter(x => x.p && !tengo(x.id));
+  const masc = lista.filter(x => MASCOTAS.includes(x));
+  const pool = masc.length && !MASCOTAS.some(x => x.p && tengo(x.id)) ? masc : lista;
+  pool.sort((a, b) => a.p - b.p); G.reco = pool.length ? pool[0].id : null; G.recoDicho = false;
+}
+function autoCompra() {
+  if (G.nivel !== 'inicial') { marcarReco(); return; }
+  if (G.reco && G.tiene.includes(G.reco)) G.reco = null;
+  if (!G.reco && (G.autoN || 0) >= 2) { elegirReco(); G.autoN = 0; }
+  const ob = objetivo(), guarda = ob ? ob.it.p : 0;
+  const opc = Object.keys(MEJ).filter(k => G.mej[k] < 3).map(k => [k, MEJ[k].p[G.mej[k]]]).sort((a, b) => a[1] - b[1]);
+  if (opc.length && G.monedas - guarda >= opc[0][1]) {
+    const [k, p] = opc[0]; G.monedas -= p; G.mej[k]++; G.autoN = (G.autoN || 0) + 1;
+    actualizarMonedas(); SND.comprar();
+    part({ x: W / 2, y: 200, vy: -18, tipo: 'texto', txt: '¡' + MEJ[k].n + '!', col: '#ffd23f', r: 30, life: 2.6 });
+    setTimeout(() => decir(DIGO_MEJ[k]), 700);
+  } else if (!opc.length && !G.reco) elegirReco();
+  guardar(); marcarReco();
+}
+function marcarReco() {
+  const b = document.querySelector('[data-abrir="tienda"]'), ob = G.nivel === 'inicial' ? objetivo() : null;
+  const ya = ob && G.monedas >= ob.it.p;
+  b.classList.toggle('reco', !!ya);
+  if (ya) {
+    b.dataset.reco = '¡Comprá: ' + ob.it.n + '!';
+    if (!G.recoDicho) { G.recoDicho = true; guardar(); setTimeout(() => decir((MASCOTAS.includes(ob.it) ? '¡Ya podés adoptar un ' + ob.it.n.toLowerCase() : '¡Ya podés comprar algo nuevo: ' + ob.it.n.toLowerCase()) + '! Hacé clic en la tienda.'), 1600); }
+  }
 }
 function chequear() {
   const nuevos = LOGROS.filter(l => !G.logros.includes(l.id) && l.ok());
@@ -1035,9 +1078,11 @@ addEventListener('keydown', e => {
   if (abierto || !empezo) return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Backspace', 'Enter', 'Tab'].includes(e.key)) e.preventDefault();
   if (e.key.startsWith('Arrow')) { keys[e.key] = true; if (L.st === 'agua') L.usoFlechas = true; return; }
+  if (e.key === ' ' && !e.repeat && L.st !== 'pica') { ac(); if (L.st === 'listo') { L.st = 'cargando'; L.pow = 0; L.pdir = 1; espacioTira = true; } else if (L.st === 'agua') recoger(); return; }
   if (L.st === 'pica' && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) teclaPica(e.key);
 });
-addEventListener('keyup', e => { keys[e.key] = false; });
+let espacioTira = false;
+addEventListener('keyup', e => { keys[e.key] = false; if (e.key === ' ' && espacioTira) { espacioTira = false; if (L.st === 'cargando') lanzar(); } });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (L.st === 'cargando') lanzar(); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -1045,7 +1090,12 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 function actualizarMonedas() { const el = $('#monN'); el.textContent = G.monedas; const m = $('#mon'); m.classList.remove('sube'); void m.offsetWidth; m.classList.add('sube'); }
 function actualizarSon() { document.querySelectorAll('[data-toggle]').forEach(b => b.classList.toggle('off', !G[b.dataset.toggle])); }
 document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { const k = b.dataset.toggle; ac(); G[k] = !G[k]; guardar(); actualizarSon(); if (k === 'musica') musica(); if (k === 'son') sonidos(); if (k === 'voz') { if (G.voz) decir('Hola, soy el narrador'); else if ('speechSynthesis' in window) speechSynthesis.cancel(); } SND.click(); });
-document.querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => { ac(); SND.click(); abrir(b.dataset.abrir); });
+document.querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => {
+  ac(); SND.click();
+  const ob = b.dataset.abrir === 'tienda' && b.classList.contains('reco') ? objetivo() : null;
+  abrir(b.dataset.abrir, ob ? ob.tab : undefined);
+  if (ob) { const it = document.querySelector(`#mc [data-acc="comprar:${ob.it.id}:${ob.it.p}"]`); if (it) { it.closest('.item').classList.add('reco'); it.closest('.item').scrollIntoView({ block: 'center' }); } }
+});
 $('#mx').onclick = () => cerrarModal();
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') cerrarModal(); });
 function cerrarModal() { $('#modal').classList.add('oculto'); abierto = false; for (const k in keys) keys[k] = false; }
@@ -1073,7 +1123,7 @@ function boton(id, precio, tengo, puesto) {
   return `<button class="comprar" data-acc="comprar:${id}:${precio}" ${G.monedas < precio ? 'disabled' : ''}>${SVG_MON}${precio}</button>`;
 }
 function htmlTienda(tab) {
-  if (tab === 'mejoras') return '<div class="grilla">' + Object.entries(MEJ).map(([k, m]) => {
+  if (tab === 'mejoras') return (G.nivel === 'inicial' ? '<p class="resumen">En Inicial las mejoras se compran solas cuando juntás monedas.</p>' : '') + '<div class="grilla">' + Object.entries(MEJ).map(([k, m]) => {
     const lv = G.mej[k], p = m.p[lv];
     return `<div class="item"><canvas data-prev="mej:${k}" width="240" height="180"></canvas><b>${m.n}</b><small>${m.d}</small><div class="puntos">${[0, 1, 2].map(i => `<i class="${i < lv ? 'si' : ''}"></i>`).join('')}</div>${lv >= 3 ? '<button class="comprar ok" disabled>¡Al máximo!</button>' : `<button class="comprar" data-acc="mejora:${k}:${p}" ${G.monedas < p ? 'disabled' : ''}>${SVG_MON}${p}</button>`}</div>`;
   }).join('') + '</div>';
@@ -1120,7 +1170,8 @@ function accion(a, que) {
     if (!confirm('¿Seguro? Se borran los peces, las monedas y las compras de esta compu.')) return;
     const nv = G.nivel; G = JSON.parse(JSON.stringify(D0)); G.nivel = nv; PECES.length = 0; enBalde = 0; actualizarMonedas();
   }
-  guardar(); chequear(); abrir(que);
+  if (k === 'comprar' && v === G.reco) { G.reco = null; G.autoN = 0; }
+  guardar(); chequear(); marcarReco(); abrir(que);
 }
 function ponerse(id) {
   if (GORROS.some(g => g.id === id) && id !== 'nada') G.ropa.gorro = id;
@@ -1164,6 +1215,7 @@ document.querySelectorAll('.grupo').forEach(b => {
     ac(); G.nivel = b.dataset.nivel; guardar(); $('#inicio').classList.add('oculto'); empezo = true;
     SND.splash(); musica(); decir(G.nivel === 'segundo' ? '¡A pescar palabras!' : '¡A pescar!');
     for (let i = 0; i < N().peces - 2; i++) nuevoPez(true);
+    marcarReco();
   };
 });
 saludo(); actualizarSon(); $('#monN').textContent = G.monedas;
