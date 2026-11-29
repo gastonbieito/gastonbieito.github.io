@@ -25,7 +25,7 @@ for (const [w, h] of [[1366, 768], [1024, 600], [390, 844]]) {
   await p.goto(base.split('#')[0]); await p.click('[data-colegio="mta"]'); await p.waitForTimeout(500); await p.click('[data-clase="mta/6"]'); await p.waitForTimeout(500);
   const n = await p.locator('.game').count(); if (n !== 5) fail(`${w}x${h}: MTA 6.º muestra ${n} juegos`);
   await p.evaluate(() => localStorage.setItem('portalRecientes', JSON.stringify([{ s: 'rumor', w: 'scjm/6', t: 1 }, { s: 'helvecio-boveda', w: 'mta/5', t: 0 }])));
-  await p.click('.crumb >> text=Inicio'); await p.waitForTimeout(700);
+  await p.click(w < 561 ? '.logo' : '.crumb >> text=Inicio'); await p.waitForTimeout(700);
   // Con MTA elegido en esta compu, "Seguir jugando" muestra solo el juego de MTA.
   if ((await p.locator('.recent .game').count()) !== 1) fail(`${w}x${h}: Seguir jugando no muestra solo el juego de su colegio`);
   await p.screenshot({ path: path.join(out, `${w}x${h}-inicio-seguir.png`), fullPage: w < 600 });

@@ -307,6 +307,48 @@ html.oscuro .mini .rec{background:rgba(255,255,255,.08)}
 html.oscuro .mini .teclas i{filter:saturate(.85) brightness(.85)}
 
 .luna svg{width:22px;height:22px}
+
+/* ---------- Celular: el portal se puede mirar en el celu (los juegos son para la compu) ---------- */
+@media (max-width:560px){
+  header{flex-wrap:nowrap;gap:6px;padding:8px 10px}
+  .logo{padding:5px;flex:none}.logo svg{width:32px;height:32px}
+  .crumbs{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}
+  .crumbs::-webkit-scrollbar{display:none}
+  .crumb{flex:none;padding:7px 12px;font-size:14px;white-space:nowrap}
+  .robo{width:40px;height:40px}
+  .mute,.luna{width:38px;height:38px;flex:none}.mute svg{width:20px;height:20px}.luna svg{width:18px;height:18px}
+  main{padding:12px 14px 90px}
+  .sub{font-size:16px}
+  .games{grid-template-columns:1fr 1fr;gap:12px}
+  .game{border-radius:18px;box-shadow:0 5px 0 var(--line)}
+  .game .cover{border-radius:18px 18px 0 0}
+  .game .info{padding:8px 10px 10px}.game .info .d{font-size:13px;line-height:1.3}
+  .game .key{display:none}.game .tags{padding-right:0}
+  .mini{flex-wrap:wrap;gap:10px 14px;padding:14px 16px}
+  .mini .ico{width:50px;height:50px}
+  .mini .tx{flex:1 1 calc(100% - 70px)}
+  .mini h3{font-size:22px}.mini .et{font-size:11px}.mini .ds{font-size:14px}
+  .mini .rec{flex:1 1 auto}.mini .jugar{flex:1 1 auto;text-align:center}
+  .ideaBtn{right:14px;bottom:14px;padding:10px;font-size:0;gap:0}
+  .ideaBtn svg{width:28px;height:28px}
+  footer{padding-right:80px}
+}
+.compu .box{text-align:center;align-items:center}
+.compu .box .ico{font-size:52px;line-height:1}
+.compu .box p{margin:0;color:var(--dim);font-size:17px}
+.compu .acc{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.compu .acc a,.compu .acc button{border:0;cursor:pointer;font:800 17px Nunito,'Segoe UI',sans-serif;padding:11px 20px;border-radius:999px;text-decoration:none}
+.compu .acc button{background:linear-gradient(135deg,#9b7bff,#7b5cf0);color:#fff}
+/* En el celu, cada juego muestra un candadito "Solo en la compu" */
+.solopc .game .info::before{content:'💻 Solo en la compu';display:inline-block;margin-bottom:5px;padding:2px 9px;border-radius:999px;background:rgba(36,32,74,.08);color:var(--dim);font:800 11px Nunito,'Segoe UI',sans-serif}
+.solopc .game .play,.solopc .mini .rec{display:none}
+.solopc .mini .jugar{font-size:0}.solopc .mini .jugar::after{content:'💻 Solo en la compu';font-size:15px}
+@media (max-width:560px){
+  .crumbs .crumb:first-child{display:none}
+  .crumbs .crumb:has(img):not(.on){font-size:0;padding:7px 10px}.crumbs .crumb:has(img):not(.on) .ce{height:20px;margin:0;vertical-align:middle}
+  .me{flex:none}
+  footer button{white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -368,6 +410,23 @@ html.oscuro .mini .teclas i{filter:saturate(.85) brightness(.85)}
     var tiles = app.querySelectorAll('.tile,.chip,.panel');
     for (var i = 0; i < tiles.length; i++) tiles[i].animate && tiles[i].animate([{ opacity: 0, transform: 'translateY(16px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(i, 14) * 35, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
   }
+
+  // En el celu o la tablet (pantalla táctil) se puede mirar el portal y la película, pero los juegos
+  // están hechos para la compu: en el celu quedan bloqueados y sale un aviso (pedido de Gastón).
+  function CELU() { return matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches; }
+  if (CELU()) document.documentElement.classList.add('solopc');
+  var compu = document.createElement('div'); compu.className = 'modal compu'; compu.hidden = true; document.body.appendChild(compu);
+  compu.addEventListener('click', function (e) { if (e.target === compu || e.target.closest('[data-close]')) compu.hidden = true; });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.game,a.mini'); if (!a || !CELU()) return;
+    e.preventDefault(); e.stopPropagation();
+    compu.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="Juego para la compu"><button class="x" type="button" data-close aria-label="Cerrar">×</button>' +
+      '<div class="ico" aria-hidden="true">💻</div><h3>Este juego es solo para la compu</h3><p>Se juega con teclado y mouse. Abrilo desde una compu, en la clase o en casa.</p>' +
+      '<div class="acc"><button type="button" data-close>Entendido</button></div></div>';
+    compu.hidden = false;
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !compu.hidden) compu.hidden = true; });
+  window.addEventListener('hashchange', function () { compu.hidden = true; });
 
   // Al abrir un juego se anota en "Seguir jugando".
   app.addEventListener('click', function (e) {
@@ -433,7 +492,7 @@ html.oscuro .mini .teclas i{filter:saturate(.85) brightness(.85)}
   function klass(c, k) {
     ls.set('portalClase', c.id + '/' + k.id);
     setCrumbs([['Inicio', '#/'], [c.nombre, '#/' + c.id, escudo(c, 'ce')], [k.nombre, '#/' + c.id + '/' + k.id]]);
-    app.innerHTML = '<h1 class="tit">' + escudo(c, 'te') + esc(c.nombre) + ' · ' + esc(k.nombre) + '</h1><p class="sub">' + esc(k.detalle) + ' · ' + plural(k.juegos.length) + ' · con las teclas 1 a ' + Math.min(9, k.juegos.length) + ' se abre cada juego</p><div class="grid games">' +
+    app.innerHTML = '<h1 class="tit">' + escudo(c, 'te') + esc(c.nombre) + ' · ' + esc(k.nombre) + '</h1><p class="sub">' + esc(k.detalle) + ' · ' + plural(k.juegos.length) + (CELU() ? '' : ' · con las teclas 1 a ' + Math.min(9, k.juegos.length) + ' se abre cada juego') + '</p><div class="grid games">' +
       k.juegos.map(function (j, i) { return card({ j: j, c: c, k: k }, { key: i < 9 ? String(i + 1) : '' }); }).join('') + '</div>';
     if (window.cinePoner) cinePoner(app.querySelector('.grid.games'), c.id + '/' + k.id); // película de la clase, con contraseña (cine.js)
     document.title = c.nombre + ' ' + k.nombre + ' · Rincón Digital';

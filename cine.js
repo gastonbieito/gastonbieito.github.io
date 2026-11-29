@@ -21,7 +21,7 @@
     '.cine .va svg{width:16px;height:16px}' +
     '.cine .pic{position:relative;display:block}.cine .cplay{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(198,47,47,.92);display:grid;place-items:center;box-shadow:0 0 0 4px rgba(255,255,255,.15);transition:transform .2s}' +
     '.cine:hover .cplay{transform:scale(1.1)}.cine .cplay svg{width:18px;height:18px;margin-left:3px}' +
-    '.cineM{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(8,4,6,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
+    '.cineM{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow-y:auto;background:rgba(8,4,6,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
     '.cineM[hidden]{display:none}' +
     '.cineM .bx{position:relative;width:min(560px,100%);padding:28px 26px 24px;border-radius:26px;background:linear-gradient(160deg,#241618,#140c0d);color:#f4ece4;box-shadow:0 0 0 2px rgba(200,40,40,.4),0 30px 70px rgba(0,0,0,.6);animation:cineUp .35s cubic-bezier(.34,1.56,.64,1);display:flex;flex-direction:column;gap:14px}' +
     '.cineM .bx.ancha{width:min(900px,100%)}' +
@@ -43,7 +43,7 @@
     '.cineM .op b{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:999px;background:#c62f2f;font-size:18px;box-shadow:0 4px 0 #7d1818}' +
     '.cineM .op.tr b{background:#3a2a2c;box-shadow:0 4px 0 #1c1213}' +
     '.cineM .nota{font-size:15px;text-align:center}' +
-    '@media (max-width:760px){.cine{grid-template-columns:120px 1fr}.cine .va{grid-column:1/-1;justify-self:start}.cineM .dos{grid-template-columns:1fr}}';
+    '@media (max-width:760px){.cineM .bx{padding:22px 18px 18px;margin:auto 0}.cineM h3{font-size:22px;padding-right:40px}.cineM .dos{gap:12px}.cine{grid-template-columns:120px 1fr}.cine .va{grid-column:1/-1;justify-self:start}.cineM .dos{grid-template-columns:1fr}}';
   document.head.appendChild(css);
 
   var PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="#fff"/></svg>';
@@ -65,6 +65,7 @@
   m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.cx')) cerrar(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { e.stopImmediatePropagation(); cerrar(); } }, true);
   function cerrar() { m.hidden = true; m.innerHTML = ''; }
+  window.addEventListener('hashchange', cerrar); // al cambiar de página (o volver atrás) se cierra
 
   function abrir(donde) {
     actual = donde; var p = C[donde];
