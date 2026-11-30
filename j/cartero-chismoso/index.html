@@ -25,12 +25,39 @@ button{font-family:var(--f);cursor:pointer}
 .btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 /* juego */
 #top{position:absolute;top:0;left:0;right:0;height:56px;background:#2b2150;display:flex;align-items:center;gap:12px;padding:0 12px;color:#fff;border-bottom:3px solid #4a3577}
-#top .sala{font:800 20px var(--f);min-width:150px}
+#top .sala{font:800 20px var(--f);min-width:112px}
 #inv{display:flex;gap:6px;flex:1;justify-content:center}
-.slot{width:48px;height:44px;border-radius:10px;background:#3d3168;border:2px dashed #5d4e93;display:grid;place-items:center;position:relative}
+.slot{width:44px;height:42px;border-radius:10px;background:#3d3168;border:2px dashed #5d4e93;display:grid;place-items:center;position:relative}
 .slot.lleno{border:2px solid var(--am);background:#4a3c80;cursor:pointer}
 .slot.lleno:hover{background:#5b4b99}
 .slot svg{width:34px;height:34px}
+.slot .badge{position:absolute;top:-6px;right:-6px;background:#ffc857;color:var(--osc);font:900 12px var(--f);border-radius:9px;padding:0 5px;border:2px solid #2b2150}
+.dorada{margin-top:8px;background:#fff5d6;border:3px solid #d4a017;border-radius:12px;padding:6px 12px;color:#7a5200}
+.dorada b{font-size:26px;color:#b8860b}
+.doradasG{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.doradasG span{width:48px;height:56px;border-radius:10px;background:linear-gradient(#ffe082,#ffc857);border:3px solid #b8862a;display:grid;place-items:center;font:900 30px var(--f);color:#7a5200}
+.doradasG span.falta{background:#eee;border-color:#ccc;color:#bbb}
+.casg{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:520px;margin:10px auto}
+.cas{height:52px;border-radius:6px;border:3px solid #2b2150;background:#b5793f;color:#fff;font:900 18px var(--f);box-shadow:0 3px 0 #6e4530}
+.cas.ab{background:#3a2a1f}.cas.sel{outline:4px solid var(--am)}
+.casd{min-height:84px;text-align:center;margin-top:6px}
+.morseT{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.morseT div{background:#fff;border:2px solid #d8cdb5;border-radius:8px;padding:4px 8px;display:flex;gap:10px;align-items:center}
+.morseT b{font-size:20px;color:var(--vio);min-width:18px}.morseT span{font:900 18px Consolas,monospace;letter-spacing:2px}
+.lampG{padding:10px;border-radius:50%;transition:background .05s}.lampG.luz{background:radial-gradient(circle,#fff59d88,transparent 70%)}
+.focosG{display:flex;flex-direction:column;gap:10px;align-items:center;background:#22302e;border-radius:14px;padding:16px;width:max-content;margin:0 auto}
+.focosG div{display:flex;gap:14px}.focosG i{width:38px;height:38px;border-radius:50%;background:#4a4a4a;border:3px solid #111}
+.focosG i.on{background:#fff59d;box-shadow:0 0 16px #fff59d}
+.parpadea{animation:parp 2.4s steps(1) infinite}@keyframes parp{0%,30%,60%{fill:#fff59d}20%,45%,80%{fill:#5b5b5b}}
+.sust{display:flex;flex-wrap:wrap;gap:6px 16px;background:#fffdf4;border:2px solid #d8cdb5;border-radius:10px;padding:12px}
+.sw{display:flex;gap:2px}
+.sc{display:flex;flex-direction:column;align-items:center;cursor:pointer;border-radius:5px;padding:1px 2px}
+.sc i{font-style:normal;font:900 19px Consolas,monospace;color:#2f9e5b;height:22px;min-width:16px;text-align:center;border-bottom:2px solid #c9bedb}
+.sc b{font:700 14px Consolas,monospace;color:#c2185b}
+.sc:hover{background:#f2ecff}.sc.sel{background:#ffe9a8}
+.sp{font:900 19px Consolas,monospace;align-self:flex-end}
+.cuenta{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.cuenta span{background:#2b2150;color:#fff;border-radius:8px;padding:3px 8px;font:700 15px Consolas,monospace}.cuenta b{color:#ffc857;margin-right:5px}
 #pol{display:flex;align-items:center;gap:6px;font-size:14px;background:#3d3168;border-radius:12px;padding:4px 10px}
 #pol .pts{display:flex;gap:3px}#pol .pts i{width:10px;height:10px;border-radius:50%;background:#5d4e93}#pol .pts i.on{background:#ff6b6b}
 .tb{font:800 16px var(--f);border:none;border-radius:12px;padding:8px 14px;background:var(--am);color:var(--osc);box-shadow:0 3px 0 #b8862a}
@@ -55,7 +82,7 @@ button{font-family:var(--f);cursor:pointer}
 #luTxt.nuevo{animation:pop .35s}
 @keyframes pop{40%{transform:scale(1.03)}}
 #salas{display:flex;gap:6px}
-.sb{font:700 13px var(--f);border:none;border-radius:10px;padding:6px 8px;background:#4a3c80;color:#fff;min-width:78px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.sb{font:700 13px var(--f);border:none;border-radius:10px;padding:6px 7px;background:#4a3c80;color:#fff;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:1px}
 .sb.on{background:var(--am);color:var(--osc)}
 .sb:disabled{opacity:.35;cursor:default}
 /* zoom */
@@ -92,10 +119,10 @@ button{font-family:var(--f);cursor:pointer}
 /* escítala */
 .tira{display:flex;flex-wrap:wrap;gap:1px;justify-content:center;margin:6px 0 12px}
 .tira span{width:24px;height:30px;background:#fffdf4;border:1px solid #d8cdb5;display:grid;place-items:center;font:700 17px Consolas,monospace;color:#3a2d6b}
-.lapices{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
-.lap{background:#fff;border:3px solid #c9bedb;border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 14px var(--f);color:var(--osc)}
+.lapices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.lap{background:#fff;border:3px solid #c9bedb;border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 14px var(--f);color:var(--osc)}
 .lap.on{border-color:var(--vio);background:#f2ecff}
-.lap svg{width:120px;height:44px}
+.lap svg{width:84px;height:34px}
 .enrollada{display:flex;justify-content:center}
 .enr{background:linear-gradient(#e0b35b,#c98a2a);padding:10px 14px;border-radius:14px;display:inline-flex;flex-direction:column;gap:5px}
 .enr div{display:flex;gap:5px}
@@ -254,7 +281,9 @@ const ICON = {
   rueda: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffc857" stroke="#2b2150" stroke-width="3"/><circle cx="20" cy="20" r="10" fill="#fff" stroke="#2b2150" stroke-width="3"/><text x="20" y="9.5" text-anchor="middle" font-size="7" font-weight="900" fill="#2b2150">A</text><text x="20" y="24" text-anchor="middle" font-size="9" font-weight="900" fill="#7e5bc4">E</text><circle cx="20" cy="20" r="2" fill="#2b2150"/></svg>',
   carta: '<svg viewBox="0 0 40 40"><rect x="4" y="9" width="32" height="23" rx="3" fill="#fff" stroke="#2b2150" stroke-width="2.5"/><path d="M5 11l15 11 15-11" fill="none" stroke="#2b2150" stroke-width="2.5"/><path d="M20 22l-3-3a2 2 0 0 1 3-3 2 2 0 0 1 3 3z" fill="#ff6fb5"/></svg>',
 };
-const ITEMS = [['espejo', 'Espejo de mano'], ['celular', 'Celular viejo'], ['nota', 'Nota del armario'], ['lupa', 'Lupa'], ['rueda', 'Rueda de cifrar'], ['carta', 'Carta de Lu']];
+ICON.cifrada = '<svg viewBox="0 0 40 40"><rect x="7" y="5" width="26" height="30" rx="2" fill="#fff" stroke="#2b2150" stroke-width="2"/><text x="20" y="18" text-anchor="middle" font-size="9" font-weight="900" fill="#c2185b" font-family="Consolas">QZX</text><text x="20" y="29" text-anchor="middle" font-size="9" font-weight="900" fill="#c2185b" font-family="Consolas">WKP</text></svg>';
+ICON.letras = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ffc857" stroke="#b8862a" stroke-width="3"/><text x="20" y="27" text-anchor="middle" font-size="19" font-weight="900" fill="#7a5200" font-family="Trebuchet MS">A</text></svg>';
+const ITEMS = [['espejo', 'Espejo de mano'], ['celular', 'Celular viejo'], ['nota', 'Nota del armario'], ['lupa', 'Lupa'], ['rueda', 'Rueda de cifrar'], ['cifrada', 'Carta con letras cambiadas'], ['letras', 'Letras doradas'], ['carta', 'Carta de Lu']];
 const estrella = (x, y) => `<g class="chispa" transform="translate(${x} ${y})"><path d="M0-11 L3-3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3-3Z" fill="#fff6b0"/></g>`;
 const hs = (id, nom, inner, st) => `<g class="hs" data-h="${id}" data-n="${nom}">${inner}${st && !S.v[id] ? estrella(st[0], st[1]) : ''}</g>`;
 
@@ -262,7 +291,17 @@ const hs = (id, nom, inner, st) => `<g class="hs" data-h="${id}" data-n="${nom}"
 const ABC = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
 const correr = (t, n) => [...t].map(ch => { const i = ABC.indexOf(ch); return i < 0 ? ch : ABC[((i + n) % 27 + 27) % 27]; }).join('');
 const FOTO1 = 'BOVEDA: SIETE DOS NUEVE', FOTO2 = 'POLILLA', CORR = 4;
-const TIRA_PLANO = 'LACLAVEDELARMARIOESSELLO', TIRA_K = 4;
+const TIRA_PLANO = 'LACLAVEDELARMARIOESTAENELCASILLERODOCEJI', TIRA_K = 5;
+// Morse (lámpara del archivo), binario (foquitos) y letras cambiadas (carta del fichero)
+const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
+const MORSE_PAL = 'FARO', FOCOS_PAL = 'MIEL';
+const SUST_PLANO = 'LA PALABRA SECRETA SE ARMA CON LAS LETRAS DORADAS DE CADA CANDADO. POLILLA';
+const SUST_CLAVE = 'QWERTYUIOPASDFGHJKLZXCVBNM'; // A→Q, B→W, ...
+const SUST = [...SUST_PLANO].map(c => { const i = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(c); return i < 0 ? c : SUST_CLAVE[i]; }).join('');
+const SUST_SOL = {}; [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].forEach((l, i) => { if (SUST_PLANO.includes(l)) SUST_SOL[SUST_CLAVE[i]] = l; });
+// Cada candado guarda una letra dorada; juntas forman la clave de la bóveda.
+const DORADA = { puerta1: 'S', armario: 'E', oficina: 'C', caja: 'R', cajon: 'E', boveda: 'T', luces: 'O', fichero: 'S' };
+const CASILLEROS = ['Cartas de la familia Pérez (todas abiertas).', 'Una boleta de la luz.', 'Vacío.', 'Una revista de jardinería.', 'Postales de Mar del Plata.', 'Vacío.', 'Un paquete con medias.', 'Cartas de amor del señor Ramón (abiertas, obvio).', 'Vacío.', 'Folletos de una pizzería.', 'Un sobre con figuritas.', 'SELLO', 'Vacío.', 'Una caja de alfajores... vacía.', 'Cartas para la escuela.', 'Vacío.', 'Un libro de recetas.', 'Una carta que dice: "¡Polilla, devolveme mis cartas!"'];
 const TIRA = (() => { const m = TIRA_PLANO.length / TIRA_K; let s = ''; for (let c = 0; c < m; c++) for (let r = 0; r < TIRA_K; r++) s += TIRA_PLANO[r * m + c]; return s; })();
 const PIG1 = 'ABCDEFGHI', PIG2 = 'JKLMNOPQR', PIGX1 = 'STUV', PIGX2 = 'WXYZ';
 function pig(l, tam = 36) {
@@ -296,7 +335,7 @@ function tablaPig() {
 const TECLAS = { 1: '', 2: 'ABC', 3: 'DEF', 4: 'GHI', 5: 'JKL', 6: 'MNO', 7: 'PQRS', 8: 'TUV', 9: 'WXYZ', '*': '', 0: '␣', '#': '' };
 
 // ---------- objetivos, candados y pistas ----------
-const OBJ = ['puerta1', 'armario', 'oficina', 'caja', 'cajon', 'boveda', 'carta', 'respuesta'];
+const OBJ = ['puerta1', 'armario', 'oficina', 'caja', 'cajon', 'boveda', 'fichero', 'sust', 'luces', 'final', 'carta', 'respuesta'];
 const objetivo = () => OBJ.find(o => !S.f[o]);
 const LOCKS = {
   puerta1: { t: 'Candado de la puerta del depósito', sol: 'ZORRO', col: '#e53935' },
@@ -304,23 +343,31 @@ const LOCKS = {
   oficina: { t: 'Candado de la oficina de Polilla', sol: 'BUZON', col: '#43a047' },
   caja: { t: 'Caja fuerte de Polilla', sol: 'CHISME', col: '#8d99ae' },
   cajon: { t: 'Cajón del escritorio', sol: 'GOMA', col: '#fb8c00' },
-  boveda: { t: 'Puerta de la bóveda', sol: '729', col: '#ffc857' },
+  boveda: { t: 'Puerta redonda', sol: '729', col: '#ffc857' },
+  fichero: { t: 'Candado del fichero', sol: MORSE_PAL, col: '#26a69a' },
+  luces: { t: 'Caja de los foquitos', sol: FOCOS_PAL, col: '#ab47bc' },
+  final: { t: 'Puerta de la bóveda de los chismes', sol: 'SECRETOS', col: '#d4a017' },
 };
 const PISTAS = {
   puerta1: ['Mirá bien todo el mostrador. En el tacho de basura hay un papel.', 'El papel está escrito al revés, como en un espejo. Hay un espejo colgado en la pared.', 'La nota dice que la clave es el animal de la estampilla más cara del álbum. ¡Ojo con la estampilla falsa!'],
-  armario: ['Sobre la mesa hay una tira de papel con letras mezcladas y lápices de distintos grosores.', 'Hace mucho, en Grecia, enrollaban la tira en un palo para leerla. Probá enrollarla en cada lápiz.', 'Con el lápiz justo, cada renglón tiene pedazos de palabras. Leelos de corrido: ahí dice la clave del armario.'],
+  armario: ['Sobre la mesa hay una tira de papel con letras mezcladas y lápices de distintos grosores.', 'Hace mucho, en Grecia, enrollaban la tira en un palo para leerla. Probá enrollarla en cada lápiz hasta que los renglones digan algo.', 'La tira dice en qué casillero está la clave. Abrí ese casillero: el nombre del objeto que hay adentro es la clave.'],
   oficina: ['En el armario había una nota con números y un celular viejo. Mirá los dos (están arriba, en tus cosas).', 'En los celulares viejos, para escribir una letra apretabas la misma tecla varias veces: 2 es A, 22 es B, 222 es C.', 'Cada grupo de números es una letra: 22 es la B, 88 es la U... Seguí con los demás.'],
   caja: ['En el diario de Polilla hay una clave escrita con dibujitos raros. El cartel de la pared es la tabla para leerlos.', 'Cada letra está en un casillero de la tabla. El dibujito es la forma del casillero, con las rayitas que lo rodean.', 'Si el casillero tiene puntito, el dibujito también. El primer dibujito es el casillero de arriba a la derecha del primer cuadro: la C.'],
   cajon: ['El diario dice que la clave del cajón está escondida en la postal del corcho.', 'No está cifrada: está escondida. Mirá con atención el principio de cada renglón.', 'Leé solo la primera letra de cada renglón, de arriba para abajo.'],
-  boveda: ['La foto de la pared tiene algo escrito muy chiquito. Usá la lupa (estaba en la caja fuerte).', 'Con la rueda de cifrar del cajón podés correr las letras para atrás. Probá distintas posiciones hasta que se lea.', 'Polilla firma todo con su nombre. Si la última palabra tiene que decir POLILLA, ¿cuántos lugares está corrida la P?'],
+  boveda: ['La foto de la pared tiene algo escrito muy chiquito. Usá la lupa (estaba en la caja fuerte).', 'La rueda de cifrar del cajón te muestra qué letra va con cuál. Elegí la posición justa y descifrá letra por letra (mejor en una hoja).', 'Polilla firma todo con su nombre. Si la última palabra tiene que decir POLILLA, ¿cuántos lugares está corrida la P?'],
+  fichero: ['La lámpara del escritorio prende y apaga. No está rota...', 'Es código Morse: luz cortita es punto, luz larga es raya. El cartel de la pared tiene la tabla.', 'Anotá en una hoja. Las pausas largas separan las letras. La primera es ..-. (punto, punto, raya, punto).'],
+  sust: ['Adentro del fichero había una carta con letras cambiadas. Abrila desde tus cosas (arriba).', 'En castellano, las letras que más se usan son la A y la E. Apretá "Contar letras": la que más aparece seguro es una de esas.', 'La carta está firmada por Polilla, como siempre. La última palabra te regala las letras P, O, L, I y A.'],
+  luces: ['En la pared del archivo hay un panel con foquitos prendidos y apagados.', 'Mirá el cartel de abajo: cada foquito prendido vale un número. Sumá los prendidos de cada fila.', 'Cada número es una letra: 1 es A, 2 es B, 3 es C... La primera fila suma 13: es la M.'],
+  final: ['Cada candado que abriste tenía una letra dorada. Están arriba, en tus cosas.', 'Son 8 letras mezcladas. La carta de letras cambiadas dice qué hacer con ellas: hay que ordenarlas y formar una palabra.', 'Es lo que Polilla guarda en la bóveda y lo que vos querés proteger. Empieza con S.'],
   carta: ['¡La bóveda está abierta! Entrá y buscá la carta de Lu.'],
   respuesta: ['Abrí la carta de Lu de la bóveda: hay que contestarle sin que Polilla lea la respuesta.'],
 };
 
 // ---------- interfaz ----------
-const SALAS = ['Mostrador', 'Depósito', 'Oficina', 'Bóveda'];
-const salaAbierta = i => i === 0 || (i === 1 && S.f.puerta1) || (i === 2 && S.f.oficina) || (i === 3 && S.f.boveda);
-const tengo = it => it === 'espejo' ? S.f.espejo : it === 'celular' ? S.f.armario : it === 'nota' ? S.f.armario : it === 'lupa' ? S.f.caja : it === 'rueda' ? S.f.cajon : it === 'carta' ? S.f.carta : false;
+const SALAS = ['Mostrador', 'Depósito', 'Oficina', 'Archivo', 'Bóveda'];
+const salaAbierta = i => i === 0 || (i === 1 && S.f.puerta1) || (i === 2 && S.f.oficina) || (i === 3 && S.f.boveda) || (i === 4 && S.f.final);
+const doradas = () => Object.keys(DORADA).filter(k => S.f[k]).map(k => DORADA[k]).sort();
+const tengo = it => it === 'espejo' ? S.f.espejo : it === 'celular' ? S.f.armario : it === 'nota' ? S.f.armario : it === 'lupa' ? S.f.caja : it === 'rueda' ? S.f.cajon : it === 'cifrada' ? S.f.fichero : it === 'letras' ? doradas().length > 0 : it === 'carta' ? S.f.carta : false;
 function lu(html, pista) {
   const el = $('#luTxt'); el.innerHTML = (pista ? '<b class="q">Pista: </b>' : '') + html; el.classList.remove('nuevo'); void el.offsetWidth; el.classList.add('nuevo'); el.scrollTop = 0;
 }
@@ -328,7 +375,8 @@ function pintar() {
   $('#salaN').textContent = SALAS[S.sala];
   $('#inv').innerHTML = ITEMS.map(([k, n]) => tengo(k) ? `<div class="slot lleno" data-it="${k}" title="${n}">${ICON[k]}</div>` : '<div class="slot"></div>').join('');
   $('#salas').innerHTML = SALAS.map((n, i) => `<button class="sb ${S.sala === i ? 'on' : ''}" data-s="${i}" ${salaAbierta(i) ? '' : 'disabled'}>${salaAbierta(i) ? '' : '🔒'}${n}</button>`).join('');
-  $('#escena').innerHTML = [sala0, sala1, sala2, sala3][S.sala](); $('#escena').style.background = ['#3a3058', '#2f3a55', '#47303f', '#252e3a'][S.sala];
+  $('#escena').innerHTML = [sala0, sala1, sala2, salaArchivo, sala3][S.sala](); $('#escena').style.background = ['#3a3058', '#2f3a55', '#47303f', '#28403c', '#252e3a'][S.sala];
+  const nd = doradas().length, sl = document.querySelector('[data-it="letras"]'); if (sl) sl.insertAdjacentHTML('beforeend', `<span class="badge">${nd}</span>`);
   document.querySelectorAll('#pol .pts i').forEach((p, i) => p.classList.toggle('on', i < S.ruido));
   $('#sonOnda').style.display = S.son ? '' : 'none';
 }
@@ -337,7 +385,8 @@ function irSala(i) {
   S.sala = i; guardar(); SND.click(); pintar();
   if (i === 1 && !S.v.sala1) { S.v.sala1 = 1; lu('Esto es el depósito. ¿Viste cuántas cartas abiertas? Polilla lee <b>todo</b> lo que pasa por sus manos. En internet pasa algo parecido: tus mensajes pasan por muchas compus antes de llegar.'); }
   if (i === 2 && !S.v.sala2) { S.v.sala2 = 1; lu('Shhh... ahí está Polilla, durmiendo. Ni se te ocurra hacer ruido. Si te equivocás muchas veces con un candado, se puede despertar.'); }
-  if (i === 3 && !S.v.sala3) { S.v.sala3 = 1; lu('¡La bóveda de los chismes! Polilla guarda acá todas las cartas que se queda. Buscá la mía: es la que brilla.'); }
+  if (i === 3 && !S.v.salaA) { S.v.salaA = 1; lu('¡Uy! Esto no es la bóveda todavía: es el <b>archivo secreto</b> de Polilla. La puerta del fondo da a la bóveda, y tiene el candado más difícil de todos.'); }
+  if (i === 4 && !S.v.sala3) { S.v.sala3 = 1; lu('¡La bóveda de los chismes! Polilla guarda acá todas las cartas que se queda. Buscá la mía: es la que brilla.'); }
   if (i === 2) SND.ronca();
 }
 
@@ -371,7 +420,7 @@ function sala0() {
   );
 }
 function sala1() {
-  let casill = '';
+  let casill = '<rect x="326" y="66" width="340" height="166" fill="transparent"/>';
   for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) { const x = 330 + c * 56, y = 70 + r * 54; casill += `<rect x="${x}" y="${y}" width="50" height="48" rx="3" fill="#b5793f" stroke="#2b2150" stroke-width="3"/><circle cx="${x + 40}" cy="${y + 24}" r="3" fill="#ffc857"/><text x="${x + 8}" y="${y + 16}" font-size="11" font-weight="700" fill="#2b2150">${r * 6 + c + 1}</text>`; }
   const ab = S.f.armario;
   return room(pared('#3d4a6b', '#425072') + piso('#5a5f6e', '#4b4f5c') +
@@ -396,7 +445,7 @@ function sala2() {
     '<path d="M640 300 L640 250 Q640 236 654 236 L676 236" stroke="#2b2150" stroke-width="5" fill="none"/><path d="M664 236 l34 -6 l-4 24z" fill="#ffc857" stroke="#2b2150" stroke-width="3"/>' +
     hs('cajon', S.f.cajon ? 'Cajón abierto' : 'Cajón', S.f.cajon ? '<rect x="560" y="346" width="120" height="50" rx="4" fill="#4e2f20" stroke="#2b2150" stroke-width="4"/><rect x="552" y="392" width="136" height="16" rx="4" fill="#8a5a3b" stroke="#2b2150" stroke-width="3"/>' : '<rect x="560" y="346" width="120" height="50" rx="4" fill="#8a5a3b" stroke="#2b2150" stroke-width="4"/><rect x="604" y="364" width="32" height="10" rx="5" fill="#ffc857" stroke="#2b2150" stroke-width="2"/><g transform="translate(646 358) scale(.22)"><path d="M26 50 V32 a24 24 0 0 1 48 0 V50" stroke="#555" stroke-width="11" fill="none"/><rect x="10" y="46" width="80" height="60" rx="12" fill="#fb8c00" stroke="#2b2150" stroke-width="5"/></g>', [690, 340]) +
     hs('caja', S.f.caja ? 'Caja fuerte abierta' : 'Caja fuerte', `<rect x="150" y="330" width="130" height="110" rx="8" fill="#5f6b7d" stroke="#2b2150" stroke-width="4"/>${S.f.caja ? '<rect x="162" y="342" width="106" height="86" fill="#1a1430"/><path d="M162 342 L120 350 L120 436 L162 428Z" fill="#8d99ae" stroke="#2b2150" stroke-width="4"/>' : '<rect x="162" y="342" width="106" height="86" rx="4" fill="#8d99ae" stroke="#2b2150" stroke-width="3"/><circle cx="215" cy="385" r="24" fill="#b0bac9" stroke="#2b2150" stroke-width="4"/><path d="M215 365v8M215 397v8M195 385h8M227 385h8" stroke="#2b2150" stroke-width="3"/><rect x="248" y="372" width="10" height="26" rx="4" fill="#2b2150"/>'}`, [285, 320]) +
-    hs('boveda', S.f.boveda ? 'Entrar a la bóveda' : 'Puerta de la bóveda', S.f.boveda
+    hs('boveda', S.f.boveda ? 'Entrar al archivo' : 'Puerta redonda', S.f.boveda
       ? '<circle cx="890" cy="290" r="104" fill="#120d24" stroke="#2b2150" stroke-width="5"/><ellipse cx="790" cy="290" rx="34" ry="104" fill="#b0bac9" stroke="#2b2150" stroke-width="5"/><path d="M930 300 l-24 -20 v12 h-30 v16 h30 v12z" fill="#ffc857" class="brilla"/>'
       : '<circle cx="890" cy="290" r="104" fill="#8d99ae" stroke="#2b2150" stroke-width="6"/><circle cx="890" cy="290" r="82" fill="#b0bac9" stroke="#2b2150" stroke-width="4"/><circle cx="890" cy="290" r="24" fill="#5f6b7d" stroke="#2b2150" stroke-width="4"/><path d="M890 230v120M830 290h120M848 248l84 84M932 248l-84 84" stroke="#2b2150" stroke-width="8" stroke-linecap="round"/><circle cx="890" cy="290" r="10" fill="#ffc857"/>' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<circle cx="${890 + Math.cos(i * .785) * 94}" cy="${290 + Math.sin(i * .785) * 94}" r="5" fill="#5f6b7d"/>`).join(''), [960, 180])
   );
@@ -414,6 +463,41 @@ function sala3() {
     '<rect x="440" y="360" width="120" height="90" rx="6" fill="#5f6b7d" stroke="#2b2150" stroke-width="4"/><rect x="426" y="346" width="148" height="20" rx="5" fill="#8d99ae" stroke="#2b2150" stroke-width="4"/>' +
     hs('carta', S.f.carta ? 'Carta de Lu' : 'Carta que brilla', `<g class="${S.f.carta ? '' : 'brilla'}"><circle cx="500" cy="300" r="62" fill="#ffc857" opacity=".25"/></g><rect x="452" y="270" width="96" height="66" rx="6" fill="#fff" stroke="#2b2150" stroke-width="4" transform="rotate(-6 500 303)"/><path d="M456 276 L500 310 L544 270" fill="none" stroke="#2b2150" stroke-width="4" transform="rotate(-6 500 303)"/><path d="M500 318 l-8 -8 a5.5 5.5 0 0 1 8 -7 a5.5 5.5 0 0 1 8 7z" fill="#ff6fb5" transform="rotate(-6 500 303)"/>`, [560, 260])
   );
+}
+
+function salaArchivo() {
+  let cajones = '';
+  for (let c = 0; c < 2; c++) for (let r = 0; r < 4; r++) { const x = 250 + c * 110, y = 70 + r * 50; cajones += `<rect x="${x}" y="${y}" width="100" height="44" rx="3" fill="#b0a48a" stroke="#2b2150" stroke-width="3"/><rect x="${x + 30}" y="${y + 8}" width="40" height="12" fill="#fff8e6" stroke="#2b2150" stroke-width="1.5"/><rect x="${x + 40}" y="${y + 26}" width="20" height="7" rx="3" fill="#2b2150"/>`; }
+  let focos = '';
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const n = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(FOCOS_PAL[r]) + 1, on = n & (16 >> c); focos += `<circle cx="${700 + c * 30}" cy="${92 + r * 30}" r="10" fill="${on ? '#fff59d' : '#4a4a4a'}" stroke="#2b2150" stroke-width="2.5"/>${on ? `<circle cx="${700 + c * 30}" cy="${92 + r * 30}" r="15" fill="#fff59d" opacity=".25"/>` : ''}`; }
+  return room(pared('#2f4a46', '#33504c') + piso('#3b3328', '#30291f') +
+    hs('morse', 'Cartel de Morse', '<rect x="50" y="70" width="160" height="190" rx="6" fill="#fff8e6" stroke="#2b2150" stroke-width="4"/><text x="130" y="100" text-anchor="middle" font-size="18" font-weight="900" fill="#2b2150">MORSE</text>' + [0, 1, 2, 3, 4, 5].map(i => `<text x="72" y="${128 + i * 22}" font-size="14" font-weight="900" fill="#7e5bc4">${'ABCDEF'[i]}</text><text x="92" y="${128 + i * 22}" font-size="16" font-weight="900" fill="#2b2150" letter-spacing="2">${MORSE['ABCDEF'[i]].replace(/\./g, '•').replace(/-/g, '—')}</text>`).join(''), [210, 70]) +
+    hs('archivos', 'Cajones de chismes', '<rect x="246" y="66" width="218" height="204" fill="transparent"/>' + cajones) +
+    '<rect x="230" y="300" width="250" height="22" rx="4" fill="#6e4530" stroke="#2b2150" stroke-width="4"/><path d="M250 322v110M460 322v110" stroke="#2b2150" stroke-width="12"/>' +
+    hs('lampara', 'Lámpara', '<path d="M300 300v-50" stroke="#2b2150" stroke-width="6"/><rect x="278" y="296" width="44" height="8" rx="3" fill="#2b2150"/><path d="M270 256 Q300 206 330 256Z" fill="#26a69a" stroke="#2b2150" stroke-width="4"/><circle class="parpadea" cx="300" cy="258" r="10" fill="#fff59d"/>', [340, 220]) +
+    '<rect x="380" y="282" width="70" height="18" rx="2" fill="#fff" stroke="#2b2150" stroke-width="2" transform="rotate(-4 415 291)"/>' +
+    hs('fichero', S.f.fichero ? 'Fichero abierto' : 'Fichero', `<rect x="510" y="200" width="130" height="230" rx="5" fill="#7d8b99" stroke="#2b2150" stroke-width="4"/>${[0, 1, 2].map(i => `<rect x="${S.f.fichero && i === 0 ? 500 : 522}" y="${212 + i * 72}" width="106" height="62" rx="4" fill="#97a5b3" stroke="#2b2150" stroke-width="3"/><rect x="${S.f.fichero && i === 0 ? 538 : 560}" y="${236 + i * 72}" width="30" height="9" rx="4" fill="#2b2150"/>`).join('')}${S.f.fichero ? '' : '<g transform="translate(596 236) scale(.26)"><path d="M26 50 V32 a24 24 0 0 1 48 0 V50" stroke="#555" stroke-width="11" fill="none"/><rect x="10" y="46" width="80" height="60" rx="12" fill="#26a69a" stroke="#2b2150" stroke-width="5"/></g>'}`, [650, 190]) +
+    hs('focos', 'Panel de foquitos', `<rect x="676" y="70" width="168" height="132" fill="transparent"/><rect x="676" y="70" width="168" height="132" rx="8" fill="#22302e" stroke="#2b2150" stroke-width="4"/>${focos}`, [850, 70]) +
+    hs('cartelFocos', 'Cartel de los foquitos', '<rect x="690" y="214" width="140" height="44" rx="4" fill="#fff8e6" stroke="#2b2150" stroke-width="3"/><text x="760" y="242" text-anchor="middle" font-size="17" font-weight="900" fill="#2b2150" font-family="Consolas,monospace">? ? 4 2 1</text>') +
+    hs('luces', S.f.luces ? 'Caja abierta' : 'Caja de los foquitos', `<rect x="680" y="372" width="140" height="62" rx="6" fill="#ab47bc" stroke="#2b2150" stroke-width="4"/><rect x="672" y="${S.f.luces ? 340 : 362}" width="156" height="16" rx="5" fill="#ce93d8" stroke="#2b2150" stroke-width="4" ${S.f.luces ? 'transform="rotate(-10 672 356)"' : ''}/>${S.f.luces ? '' : '<g transform="translate(737 380) scale(.26)"><path d="M26 50 V32 a24 24 0 0 1 48 0 V50" stroke="#555" stroke-width="11" fill="none"/><rect x="10" y="46" width="80" height="60" rx="12" fill="#ab47bc" stroke="#2b2150" stroke-width="5"/></g>'}`, [830, 360]) +
+    hs('final', S.f.final ? 'Entrar a la bóveda' : 'Puerta de la bóveda', puerta(856, 150, 'BÓVEDA', S.f.final, '#8a7430'), [930, 120])
+  );
+}
+let lampaOn = false, lampaId = 0;
+async function correrLampara(id) {
+  const u = S.v.lenta ? 480 : 320, vivo = () => lampaOn && id === lampaId && $('#foco');
+  const luz = (on) => { const f = $('#foco'); if (f) { f.setAttribute('fill', on ? '#fff59d' : '#5b5b5b'); $('#lampG').classList.toggle('luz', on); } };
+  await sleep(600);
+  while (vivo()) {
+    for (const l of MORSE_PAL) {
+      for (const s of MORSE[l]) {
+        if (!vivo()) return;
+        const d = s === '.' ? u : u * 3; luz(true); tono(620, d / 1000, 'sine', .04); await sleep(d); luz(false); await sleep(u);
+      }
+      await sleep(u * 3);
+    }
+    await sleep(u * 9);
+  }
 }
 
 // ---------- zoom ----------
@@ -456,11 +540,16 @@ const DESPUES = {
   caja: '¡Ese es el <b>cifrado del corral</b>! Cambia letras por dibujitos. Parece imposible... pero si tenés la tabla, es fácil. <b>La tabla es la clave</b>. Adentro había una lupa.',
   cajon: '¡Ojo con esto! La postal no estaba cifrada: estaba <b>escondida</b>. Esconder no es lo mismo que cifrar: si alguien sabe dónde mirar, lo lee. Adentro había una rueda para correr letras.',
   boveda: '¡Lo abriste! ¿Viste? Como Polilla <b>firma siempre igual</b>, la firma te regaló la clave. Y con solo 27 posiciones se pueden probar todas. Por eso una clave corta o repetida es una clave débil.',
+  fichero: '¡<b>Código Morse</b>! Así se mandaban mensajes por telégrafo y con luces entre barcos. Pero ojo: Morse <b>no es secreto</b>, cualquiera que sepa la tabla lo lee. Adentro había una carta con letras cambiadas: está en tus cosas.',
+  luces: '¡<b>Binario</b>! Las compus guardan TODO así: foquitos prendidos y apagados, unos y ceros. Fotos, música, este juego... todo. Adentro había... un frasco de miel. Típico de Polilla.',
+  final: '¡¡LO LOGRASTE!! Entrá a la bóveda con el botón de abajo y buscá mi carta.',
 };
 function resolver(id) {
   S.f[id] = true; S.ruido = 0; guardar(); SND.abre();
-  if ($('#lkI')) { $('#lkI').innerHTML = candadoLk(LOCKS[id].col, true); $('#lkM').innerHTML = '<span style="color:#2f9e5b">¡Abrió!</span>'; }
-  setTimeout(() => { cerrar(); pintar(); if (DESPUES[id]) lu(DESPUES[id]); if (id === 'caja' || id === 'cajon' || id === 'armario') SND.item(); }, 900);
+  const d = DORADA[id];
+  if ($('#lkI')) { $('#lkI').innerHTML = candadoLk(LOCKS[id].col, true); $('#lkM').innerHTML = '<span style="color:#2f9e5b">¡Abrió!</span>' + (d ? `<div class="dorada">Adentro había una letra dorada: <b>${d}</b></div>` : ''); }
+  if (d) setTimeout(() => SND.item(), 450);
+  setTimeout(() => { cerrar(); pintar(); if (DESPUES[id]) lu(DESPUES[id]); if (id === 'caja' || id === 'cajon' || id === 'armario') SND.item(); }, d ? 2200 : 900);
 }
 
 // ---------- acciones ----------
@@ -483,11 +572,21 @@ const ACC = {
     const b = $('#bEsp'); if (b) b.onclick = () => { S.v.notaDerecha = 1; guardar(); SND.item(); ACC.tacho(); };
   },
   puerta1() { if (S.f.puerta1) return irSala(1); candado('puerta1'); },
-  casilleros() { lu('Casilleros del 1 al 18. Cada familia del barrio tiene uno. Polilla tiene la llave de <b>todos</b>... 😬'); SND.click(); },
+  casilleros() {
+    const sello = '<svg viewBox="0 0 80 80" width="70"><rect x="30" y="6" width="20" height="30" rx="8" fill="#8a5a3b" stroke="#2b2150" stroke-width="3"/><rect x="14" y="34" width="52" height="16" rx="4" fill="#c98a4a" stroke="#2b2150" stroke-width="3"/><rect x="10" y="50" width="60" height="14" rx="3" fill="#e53935" stroke="#2b2150" stroke-width="3"/></svg>';
+    const ab = S.v.cas || [];
+    const dib = (n) => {
+      zoom('Casilleros del correo', `<p style="font-size:16px">Cada familia del barrio tiene uno. Polilla tiene la llave de <b>todos</b>. Tocá uno para abrirlo.</p>
+        <div class="casg">${CASILLEROS.map((c, i) => `<button class="cas ${ab.includes(i) ? 'ab' : ''} ${n === i ? 'sel' : ''}" data-c="${i}">${i + 1}</button>`).join('')}</div>
+        <div class="casd">${n === undefined ? '' : n === 11 ? `<div class="fila">${sello}<p>En el casillero 12 hay un objeto: lo usan en el correo para marcar las cartas.<br><small>(No tiene nada escrito.)</small></p></div>` : `<p>Casillero ${n + 1}: ${CASILLEROS[n]}</p>`}</div>`);
+      document.querySelectorAll('.cas').forEach(b => b.onclick = () => { const i = +b.dataset.c; if (!ab.includes(i)) ab.push(i); S.v.cas = ab; guardar(); SND.papel(); dib(i); });
+    };
+    dib();
+  },
   bolsas() { lu('Cientos de cartas, todas abiertas. Cualquier carta que mandás pasa por las manos del cartero. Si no está <b>cifrada</b>, el cartero la puede leer.'); SND.papel(); },
   tira() {
     let k = S.v.lapiz || 0;
-    const L = [[3, 'Finito', 4], [4, 'Mediano', 7], [5, 'Grueso', 10], [6, 'Gordo', 14]];
+    const L = [[3, 'Finito', 3], [4, 'Delgado', 5], [5, 'Mediano', 7], [6, 'Grueso', 9], [7, 'Gordo', 11], [8, 'Gordísimo', 14]];
     const dib = () => {
       let grid = '';
       if (k) { const cols = Math.ceil(TIRA.length / k); for (let r = 0; r < k; r++) { grid += '<div>'; for (let c = 0; c < cols; c++) grid += `<span>${TIRA[c * k + r] || ''}</span>`; grid += '</div>'; } }
@@ -514,7 +613,7 @@ const ACC = {
     let s = S.v.corr || 0;
     const dib = () => {
       const rueda = S.f.cajon ? `<div class="rueda"><div style="font-size:15px;margin-bottom:6px">Rueda de cifrar: arriba la letra escrita, abajo la letra corrida para atrás</div><div class="abc">${[...ABC].map(l => `<span>${l}</span>`).join('')}</div><div class="abc b">${[...ABC].map(l => `<span>${correr(l, -s)}</span>`).join('')}</div><div class="ctl"><button id="rm">◀</button><span>Corrida: ${s}</span><button id="rM">▶</button></div></div>
-        <p style="margin-top:10px">Con la rueda así, el mensaje queda:</p><div class="cif des">${correr(correr(FOTO1, CORR), -s)}<br>— ${correr(correr(FOTO2, CORR), -s)}</div>`
+        <p style="margin-top:10px;font-size:16px">La rueda no descifra sola: elegí la corrida justa y pasá cada letra de arriba a la de abajo. Anotalo en una hoja.</p>`
         : '<p style="margin-top:10px;font-size:16px">Son letras corridas... Si tuvieras algo para correrlas de nuevo a su lugar. Quizás hay algo en el escritorio.</p>';
       zoom('Foto de Polilla (con lupa)', `<p>Con la lupa se lee lo que está escrito abajo de la foto:</p><div class="cif">${correr(FOTO1, CORR)}<br>— ${correr(FOTO2, CORR)}</div>${rueda}`);
       if ($('#rm')) { $('#rm').onclick = () => { s = (s + 26) % 27; S.v.corr = s; SND.tecla(); dib(); }; $('#rM').onclick = () => { s = (s + 1) % 27; S.v.corr = s; SND.tecla(); dib(); }; }
@@ -525,11 +624,34 @@ const ACC = {
   polilla() { SND.ronca(); lu('<i>"zzz... qué buen chisme... zzz..."</i> Mejor no la toques.'); },
   diario() {
     SND.papel();
-    zoom('Diario de Polilla', `<div class="papel" style="max-width:720px;font-size:18px"><span class="r"><b>Martes:</b> abrí la carta de la señora Marta. Su gato se llama Bigotes. JIJI.</span><span class="r"><b>Miércoles:</b> el nene del 4.º B le mintió a la abuela con las notas. JIJIJI.</span><span class="r"><b>Jueves:</b> me quedé con la carta de Lu. ¡Un secretazo! La guardé en la bóveda.</span><span class="r"><b>Claves (para no olvidarme):</b></span><span class="r">• Caja fuerte: ${pigPal('CHISME')}</span><span class="r">• Cajón: la escondí en la postal. Nadie se va a dar cuenta.</span><span class="r">• Bóveda: la dejé en mi foto, cifrada con la rueda. Y la firmé, como siempre.</span></div>${S.v.tabla ? `<p style="margin:10px 0 6px;text-align:center;font-size:16px">Te acordás del cartel de la pared:</p>${tablaPig()}` : ''}`);
+    zoom('Diario de Polilla', `<div class="papel" style="max-width:720px;font-size:18px"><span class="r"><b>Martes:</b> abrí la carta de la señora Marta. Su gato se llama Bigotes. JIJI.</span><span class="r"><b>Miércoles:</b> el nene del 4.º B le mintió a la abuela con las notas. JIJIJI.</span><span class="r"><b>Jueves:</b> me quedé con la carta de Lu. ¡Un secretazo! La guardé en la bóveda.</span><span class="r"><b>Claves (para no olvidarme):</b></span><span class="r">• Caja fuerte: ${pigPal('CHISME')}</span><span class="r">• Cajón: la escondí en la postal. Nadie se va a dar cuenta.</span><span class="r">• Puerta redonda: la dejé en mi foto, cifrada con la rueda. Y la firmé, como siempre.</span><span class="r">• Bóveda: esa no la anoto en ningún lado. JIJI.</span></div>`);
   },
-  caja() { if (S.f.caja) return zoom('Caja fuerte abierta', '<p>Ya está vacía. La lupa la tenés vos.</p>'); candado('caja', `<p style="text-align:center;margin-top:12px">En el diario decía: ${pigPal('CHISME')}</p>${S.v.tabla ? tablaPig() : ''}`); },
+  caja() { if (S.f.caja) return zoom('Caja fuerte abierta', '<p>Ya está vacía. La lupa la tenés vos.</p>'); candado('caja'); },
   cajon() { if (S.f.cajon) return zoom('Cajón abierto', '<p>Ya está vacío. Tenés la rueda de cifrar.</p>'); candado('cajon'); },
   boveda() { if (S.f.boveda) return irSala(3); candado('boveda'); },
+  // ----- Archivo -----
+  morse() {
+    zoom('Cartel: código Morse', `<p style="font-size:16px;text-align:center">Punto = luz cortita · Raya = luz larga</p><div class="morseT">${Object.entries(MORSE).map(([l, c]) => `<div><b>${l}</b><span>${c.replace(/\./g, '•').replace(/-/g, '—')}</span></div>`).join('')}</div>`);
+  },
+  lampara() {
+    zoom('Lámpara del escritorio', `<div class="fila"><div class="lampG" id="lampG"><svg viewBox="0 0 120 120" width="170"><path d="M60 118V70" stroke="#2b2150" stroke-width="8"/><rect x="30" y="108" width="60" height="10" rx="4" fill="#2b2150"/><path d="M20 70 Q60 6 100 70Z" fill="#26a69a" stroke="#2b2150" stroke-width="4"/><circle id="foco" cx="60" cy="74" r="16" fill="#5b5b5b" stroke="#2b2150" stroke-width="3"/></svg></div>
+      <div style="max-width:380px"><p>La lámpara se prende y se apaga sola... ¿será un mensaje?</p><p style="font-size:16px;margin-top:8px">Anotá en una hoja cuánto dura cada luz. Cuando termina, hace una pausa larga y vuelve a empezar.</p><div class="fila" style="margin-top:10px;justify-content:flex-start"><button class="op" id="lampLenta">${S.v.lenta ? 'Velocidad normal' : 'Más despacio'}</button></div></div></div>`, () => { lampaOn = false; });
+    $('#lampLenta').onclick = () => { S.v.lenta = !S.v.lenta; guardar(); SND.click(); ACC.lampara(); };
+    lampaOn = true; correrLampara(++lampaId);
+  },
+  fichero() {
+    if (!S.f.fichero) return candado('fichero');
+    zoom('Fichero abierto', `<div class="fila">${ICON.cifrada.replace('<svg', '<svg width="90"')}<p>Adentro había una carta con letras cambiadas.<br>Ya está en tus cosas (arriba).</p></div>`);
+  },
+  focos() {
+    zoom('Panel de foquitos', `<div class="focosG">${FOCOS_PAL.split('').map(l => { const n = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(l) + 1; return '<div>' + [16, 8, 4, 2, 1].map(v => `<i class="${n & v ? 'on' : ''}"></i>`).join('') + '</div>'; }).join('')}</div><p style="text-align:center;margin-top:10px">Cuatro filas de cinco foquitos. Algunos prendidos, otros apagados.</p>`);
+  },
+  cartelFocos() {
+    zoom('Cartel de los foquitos', `<div class="papel" style="text-align:center"><b>Mis números de luces</b><br>Cada foquito prendido vale el <b>doble</b> que el de su derecha.<br><span style="font-family:Consolas,monospace;font-size:26px;letter-spacing:6px">? ? 4 2 1</span><br>Sumá los prendidos de cada fila y cambiá el número por su letra:<br><b>A = 1, B = 2, C = 3...</b><br><small>(sin Ñ, que me confunde) — P.</small></div>`);
+  },
+  luces() { if (S.f.luces) return zoom('Caja de los foquitos', '<p>Ya está abierta. Había un frasco de miel. Polilla esconde dulces por todos lados.</p>'); candado('luces'); },
+  final() { if (S.f.final) return irSala(4); candado('final', `<p style="text-align:center;margin-top:12px">La puerta tiene 8 huecos con forma de letra.</p>${doradas().length ? `<div class="doradasG">${doradas().map(l => `<span>${l}</span>`).join('')}</div>` : ''}`); },
+  archivos() { lu('Cajones y cajones de chismes ordenados por barrio. "Familia García: se peleó con el vecino". Polilla anota <b>todo</b>.'); SND.papel(); },
   carta() {
     if (!S.f.carta) { S.f.carta = true; guardar(); SND.item(); pintar(); }
     leerCarta();
@@ -560,7 +682,39 @@ const ITEM_ACC = {
     zoom('Rueda de cifrar', `<div class="fila">${ICON.rueda.replace('<svg', '<svg width="110"')}<p>Una rueda con dos abecedarios: uno gira sobre el otro.<br>Sirve para <b>correr</b> las letras algunos lugares.<br>Usala donde haya letras corridas.</p></div>`);
   },
   carta() { leerCarta(); },
+  letras() {
+    const d = doradas();
+    zoom('Letras doradas', `<p>Cada candado que abriste tenía una letra dorada adentro. Están mezcladas:</p><div class="doradasG">${d.map(l => `<span>${l}</span>`).join('')}${'<span class="falta">?</span>'.repeat(8 - d.length)}</div><p style="text-align:center;font-size:16px">${d.length < 8 ? `Te faltan ${8 - d.length}. Seguí abriendo candados.` : '¡Las tenés todas! ¿Qué palabra forman?'}</p>`);
+  },
+  cifrada() {
+    const g = S.v.sus || (S.v.sus = {});
+    const dib = () => {
+      const letra = c => /[A-Z]/.test(c);
+      const html = SUST.split(' ').map(w => `<span class="sw">${[...w].map(c => letra(c) ? `<span class="sc ${susSel === c ? 'sel' : ''} ${g[c] ? 'puse' : ''}" data-c="${c}"><i>${g[c] || ''}</i><b>${c}</b></span>` : `<span class="sp">${c}</span>`).join('')}</span>`).join('');
+      let cuenta = '';
+      if (S.v.contar) { const n = {}; [...SUST].forEach(c => { if (letra(c)) n[c] = (n[c] || 0) + 1; }); cuenta = `<div class="cuenta">${Object.entries(n).sort((a, b) => b[1] - a[1]).map(([c, k]) => `<span><b>${c}</b>${k}</span>`).join('')}</div>`; }
+      const listo = Object.keys(SUST_SOL).every(c => g[c] === SUST_SOL[c]);
+      zoom('Carta con letras cambiadas', `<p style="font-size:16px">Cada letra fue cambiada por otra (siempre la misma). <b>Tocá una letra</b> de la carta y <b>escribí con el teclado</b> cuál creés que es: se cambia en toda la carta. Para borrar, tocala y apretá Borrar.</p>
+        <div class="sust">${html}</div>
+        <div class="fila" style="margin-top:10px"><button class="op" id="bCont">${S.v.contar ? 'Esconder la cuenta' : 'Contar letras'}</button><button class="op" id="bLimp">Borrar todo</button></div>${cuenta}
+        ${listo ? '<div class="res bien">¡La descifraste! Leela de nuevo con atención: Polilla te está diciendo cómo abrir la bóveda.</div>' : ''}`);
+      document.querySelectorAll('.sc').forEach(s => s.onclick = () => { susSel = s.dataset.c; SND.click(); dib(); });
+      $('#bCont').onclick = () => { S.v.contar = !S.v.contar; guardar(); SND.papel(); dib(); };
+      $('#bLimp').onclick = () => { if (confirm('¿Borrar todas las letras que pusiste?')) { for (const k in g) delete g[k]; guardar(); dib(); } };
+      if (listo && !S.f.sust) { S.f.sust = true; guardar(); SND.abre(); setTimeout(() => lu('¡La descifraste <b>contando letras</b>! Así rompían los códigos los espías hace 500 años. Por eso los códigos de verdad hacen mucho más que cambiar una letra por otra.'), 300); }
+    };
+    susDib = dib; dib();
+  },
 };
+let susSel = null, susDib = null;
+addEventListener('keydown', e => {
+  if (!susSel || !$('.sust') || !$('#zoom').classList.contains('on')) return;
+  const g = S.v.sus || (S.v.sus = {}), k = e.key.toUpperCase();
+  if (e.key === 'Backspace' || e.key === 'Delete') { delete g[susSel]; e.preventDefault(); }
+  else if (/^[A-ZÑ]$/.test(k)) { for (const c in g) if (g[c] === k) delete g[c]; g[susSel] = k; SND.tecla(); }
+  else return;
+  guardar(); susDib && susDib();
+});
 
 // ---------- la carta y la respuesta ----------
 let enFinal = false;
@@ -628,7 +782,8 @@ function final() {
       <div><b>1</b>Todo lo que mandás pasa por muchas manos (o muchas compus). Si no está cifrado, cualquiera en el medio lo puede leer.</div>
       <div><b>2</b>Cifrar es transformar un mensaje para que solo lo entienda quien tiene la clave. Sin la tabla, el lápiz o la rueda, no se lee.</div>
       <div><b>3</b>Esconder no es cifrar: si alguien sabe dónde mirar, lo encuentra.</div>
-      <div><b>4</b>Una clave corta o que se repite (como la firma de Polilla) se puede adivinar probando.</div>
+      <div><b>4</b>Un código se puede romper: probando todas las claves, usando algo que se repite (como la firma de Polilla) o contando qué letra aparece más.</div>
+      <div><b>★</b>Morse y binario no son secretos: son formas de escribir. Las compus guardan todo así, con prendido y apagado.</div>
       <div><b>5</b>Con el truco de los candados se manda un secreto sin que viaje la llave. Así funcionan WhatsApp y las páginas con candadito.</div>
     </div>
     <div class="charla"><b>Para charlar:</b> ¿Qué código inventarían ustedes? ¿Cómo le pasarían la clave a un amigo sin que nadie más la vea?</div>
