@@ -73,6 +73,13 @@ window.JUEGOS = {
      "color": "#4fc3f7",
      "juegos": [
       {
+       "slug": "cartero-chismoso-345",
+       "titulo": "El cartero chismoso",
+       "desc": "Sala de escape: descifrá los códigos de Polilla.",
+       "href": "j/cartero-chismoso-345/",
+       "nuevo": "2026-11-30"
+      },
+      {
        "slug": "recreo-al-aire",
        "titulo": "Recreo al aire",
        "desc": "Mía te entrevista: grabá tu parte del podcast.",

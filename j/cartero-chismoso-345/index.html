@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El cartero chismoso</title>
+<style>
+:root{--f:"Trebuchet MS","Segoe UI",Verdana,system-ui,sans-serif;--osc:#2b2150;--vio:#7e5bc4;--am:#ffc857;--rosa:#c2185b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:var(--f);background:#17122b;color:var(--osc);user-select:none}
+button{font-family:var(--f);cursor:pointer}
+.pant{position:fixed;inset:0;display:none}
+.pant.on{display:block}
+/* portada */
+#portada{background:radial-gradient(circle at 50% 30%,#3a2e66,#17122b 70%);color:#fff}
+#portada .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+#portada .tag{font-size:16px;letter-spacing:3px;color:var(--am);font-weight:700}
+#portada h1{font-size:clamp(40px,6vw,70px);line-height:1;color:#fff;text-shadow:0 5px 0 #4a3577}
+#portada p{font-size:clamp(17px,1.6vw,21px);max-width:720px;line-height:1.45;color:#e7e0fb}
+#portada .pjs{display:flex;align-items:flex-end;gap:30px}
+#portada .pjs svg.nene{width:110px}
+.big{font:800 24px var(--f);padding:14px 34px;border-radius:18px;border:none;background:var(--am);color:var(--osc);box-shadow:0 6px 0 #b8862a;transition:transform .1s}
+.big:hover{transform:translateY(-2px)}.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b8862a}
+.big.sec{background:#fff;box-shadow:0 6px 0 #9b8fb5;font-size:19px;padding:10px 24px}
+.btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+/* juego */
+#top{position:absolute;top:0;left:0;right:0;height:56px;background:#2b2150;display:flex;align-items:center;gap:12px;padding:0 12px;color:#fff;border-bottom:3px solid #4a3577}
+#top .sala{font:800 20px var(--f);min-width:112px}
+#inv{display:flex;gap:6px;flex:1;justify-content:center}
+.slot{width:44px;height:42px;border-radius:10px;background:#3d3168;border:2px dashed #5d4e93;display:grid;place-items:center;position:relative}
+.slot.lleno{border:2px solid var(--am);background:#4a3c80;cursor:pointer}
+.slot.lleno:hover{background:#5b4b99}
+.slot svg{width:34px;height:34px}
+.slot .badge{position:absolute;top:-6px;right:-6px;background:#ffc857;color:var(--osc);font:900 12px var(--f);border-radius:9px;padding:0 5px;border:2px solid #2b2150}
+.dorada{margin-top:8px;background:#fff5d6;border:3px solid #d4a017;border-radius:12px;padding:6px 12px;color:#7a5200}
+.dorada b{font-size:26px;color:#b8860b}
+.doradasG{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.doradasG span{width:48px;height:56px;border-radius:10px;background:linear-gradient(#ffe082,#ffc857);border:3px solid #b8862a;display:grid;place-items:center;font:900 30px var(--f);color:#7a5200}
+.doradasG span.falta{background:#eee;border-color:#ccc;color:#bbb}
+.casg{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:520px;margin:10px auto}
+.cas{height:52px;border-radius:6px;border:3px solid #2b2150;background:#b5793f;color:#fff;font:900 18px var(--f);box-shadow:0 3px 0 #6e4530}
+.cas.ab{background:#3a2a1f}.cas.sel{outline:4px solid var(--am)}
+.casd{min-height:84px;text-align:center;margin-top:6px}
+.morseT{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.morseT div{background:#fff;border:2px solid #d8cdb5;border-radius:8px;padding:4px 8px;display:flex;gap:10px;align-items:center}
+.morseT b{font-size:20px;color:var(--vio);min-width:18px}.morseT span{font:900 18px Consolas,monospace;letter-spacing:2px}
+.lampG{padding:10px;border-radius:50%;transition:background .05s}.lampG.luz{background:radial-gradient(circle,#fff59d88,transparent 70%)}
+.focosG{display:flex;flex-direction:column;gap:10px;align-items:center;background:#22302e;border-radius:14px;padding:16px;width:max-content;margin:0 auto}
+.focosG div{display:flex;gap:14px}.focosG i{width:38px;height:38px;border-radius:50%;background:#4a4a4a;border:3px solid #111}
+.focosG i{position:relative}.focosG i em{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:900 12px var(--f);font-style:normal;color:#9fd8cf}.focosG div{margin-bottom:6px}
+.focosG i.on{background:#fff59d;box-shadow:0 0 16px #fff59d}
+.parpadea{animation:parp 2.4s steps(1) infinite}@keyframes parp{0%,30%,60%{fill:#fff59d}20%,45%,80%{fill:#5b5b5b}}
+.sust{display:flex;flex-wrap:wrap;gap:6px 16px;background:#fffdf4;border:2px solid #d8cdb5;border-radius:10px;padding:12px}
+.sw{display:flex;gap:2px}
+.sc{display:flex;flex-direction:column;align-items:center;cursor:pointer;border-radius:5px;padding:1px 2px}
+.sc i{font-style:normal;font:900 19px Consolas,monospace;color:#2f9e5b;height:22px;min-width:16px;text-align:center;border-bottom:2px solid #c9bedb}
+.sc b{font:700 14px Consolas,monospace;color:#c2185b}
+.sc:hover{background:#f2ecff}.sc.sel{background:#ffe9a8}
+.sp{font:900 19px Consolas,monospace;align-self:flex-end}
+.cuenta{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.cuenta span{background:#2b2150;color:#fff;border-radius:8px;padding:3px 8px;font:700 15px Consolas,monospace}.cuenta b{color:#ffc857;margin-right:5px}
+#pol{display:flex;align-items:center;gap:6px;font-size:14px;background:#3d3168;border-radius:12px;padding:4px 10px}
+#pol .pts{display:flex;gap:3px}#pol .pts i{width:10px;height:10px;border-radius:50%;background:#5d4e93}#pol .pts i.on{background:#ff6b6b}
+.tb{font:800 16px var(--f);border:none;border-radius:12px;padding:8px 14px;background:var(--am);color:var(--osc);box-shadow:0 3px 0 #b8862a}
+.tb.gris{background:#4a3c80;color:#fff;box-shadow:0 3px 0 #2b2150;padding:8px 10px}
+#escena{position:absolute;top:56px;bottom:92px;left:0;right:0;display:flex;align-items:center;justify-content:center;background:#17122b}
+#escena svg.room{width:100%;height:100%;display:block}
+.hs{cursor:pointer}
+.hs:hover{filter:drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 2px #fff)}
+.chispa{animation:chispa 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes chispa{0%,100%{opacity:.15}50%{opacity:1}}
+.zz{animation:zz 2.4s ease-in-out infinite;opacity:0}
+.zz.b{animation-delay:.8s}.zz.c{animation-delay:1.6s}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(14px,-26px)}}
+.brilla{animation:brilla 1.4s ease-in-out infinite}
+@keyframes brilla{50%{opacity:.45}}
+#tip{position:fixed;pointer-events:none;background:#fff;border:3px solid var(--osc);border-radius:10px;padding:3px 10px;font:700 15px var(--f);z-index:15;display:none;white-space:nowrap}
+#abajo{position:absolute;bottom:0;left:0;right:0;height:92px;background:#2b2150;border-top:3px solid #4a3577;display:flex;align-items:center;gap:12px;padding:0 12px 0 76px}
+#luCara{width:70px;height:84px;flex:none;align-self:flex-end}
+#luCara svg{width:70px}
+#luTxt{flex:1;background:#fff;border-radius:16px;padding:8px 14px;font-size:clamp(14px,1.35vw,17px);line-height:1.3;max-height:80px;overflow:auto;position:relative;border:3px solid var(--am)}
+#luTxt b.q{color:var(--rosa)}
+#luTxt.nuevo{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.03)}}
+#salas{display:flex;gap:6px}
+.sb{font:700 13px var(--f);border:none;border-radius:10px;padding:6px 7px;background:#4a3c80;color:#fff;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.sb.on{background:var(--am);color:var(--osc)}
+.sb:disabled{opacity:.35;cursor:default}
+/* zoom */
+#zoom{position:fixed;inset:0;background:rgba(10,6,25,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+#zoom.on{display:flex}
+#zc{background:#fffaf0;border:5px solid var(--osc);border-radius:22px;width:min(920px,96vw);max-height:94vh;overflow:auto;padding:18px 22px 20px;position:relative;box-shadow:0 12px 0 rgba(0,0,0,.35)}
+#zc h3{font-size:24px;margin-bottom:10px;padding-right:50px}
+#zx{position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:50%;border:3px solid var(--osc);background:#fff;font:900 22px var(--f);color:var(--osc)}
+#zc p{font-size:18px;line-height:1.45}
+.fila{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.op{font:700 17px var(--f);padding:10px 18px;border-radius:14px;border:3px solid var(--osc);background:#fff;color:var(--osc);box-shadow:0 4px 0 #c9bedb}
+.op:hover{background:#f2ecff}.op.prin{background:var(--vio);color:#fff;box-shadow:0 4px 0 #4a3577}
+.op:disabled{opacity:.4;cursor:default}
+.papel{background:#fffdf4;border:2px solid #d8cdb5;border-radius:6px;padding:18px 24px;box-shadow:3px 4px 0 rgba(0,0,0,.1);font-family:"Segoe Print","Comic Sans MS",var(--f);font-size:20px;line-height:1.6;color:#3a2d6b;max-width:640px;margin:0 auto}
+.papel.espejo{transform:scaleX(-1)}
+.papel .r{display:block}
+/* candado */
+.cand{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.cand svg.lk{width:150px}
+.slots{display:flex;gap:8px;margin:8px 0}
+.slots span{width:52px;height:62px;border-radius:10px;background:#2b2150;color:var(--am);font:900 34px Consolas,monospace;display:grid;place-items:center;border:3px solid #4a3577}
+.slots span.cur{border-color:var(--am)}
+.cand input{position:absolute;opacity:0;pointer-events:none}
+.cand .msg{font-size:18px;font-weight:700;min-height:26px}
+.temb{animation:temb .4s}
+@keyframes temb{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+/* estampillas */
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;background:#7a1a44;padding:16px;border-radius:14px}
+.est{background:#fff;padding:8px;border-radius:4px;text-align:center;position:relative;outline:3px dashed #fff;outline-offset:-8px}
+.est .em{font-size:50px;line-height:1.2}
+.est b{display:block;font-size:15px;color:#555}
+.est i{font-style:normal;font-weight:900;font-size:22px;color:#c2185b}
+.est .falsa{position:absolute;top:34%;left:-6px;right:-6px;transform:rotate(-14deg);background:rgba(229,57,53,.88);color:#fff;font-weight:900;font-size:17px;padding:2px}
+/* escítala */
+.tira{display:flex;flex-wrap:wrap;gap:1px;justify-content:center;margin:6px 0 12px}
+.tira span{width:24px;height:30px;background:#fffdf4;border:1px solid #d8cdb5;display:grid;place-items:center;font:700 17px Consolas,monospace;color:#3a2d6b}
+.lapices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.lap{background:#fff;border:3px solid #c9bedb;border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 14px var(--f);color:var(--osc)}
+.lap.on{border-color:var(--vio);background:#f2ecff}
+.lap svg{width:84px;height:34px}
+.enrollada{display:flex;justify-content:center}
+.enr{background:linear-gradient(#e0b35b,#c98a2a);padding:10px 14px;border-radius:14px;display:inline-flex;flex-direction:column;gap:5px}
+.enr div{display:flex;gap:5px}
+.enr span{width:30px;height:34px;background:#fffdf4;border-radius:4px;display:grid;place-items:center;font:800 20px Consolas,monospace;color:#3a2d6b;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+/* celular */
+.celu{width:250px;background:#3b4252;border-radius:30px;padding:18px 18px 22px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.pantalla{background:#a9c98a;border-radius:8px;height:70px;padding:8px;font:700 22px Consolas,monospace;color:#203018;word-break:break-all;overflow:hidden;box-shadow:inset 0 3px 0 rgba(0,0,0,.2)}
+.pantalla u{text-decoration:none;background:#203018;color:#a9c98a}
+.tecl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.tecl button{background:#e5e9f0;border:none;border-radius:12px;padding:5px 0 3px;font:900 22px var(--f);color:#2e3440;box-shadow:0 3px 0 #8f98a8;line-height:1}
+.tecl button small{display:block;font-size:11px;font-weight:700;color:#5e6779;letter-spacing:1px;min-height:13px}
+.tecl button:active{transform:translateY(2px);box-shadow:0 1px 0 #8f98a8}
+/* símbolos */
+.sim{display:inline-flex;gap:4px;vertical-align:middle;background:#fff;border-radius:6px;padding:4px 6px}
+.sim svg{width:34px;height:34px}
+.tabla{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;background:#efe6cf;border-radius:12px;padding:12px}
+.tabla svg{height:120px}
+/* rueda */
+.rueda{background:#2b2150;border-radius:14px;padding:12px;color:#fff;text-align:center}
+.abc{display:flex;justify-content:center;gap:1px;font:700 15px Consolas,monospace}
+.abc span{width:24px;padding:3px 0;background:#3d3168;border-radius:3px}
+.abc.b span{background:#ffc857;color:var(--osc)}
+.anot{margin-top:10px;background:#f2ecff;border-radius:12px;padding:10px 12px;font-size:15px}
+.mzAn{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;min-height:58px}
+.mzG{display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid #c9bedb;border-radius:10px;padding:2px 8px;min-width:46px}
+.mzG.act{border-color:var(--vio)}
+.mzG i{font:900 18px Consolas,monospace;font-style:normal;letter-spacing:1px}.mzG b{font-size:22px;color:#2f9e5b}
+.morseT.chica{margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px}
+.morseT.chica div{padding:2px 6px}.morseT.chica b{font-size:16px}.morseT.chica span{font-size:14px}
+.fzR{display:flex;align-items:center;gap:6px;color:#fff;font:900 22px var(--f);margin-left:6px}
+.fzR input{width:54px;height:40px;border-radius:8px;border:3px solid #fff59d;text-align:center;font:900 20px Consolas,monospace}
+.fzR b{min-width:44px;color:#fff59d}
+.abc span.hl{background:#ff6fb5!important;color:#fff!important;transform:scale(1.2)}
+.firma{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px;font-size:17px}
+.cifT{font:800 24px Consolas,monospace;letter-spacing:3px}
+.fNo{color:#9b1446}.fOk{color:#1f7a45;font-weight:800}.firma b{font-family:Consolas,monospace;letter-spacing:2px}
+.fslots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.fs{display:flex;flex-direction:column;align-items:center;gap:3px}
+.fs b{font:800 20px Consolas,monospace;color:#c2185b}
+.fs input{width:38px;height:42px;text-align:center;font:900 22px Consolas,monospace;border:3px solid #c9bedb;border-radius:8px;color:var(--osc);text-transform:uppercase}
+.fs input:focus{outline:none;border-color:#ff6fb5}.fs input.ok{border-color:#2f9e5b;background:#eafaf0}.fs input.no{border-color:#c2185b;background:#ffe3ea}
+.fgap{width:18px}
+.ctl{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:8px;font-size:18px;font-weight:800}
+.ctl button{width:46px;height:40px;border-radius:10px;border:none;background:#fff;font:900 22px var(--f);color:var(--osc)}
+.cif{font:800 26px Consolas,monospace;letter-spacing:3px;text-align:center;line-height:1.5;color:var(--osc);background:#fff;border-radius:10px;padding:8px}
+.cif.des{color:#2f9e5b;background:#eafaf0}
+/* final con candados */
+.etapa{position:relative;height:250px;background:linear-gradient(#cfe6ff 0 70%,#c9a27a 70%);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.etapa .pj{position:absolute;bottom:44px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.etapa .pj b{background:#fff;border:2px solid var(--osc);border-radius:9px;padding:0 8px;font-size:15px}
+.etapa svg.nene{width:84px}
+.etapa .pol svg{width:140px}
+#cajita{position:absolute;bottom:4px;transform:translateX(-50%);width:84px;transition:left 1.3s ease-in-out;z-index:2}
+#cajita.temb{animation:temb .5s}
+.gl{position:absolute;top:10px;transform:translateX(-50%);background:#fff;border:3px solid var(--osc);border-radius:14px;padding:6px 12px;font-size:15px;font-weight:700;width:max-content;max-width:30%;text-align:center;opacity:0;transition:opacity .25s;z-index:3}
+.gl.ver{opacity:1}
+#paso p{margin-bottom:10px}
+#paso .ops{display:flex;gap:10px;flex-wrap:wrap}
+.res{font-size:18px;font-weight:700;padding:8px 12px;border-radius:10px;margin-top:8px}
+.res.mal{background:#ffe3ea;color:#9b1446}.res.bien{background:#e3f7ea;color:#1f7a45}
+/* final */
+#final{background:radial-gradient(circle at 50% 20%,#3a2e66,#17122b 70%);overflow:auto}
+#final .in{max-width:900px;margin:0 auto;padding:22px 20px 80px;color:#fff;text-align:center}
+#final h2{font-size:clamp(32px,4.5vw,52px);color:var(--am)}
+.stats{display:flex;gap:14px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.stats div{background:#2b2150;border:3px solid #4a3577;border-radius:14px;padding:8px 18px;font-size:16px}
+.stats b{display:block;font-size:28px;color:var(--am)}
+.frases{display:flex;flex-direction:column;gap:8px;text-align:left;margin:14px 0}
+.frases div{background:#fff;color:var(--osc);border-radius:12px;padding:10px 14px;font-size:18px;display:flex;gap:12px;align-items:center}
+.frases div b{font-size:26px;color:var(--vio);min-width:24px}
+.charla{background:#fff5d6;color:var(--osc);border-left:6px solid var(--am);border-radius:10px;padding:10px 14px;font-size:18px;text-align:left;margin:12px 0}
+</style>
+</head>
+<body>
+
+<section id="portada" class="pant on"><div class="in">
+  <div class="tag" id="tagG">SALA DE ESCAPE · 6.º</div>
+  <h1>El cartero chismoso</h1>
+  <div class="pjs" id="pjsPortada"></div>
+  <p>Polilla es la cartera del barrio y <b>abre todas las cartas</b>. Esta semana se quedó con una carta que Lu te mandó a vos.<br>Es de noche y Polilla se durmió en el Correo. Entrá, descifrá sus códigos y recuperá tu carta <b>sin despertarla</b>.</p>
+  <div class="btns" id="btnsPortada"></div>
+</div></section>
+
+<section id="juego" class="pant">
+  <div id="top">
+    <div class="sala" id="salaN">Mostrador</div>
+    <div id="inv"></div>
+    <div id="pol" title="Si te equivocás mucho, hacés ruido">Polilla: <span id="polE">durmiendo</span><div class="pts"><i></i><i></i><i></i></div></div>
+    <button class="tb" id="bPista">Pista</button>
+    <button class="tb gris" id="bSon" title="Sonido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="sonOnda" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+  </div>
+  <div id="escena"></div>
+  <div id="abajo">
+    <div id="luCara"></div>
+    <div id="luTxt"></div>
+    <div id="salas"></div>
+  </div>
+</section>
+
+<section id="final" class="pant"><div class="in" id="finalIn"></div></section>
+
+<div id="zoom"><div id="zc"><button id="zx" title="Cerrar">✕</button><div id="zcont"></div></div></div>
+<div id="tip"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Modo fácil para 3.º, 4.º y 5.º: se activa solo si se abre desde esa clase del portal (j/cartero-chismoso-345/) o con ?facil.
+const FACIL = /345/.test(location.pathname) || /facil/.test(location.search);
+const KEY = FACIL ? 'carteroChismoso345' : 'carteroChismoso2';
+const S0 = () => ({ sala: 0, f: {}, v: {}, pl: {}, pistas: 0, ruido: 0, ruidos: 0, seg: 0, empezo: false, son: true });
+let S = S0();
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.f) S = Object.assign(S0(), o); } catch (e) { }
+const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+let NOMBRE = '';
+try { const p = JSON.parse(localStorage.getItem('portalPerfil') || 'null'); if (p && p.n) NOMBRE = p.n; } catch (e) { }
+const norm = t => t.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9Ñ]/g, '');
+
+// ---------- sonido ----------
+let AC = null;
+function tono(f, d = .12, tipo = 'triangle', v = .1, t0 = 0, f2) {
+  if (!S.son) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + t0;
+    o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .05);
+  } catch (e) { }
+}
+const SND = {
+  click() { tono(800, .06, 'sine', .07, 0, 1200); },
+  papel() { for (let i = 0; i < 4; i++) tono(1800 + Math.random() * 1500, .04, 'square', .012, i * .03); },
+  item() { [784, 988, 1319].forEach((f, i) => tono(f, .22, 'triangle', .08, i * .07)); },
+  abre() { tono(1400, .04, 'square', .05); tono(900, .07, 'square', .05, .06); [523, 659, 784, 1047].forEach((f, i) => tono(f, .3, 'triangle', .08, .15 + i * .08)); },
+  no() { tono(220, .18, 'square', .05, 0, 150); tono(160, .25, 'square', .05, .15, 110); },
+  ronca() { tono(90, .9, 'sawtooth', .025, 0, 70); tono(140, .6, 'sine', .03, 1, 220); },
+  tecla() { tono(1250, .06, 'square', .03); },
+  jiji() { [880, 740, 880, 740].forEach((f, i) => tono(f, .09, 'square', .03, i * .09)); },
+  uf() { tono(300, .3, 'sawtooth', .03, 0, 180); },
+  pista() { tono(660, .1, 'sine', .07); tono(990, .16, 'sine', .07, .1); },
+};
+
+// ---------- dibujos ----------
+function polilla(dormida, x, y, w) {
+  const ojos = dormida
+    ? '<path d="M49 31 q4.5 4 9 0 M62 31 q4.5 4 9 0" stroke="#110A1D" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="42" rx="2.6" ry="2" fill="#FFE27A"/>'
+    : '<circle cx="53.5" cy="31" r="5.5" fill="#FFFFFF"/><circle cx="66.5" cy="31" r="5.5" fill="#FFFFFF"/><circle cx="54.5" cy="31.5" r="2.6" fill="#110A1D"/><circle cx="67.5" cy="31.5" r="2.6" fill="#110A1D"/><path d="M47 24 L58 28 M73 24 L62 28" stroke="#FF3355" stroke-width="3" stroke-linecap="round"/><path d="M53 40 Q60 46 67 40" stroke="#FFE27A" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M57 42.5 l1 3 l1.5-2.6" fill="#FFFFFF"/>';
+  const pos = x === undefined ? '' : `x="${x}" y="${y}" width="${w}" height="${w * .86}"`;
+  return `<svg ${pos} viewBox="0 0 120 103">` +
+    '<ellipse cx="33" cy="42" rx="30" ry="22" fill="#7E5BC4"/><ellipse cx="38" cy="74" rx="20" ry="15" fill="#9C7CE0"/><circle cx="30" cy="40" r="8" fill="#D9C9FF"/><circle cx="30" cy="40" r="3.5" fill="#3A2A5E"/><circle cx="38" cy="76" r="4" fill="#D9C9FF"/>' +
+    '<ellipse cx="87" cy="42" rx="30" ry="22" fill="#7E5BC4"/><ellipse cx="82" cy="74" rx="20" ry="15" fill="#9C7CE0"/><circle cx="90" cy="40" r="8" fill="#D9C9FF"/><circle cx="90" cy="40" r="3.5" fill="#3A2A5E"/><circle cx="82" cy="76" r="4" fill="#D9C9FF"/>' +
+    '<rect x="52" y="36" width="16" height="58" rx="8" fill="#3A2A5E"/><path d="M54 52h12M54 62h12M54 72h12M55 82h10" stroke="#5A4385" stroke-width="2"/>' +
+    '<path d="M56 40 L76 66" stroke="#8a5a2b" stroke-width="3"/><rect x="68" y="62" width="24" height="17" rx="3" fill="#c98a4a"/><path d="M68 64 l12 7 12-7" stroke="#8a5a2b" stroke-width="2" fill="none"/>' +
+    '<path d="M54 22 Q48 8 40 6" stroke="#3A2A5E" stroke-width="2.5" fill="none"/><path d="M66 22 Q72 8 80 6" stroke="#3A2A5E" stroke-width="2.5" fill="none"/><circle cx="40" cy="6" r="3.5" fill="#FFC857"/><circle cx="80" cy="6" r="3.5" fill="#FFC857"/>' +
+    '<circle cx="60" cy="33" r="16" fill="#4A3577"/><path d="M44 23 Q60 6 76 23 Z" fill="#2a5fc4"/><path d="M70 21 h15 a3 3 0 0 1 0 5 h-15z" fill="#1d3f87"/><rect x="56" y="13" width="8" height="6" rx="2" fill="#ffc857"/>' +
+    ojos + '</svg>';
+}
+function nene(remera, pelo, piel, nena) {
+  return `<svg class="nene" viewBox="0 0 100 130"><rect x="30" y="98" width="15" height="30" rx="6" fill="#34527f"/><rect x="55" y="98" width="15" height="30" rx="6" fill="#34527f"/>` +
+    `<rect x="22" y="58" width="56" height="50" rx="18" fill="${remera}"/>` +
+    (nena ? `<path d="M22 32 Q20 70 34 64 L34 30Z M78 32 Q80 70 66 64 L66 30Z" fill="${pelo}"/>` : '') +
+    `<circle cx="50" cy="34" r="24" fill="${piel}"/><path d="M26 32 Q28 6 50 8 Q74 6 74 32 Q64 18 50 20 Q36 18 26 32Z" fill="${pelo}"/>` +
+    `<circle cx="41" cy="36" r="3.4" fill="#1b2333"/><circle cx="59" cy="36" r="3.4" fill="#1b2333"/><circle cx="36" cy="44" r="4" fill="#ff9a9a" opacity=".5"/><circle cx="64" cy="44" r="4" fill="#ff9a9a" opacity=".5"/>` +
+    `<path d="M43 46 Q50 52 57 46" stroke="#7a3b2e" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`;
+}
+const LU = () => nene('#ff6fb5', '#6b3b1f', '#f1c49d', true);
+const VOS = () => nene('#3fa7ff', '#2b2b2b', '#e0ac7e', false);
+function candadoLk(col, abierto) {
+  // Abierto: la pata izquierda queda adentro, el arco sube y la pata derecha queda afuera.
+  return `<svg class="lk" viewBox="0 -14 100 124"><path d="${abierto ? 'M26 52 V16 a24 24 0 0 1 48 0 V28' : 'M26 50 V32 a24 24 0 0 1 48 0 V50'}" stroke="#8d99ae" stroke-width="11" fill="none" stroke-linecap="round"/><rect x="10" y="46" width="80" height="60" rx="12" fill="${col}" stroke="#2b2150" stroke-width="4"/><circle cx="50" cy="70" r="8" fill="#2b2150"/><rect x="46" y="72" width="8" height="18" rx="3" fill="#2b2150"/></svg>`;
+}
+const ICON = {
+  espejo: '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="15" rx="11" ry="13" fill="#bfe3ff" stroke="#d4a017" stroke-width="3"/><path d="M15 9q3-3 6-2" stroke="#fff" stroke-width="2" fill="none"/><rect x="17" y="27" width="6" height="11" rx="2" fill="#d4a017"/></svg>',
+  celular: '<svg viewBox="0 0 40 40"><rect x="11" y="3" width="18" height="34" rx="5" fill="#3b4252"/><rect x="14" y="7" width="12" height="9" rx="1.5" fill="#a9c98a"/><g fill="#e5e9f0"><rect x="14" y="19" width="3" height="3"/><rect x="18.5" y="19" width="3" height="3"/><rect x="23" y="19" width="3" height="3"/><rect x="14" y="24" width="3" height="3"/><rect x="18.5" y="24" width="3" height="3"/><rect x="23" y="24" width="3" height="3"/><rect x="14" y="29" width="3" height="3"/><rect x="18.5" y="29" width="3" height="3"/><rect x="23" y="29" width="3" height="3"/></g></svg>',
+  nota: '<svg viewBox="0 0 40 40"><rect x="7" y="5" width="26" height="30" rx="2" fill="#fff59d" stroke="#c9a400" stroke-width="2"/><path d="M12 13h16M12 19h16M12 25h10" stroke="#8d7a00" stroke-width="2.4"/></svg>',
+  lupa: '<svg viewBox="0 0 40 40"><circle cx="17" cy="17" r="11" fill="#d7f0ff" stroke="#2b2150" stroke-width="4"/><path d="M25 25l10 10" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/></svg>',
+  rueda: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffc857" stroke="#2b2150" stroke-width="3"/><circle cx="20" cy="20" r="10" fill="#fff" stroke="#2b2150" stroke-width="3"/><text x="20" y="9.5" text-anchor="middle" font-size="7" font-weight="900" fill="#2b2150">A</text><text x="20" y="24" text-anchor="middle" font-size="9" font-weight="900" fill="#7e5bc4">E</text><circle cx="20" cy="20" r="2" fill="#2b2150"/></svg>',
+  carta: '<svg viewBox="0 0 40 40"><rect x="4" y="9" width="32" height="23" rx="3" fill="#fff" stroke="#2b2150" stroke-width="2.5"/><path d="M5 11l15 11 15-11" fill="none" stroke="#2b2150" stroke-width="2.5"/><path d="M20 22l-3-3a2 2 0 0 1 3-3 2 2 0 0 1 3 3z" fill="#ff6fb5"/></svg>',
+};
+ICON.cifrada = '<svg viewBox="0 0 40 40"><rect x="7" y="5" width="26" height="30" rx="2" fill="#fff" stroke="#2b2150" stroke-width="2"/><text x="20" y="18" text-anchor="middle" font-size="9" font-weight="900" fill="#c2185b" font-family="Consolas">QZX</text><text x="20" y="29" text-anchor="middle" font-size="9" font-weight="900" fill="#c2185b" font-family="Consolas">WKP</text></svg>';
+ICON.letras = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ffc857" stroke="#b8862a" stroke-width="3"/><text x="20" y="27" text-anchor="middle" font-size="19" font-weight="900" fill="#7a5200" font-family="Trebuchet MS">A</text></svg>';
+const ITEMS = [['espejo', 'Espejo de mano'], ['celular', 'Celular viejo'], ['nota', 'Nota del armario'], ['lupa', 'Lupa'], ['rueda', 'Rueda de cifrar'], ['cifrada', 'Carta con letras cambiadas'], ['letras', 'Letras doradas'], ['carta', 'Carta de Lu']];
+const estrella = (x, y) => `<g class="chispa" transform="translate(${x} ${y})"><path d="M0-11 L3-3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3-3Z" fill="#fff6b0"/></g>`;
+const hs = (id, nom, inner, st) => `<g class="hs" data-h="${id}" data-n="${nom}">${inner}${st && !S.v[id] ? estrella(st[0], st[1]) : ''}</g>`;
+
+// ---------- códigos ----------
+const ABC = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+const correr = (t, n) => [...t].map(ch => { const i = ABC.indexOf(ch); return i < 0 ? ch : ABC[((i + n) % 27 + 27) % 27]; }).join('');
+const FOTO1 = 'SIETE DOS NUEVE', FOTO2 = 'POLILLA', CORR = 4;
+const TIRA_PLANO = 'LACLAVEDELARMARIOESTAENELCASILLERODOCEJI', TIRA_K = 5;
+// Morse (lámpara del archivo), binario (foquitos) y letras cambiadas (carta del fichero)
+const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
+const MORSE_PAL = 'FARO', FOCOS_PAL = 'MIEL';
+const SUST_PLANO = FACIL ? 'JUNTA LAS LETRAS DORADAS. POLILLA' : 'LA PALABRA SECRETA SE ARMA CON LAS LETRAS DORADAS DE CADA CANDADO. POLILLA';
+const SUST_CLAVE = 'QWERTYUIOPASDFGHJKLZXCVBNM'; // A→Q, B→W, ...
+const SUST = [...SUST_PLANO].map(c => { const i = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(c); return i < 0 ? c : SUST_CLAVE[i]; }).join('');
+const SUST_SOL = {}; [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].forEach((l, i) => { if (SUST_PLANO.includes(l)) SUST_SOL[SUST_CLAVE[i]] = l; });
+// Cada candado guarda una letra dorada; juntas forman la clave de la bóveda.
+const DORADA = { puerta1: 'S', armario: 'E', oficina: 'C', caja: 'R', cajon: 'E', boveda: 'T', luces: 'O', fichero: 'S' };
+const CASILLEROS = ['Cartas de la familia Pérez (todas abiertas).', 'Una boleta de la luz.', 'Vacío.', 'Una revista de jardinería.', 'Postales de Mar del Plata.', 'Vacío.', 'Un paquete con medias.', 'Cartas de amor del señor Ramón (abiertas, obvio).', 'Vacío.', 'Folletos de una pizzería.', 'Un sobre con figuritas.', 'SELLO', 'Vacío.', 'Una caja de alfajores... vacía.', 'Cartas para la escuela.', 'Vacío.', 'Un libro de recetas.', 'Una carta que dice: "¡Polilla, devolveme mis cartas!"'];
+const TIRA = (() => { const m = TIRA_PLANO.length / TIRA_K; let s = ''; for (let c = 0; c < m; c++) for (let r = 0; r < TIRA_K; r++) s += TIRA_PLANO[r * m + c]; return s; })();
+const PIG1 = 'ABCDEFGHI', PIG2 = 'JKLMNOPQR', PIGX1 = 'STUV', PIGX2 = 'WXYZ';
+function pig(l, tam = 36) {
+  let d = '', dot = null;
+  const g = PIG1.indexOf(l) >= 0 ? 1 : PIG2.indexOf(l) >= 0 ? 2 : PIGX1.indexOf(l) >= 0 ? 3 : PIGX2.indexOf(l) >= 0 ? 4 : 0;
+  if (g === 1 || g === 2) {
+    const i = (g === 1 ? PIG1 : PIG2).indexOf(l), r = Math.floor(i / 3), c = i % 3;
+    if (c < 2) d += 'M30 6V30'; if (c > 0) d += 'M6 6V30'; if (r < 2) d += 'M6 30H30'; if (r > 0) d += 'M6 6H30';
+    if (g === 2) dot = [18, 18];
+  } else if (g) {
+    const i = (g === 3 ? PIGX1 : PIGX2).indexOf(l);
+    d = ['M6 7L18 29L30 7', 'M7 6L29 18L7 30', 'M29 6L7 18L29 30', 'M6 29L18 7L30 29'][i];
+    if (g === 4) dot = [[18, 14], [14, 18], [22, 18], [18, 22]][i];
+  }
+  return `<svg viewBox="0 0 36 36" width="${tam}" height="${tam}"><path d="${d}" stroke="#2b2150" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${dot ? `<circle cx="${dot[0]}" cy="${dot[1]}" r="3.2" fill="#2b2150"/>` : ''}</svg>`;
+}
+const pigPal = p => `<span class="sim">${[...p].map(l => pig(l)).join('')}</span>`;
+function tablaPig() {
+  const grilla = (letras, punto) => {
+    let s = `<svg viewBox="0 0 132 132"><path d="M48 6V126M88 6V126M6 48H126M6 88H126" stroke="#2b2150" stroke-width="5" stroke-linecap="round"/>`;
+    [...letras].forEach((l, i) => { const x = 27 + (i % 3) * 40, y = 27 + Math.floor(i / 3) * 40; s += `<text x="${punto ? x - 4 : x}" y="${y + 8}" text-anchor="middle" font-size="24" font-weight="900" fill="#7e5bc4" font-family="Trebuchet MS">${l}</text>${punto ? `<circle cx="${x + 10}" cy="${y + 9}" r="3.4" fill="#2b2150"/>` : ''}`; });
+    return s + '</svg>';
+  };
+  const equis = (letras, punto) => {
+    let s = `<svg viewBox="0 0 132 132"><path d="M14 14L118 118M118 14L14 118" stroke="#2b2150" stroke-width="5" stroke-linecap="round"/>`;
+    [[66, 34], [32, 70], [100, 70], [66, 108]].forEach(([x, y], i) => { s += `<text x="${x}" y="${y}" text-anchor="middle" font-size="26" font-weight="900" fill="#7e5bc4" font-family="Trebuchet MS">${letras[i]}</text>${punto ? `<circle cx="${x + 15}" cy="${y - 4}" r="3.4" fill="#2b2150"/>` : ''}`; });
+    return s + '</svg>';
+  };
+  return `<div class="tabla">${grilla(PIG1)}${grilla(PIG2, 1)}${equis(PIGX1)}${equis(PIGX2, 1)}</div>`;
+}
+const TECLAS = { 1: '', 2: 'ABC', 3: 'DEF', 4: 'GHI', 5: 'JKL', 6: 'MNO', 7: 'PQRS', 8: 'TUV', 9: 'WXYZ', '*': '', 0: '␣', '#': '' };
+
+// ---------- objetivos, candados y pistas ----------
+const OBJ = ['puerta1', 'armario', 'oficina', 'caja', 'cajon', 'boveda', 'fichero', 'sust', 'luces', 'final', 'carta', 'respuesta'];
+const objetivo = () => OBJ.find(o => !S.f[o]);
+const LOCKS = {
+  puerta1: { t: 'Candado de la puerta del depósito', sol: 'ZORRO', col: '#e53935' },
+  armario: { t: 'Candado del armario', sol: 'SELLO', col: '#1e88e5' },
+  oficina: { t: 'Candado de la oficina de Polilla', sol: 'BUZON', col: '#43a047' },
+  caja: { t: 'Caja fuerte de Polilla', sol: 'CHISME', col: '#8d99ae' },
+  cajon: { t: 'Cajón del escritorio', sol: 'GOMA', col: '#fb8c00' },
+  boveda: { t: 'Puerta redonda', sol: '729', col: '#ffc857' },
+  fichero: { t: 'Candado del fichero', sol: MORSE_PAL, col: '#26a69a' },
+  luces: { t: 'Caja de los foquitos', sol: FOCOS_PAL, col: '#ab47bc' },
+  final: { t: 'Puerta de la bóveda de los chismes', sol: 'SECRETOS', col: '#d4a017' },
+};
+const PISTAS = {
+  puerta1: ['Mirá bien todo el mostrador. En el tacho de basura hay un papel.', 'El papel está escrito al revés, como en un espejo. Hay un espejo colgado en la pared.', 'La nota dice que la clave es el animal de la estampilla más cara del álbum. ¡Ojo con la estampilla falsa!'],
+  armario: ['Sobre la mesa hay una tira de papel con letras mezcladas y lápices de distintos grosores.', 'Hace mucho, en Grecia, enrollaban la tira en un palo para leerla. Probá enrollarla en cada lápiz hasta que los renglones digan algo.', 'La tira dice en qué casillero está la clave. Abrí ese casillero: el nombre del objeto que hay adentro es la clave.'],
+  oficina: ['En el armario había una nota con números y un celular viejo. Mirá los dos (están arriba, en tus cosas).', 'En los celulares viejos, para escribir una letra apretabas la misma tecla varias veces: 2 es A, 22 es B, 222 es C.', 'Cada grupo de números es una letra: 22 es la B, 88 es la U... Seguí con los demás.'],
+  caja: ['En el diario de Polilla hay una clave escrita con dibujitos raros. El cartel de la pared es la tabla para leerlos.', 'Cada letra está en un casillero de la tabla. El dibujito es la forma del casillero, con las rayitas que lo rodean.', 'Si el casillero tiene puntito, el dibujito también. El primer dibujito es el casillero de arriba a la derecha del primer cuadro: la C.'],
+  cajon: ['El diario dice que la clave del cajón está escondida en la postal del corcho.', 'No está cifrada: está escondida. Mirá con atención el principio de cada renglón.', 'Leé solo la primera letra de cada renglón, de arriba para abajo.'],
+  boveda: ['La foto de la pared tiene algo escrito muy chiquito. Usá la lupa (estaba en la caja fuerte).', 'Con la rueda del cajón, movela hasta que la firma diga lo que tiene que decir. Después tocá cada casillero: la rueda te marca qué letra va.', 'Polilla firma todo con su nombre: movela hasta que la firma diga POLILLA. Con esa misma corrida se lee el resto.'],
+  fichero: ['La lámpara del escritorio prende y apaga. No está rota...', 'Es código Morse: luz cortita es punto, luz larga es raya. El cartel de la pared tiene la tabla.', 'Anotá en una hoja. Las pausas largas separan las letras. La primera es ..-. (punto, punto, raya, punto).'],
+  sust: ['Adentro del fichero había una carta con letras cambiadas. Abrila desde tus cosas (arriba).', 'En castellano, las letras que más se usan son la A y la E. Apretá "Contar letras": la que más aparece seguro es una de esas.', 'La carta está firmada por Polilla, como siempre. La última palabra te regala las letras P, O, L, I y A.'],
+  luces: ['En la pared del archivo hay un panel con foquitos prendidos y apagados.', 'Mirá el cartel de abajo: cada foquito prendido vale un número. Sumá los prendidos de cada fila.', 'Cada número es una letra: 1 es A, 2 es B, 3 es C... La primera fila suma 13: es la M.'],
+  final: ['Cada candado que abriste tenía una letra dorada. Están arriba, en tus cosas.', 'Son 8 letras mezcladas. La carta de letras cambiadas dice qué hacer con ellas: hay que ordenarlas y formar una palabra.', 'Es lo que Polilla guarda en la bóveda y lo que vos querés proteger. Empieza con S.'],
+  carta: ['¡La bóveda está abierta! Entrá y buscá la carta de Lu.'],
+  respuesta: ['Abrí la carta de Lu de la bóveda: hay que contestarle sin que Polilla lea la respuesta.'],
+};
+
+// ---------- interfaz ----------
+const SALAS = ['Mostrador', 'Depósito', 'Oficina', 'Archivo', 'Bóveda'];
+const salaAbierta = i => i === 0 || (i === 1 && S.f.puerta1) || (i === 2 && S.f.oficina) || (i === 3 && S.f.boveda) || (i === 4 && S.f.final);
+const doradas = () => Object.keys(DORADA).filter(k => S.f[k]).map(k => DORADA[k]).sort();
+const tengo = it => it === 'espejo' ? S.f.espejo : it === 'celular' ? S.f.armario : it === 'nota' ? S.f.armario : it === 'lupa' ? S.f.caja : it === 'rueda' ? S.f.cajon : it === 'cifrada' ? S.f.fichero : it === 'letras' ? doradas().length > 0 : it === 'carta' ? S.f.carta : false;
+function lu(html, pista) {
+  const el = $('#luTxt'); el.innerHTML = (pista ? '<b class="q">Pista: </b>' : '') + html; el.classList.remove('nuevo'); void el.offsetWidth; el.classList.add('nuevo'); el.scrollTop = 0;
+}
+function pintar() {
+  $('#salaN').textContent = SALAS[S.sala];
+  $('#inv').innerHTML = ITEMS.map(([k, n]) => tengo(k) ? `<div class="slot lleno" data-it="${k}" title="${n}">${ICON[k]}</div>` : '<div class="slot"></div>').join('');
+  $('#salas').innerHTML = SALAS.map((n, i) => `<button class="sb ${S.sala === i ? 'on' : ''}" data-s="${i}" ${salaAbierta(i) ? '' : 'disabled'}>${salaAbierta(i) ? '' : '🔒'}${n}</button>`).join('');
+  $('#escena').innerHTML = [sala0, sala1, sala2, salaArchivo, sala3][S.sala](); $('#escena').style.background = ['#3a3058', '#2f3a55', '#47303f', '#28403c', '#252e3a'][S.sala];
+  const nd = doradas().length, sl = document.querySelector('[data-it="letras"]'); if (sl) sl.insertAdjacentHTML('beforeend', `<span class="badge">${nd}</span>`);
+  document.querySelectorAll('#pol .pts i').forEach((p, i) => p.classList.toggle('on', i < S.ruido));
+  $('#sonOnda').style.display = S.son ? '' : 'none';
+}
+function irSala(i) {
+  if (!salaAbierta(i) || i === S.sala) return;
+  S.sala = i; guardar(); SND.click(); pintar();
+  if (i === 1 && !S.v.sala1) { S.v.sala1 = 1; lu('Esto es el depósito. ¿Viste cuántas cartas abiertas? Polilla lee <b>todo</b> lo que pasa por sus manos. En internet pasa algo parecido: tus mensajes pasan por muchas compus antes de llegar.'); }
+  if (i === 2 && !S.v.sala2) { S.v.sala2 = 1; lu('Shhh... ahí está Polilla, durmiendo. Ni se te ocurra hacer ruido. Si te equivocás muchas veces con un candado, se puede despertar.'); }
+  if (i === 3 && !S.v.salaA) { S.v.salaA = 1; lu('¡Uy! Esto no es la bóveda todavía: es el <b>archivo secreto</b> de Polilla. La puerta del fondo da a la bóveda, y tiene el candado más difícil de todos.'); }
+  if (i === 4 && !S.v.sala3) { S.v.sala3 = 1; lu('¡La bóveda de los chismes! Polilla guarda acá todas las cartas que se queda. Buscá la mía: es la que brilla.'); }
+  if (i === 2) SND.ronca();
+}
+
+// ---------- salas ----------
+function puerta(x, y, cartel, abierta, col = '#8a5a3b') {
+  if (abierta) return `<rect x="${x}" y="${y}" width="140" height="260" fill="#120d24"/><path d="M${x} ${y} L${x + 52} ${y + 22} L${x + 52} ${y + 250} L${x} ${y + 260}Z" fill="${col}" stroke="#2b2150" stroke-width="4"/><rect x="${x + 12}" y="${y - 34}" width="116" height="28" rx="6" fill="#fff8e6" stroke="#2b2150" stroke-width="3"/><text x="${x + 70}" y="${y - 14}" text-anchor="middle" font-size="16" font-weight="900" fill="#2b2150">${cartel}</text><path d="M${x + 110} ${y + 150} l-24 -20 v12 h-30 v16 h30 v12z" fill="#ffc857" class="brilla"/>`;
+  return `<rect x="${x}" y="${y}" width="140" height="260" rx="4" fill="${col}" stroke="#2b2150" stroke-width="4"/><rect x="${x + 16}" y="${y + 18}" width="108" height="96" rx="4" fill="none" stroke="#2b2150" stroke-width="3" opacity=".5"/><rect x="${x + 16}" y="${y + 134}" width="108" height="106" rx="4" fill="none" stroke="#2b2150" stroke-width="3" opacity=".5"/><circle cx="${x + 118}" cy="${y + 134}" r="7" fill="#ffc857" stroke="#2b2150" stroke-width="3"/><rect x="${x + 12}" y="${y - 34}" width="116" height="28" rx="6" fill="#fff8e6" stroke="#2b2150" stroke-width="3"/><text x="${x + 70}" y="${y - 14}" text-anchor="middle" font-size="16" font-weight="900" fill="#2b2150">${cartel}</text><g transform="translate(${x + 98} ${y + 140}) scale(.32)"><path d="M26 50 V32 a24 24 0 0 1 48 0 V50" stroke="#8d99ae" stroke-width="11" fill="none"/><rect x="10" y="46" width="80" height="60" rx="12" fill="#e53935" stroke="#2b2150" stroke-width="5"/></g>`;
+}
+function piso(c1, c2) {
+  let s = `<rect y="410" width="1000" height="150" fill="${c1}"/>`;
+  for (let y = 440; y < 560; y += 32) s += `<path d="M0 ${y}H1000" stroke="${c2}" stroke-width="3"/>`;
+  for (let i = 0; i < 4; i++) for (let x = (i % 2) * 90 + 40; x < 1000; x += 180) s += `<path d="M${x} ${410 + i * 32}v32" stroke="${c2}" stroke-width="3"/>`;
+  return s;
+}
+const pared = (c1, c2) => { let s = `<rect width="1000" height="410" fill="${c1}"/>`; for (let x = 0; x < 1000; x += 56) s += `<rect x="${x}" width="28" height="410" fill="${c2}"/>`; return s + '<rect y="396" width="1000" height="16" fill="#00000040"/>'; };
+const room = c => `<svg class="room" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet">${c}</svg>`;
+const luz = (x, w) => `<g pointer-events="none"><path d="M${x - 40} 110 L${x + 40} 110 L${x + w} 430 L${x - w} 430Z" fill="#fff1b8" opacity=".07"/><path d="M${x} 0V80" stroke="#1a1430" stroke-width="4"/><path d="M${x - 40} 112 Q${x} 64 ${x + 40} 112Z" fill="#3d3168" stroke="#1a1430" stroke-width="3"/><ellipse cx="${x}" cy="114" rx="14" ry="6" fill="#fff1b8"/></g>`;
+
+function sala0() {
+  return room(pared('#4a3d6e', '#4f4275') + piso('#6e4b36', '#5a3c2b') +
+    '<rect x="60" y="70" width="180" height="150" rx="6" fill="#1d2552" stroke="#c9a36a" stroke-width="8"/><circle cx="190" cy="115" r="22" fill="#fff3c4"/><circle cx="182" cy="109" r="20" fill="#1d2552"/><circle cx="100" cy="100" r="2" fill="#fff"/><circle cx="140" cy="170" r="2" fill="#fff"/><circle cx="210" cy="190" r="1.6" fill="#fff"/><path d="M150 70V220M60 145H240" stroke="#c9a36a" stroke-width="6"/>' +
+    luz(500, 260) +
+    '<rect x="350" y="26" width="300" height="56" rx="10" fill="#ffc857" stroke="#2b2150" stroke-width="4"/><text x="500" y="63" text-anchor="middle" font-size="26" font-weight="900" fill="#2b2150">CORREO DEL BARRIO</text>' +
+    hs('espejo', S.f.espejo ? 'Pared' : 'Espejo', S.f.espejo ? '<circle cx="300" cy="108" r="4" fill="#2b2150"/><ellipse cx="300" cy="170" rx="42" ry="56" fill="none" stroke="#5d4e93" stroke-width="3" stroke-dasharray="6 6"/>' : '<path d="M300 108 L300 114" stroke="#2b2150" stroke-width="3"/><ellipse cx="300" cy="170" rx="42" ry="56" fill="#bfe3ff" stroke="#d4a017" stroke-width="9"/><path d="M282 140 q10 -14 24 -10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>', [340, 120]) +
+    hs('horario', 'Cartel', '<g transform="translate(0 -34)"><rect x="640" y="130" width="150" height="110" rx="6" fill="#fff8e6" stroke="#2b2150" stroke-width="3"/><text x="715" y="160" text-anchor="middle" font-size="17" font-weight="900" fill="#2b2150">HORARIO</text><path d="M660 180h110M660 200h90M660 220h100" stroke="#9b8fb5" stroke-width="4"/></g>') +
+    hs('puerta1', S.f.puerta1 ? 'Ir al depósito' : 'Puerta del depósito', puerta(830, 150, 'DEPÓSITO', S.f.puerta1), [900, 120]) +
+    '<rect x="230" y="300" width="480" height="30" rx="4" fill="#c98a4a" stroke="#2b2150" stroke-width="4"/><rect x="246" y="330" width="448" height="96" fill="#a8693f" stroke="#2b2150" stroke-width="4"/><path d="M380 330v96M560 330v96" stroke="#2b2150" stroke-width="3" opacity=".5"/>' +
+    hs('balanza', 'Balanza', '<g transform="translate(340 0)"><rect x="268" y="282" width="84" height="18" rx="4" fill="#8d99ae" stroke="#2b2150" stroke-width="3"/><path d="M310 282v-14" stroke="#2b2150" stroke-width="5"/><ellipse cx="310" cy="266" rx="40" ry="7" fill="#b0bac9" stroke="#2b2150" stroke-width="3"/><rect x="284" y="228" width="52" height="34" rx="3" fill="#c98a4a" stroke="#2b2150" stroke-width="3"/><path d="M284 245h52M310 228v34" stroke="#8a5a2b" stroke-width="3"/><path d="M328 228 l10 -12 l4 14z" fill="#fff8e6" stroke="#2b2150" stroke-width="2"/></g>') +
+    hs('album', 'Álbum de estampillas', '<path d="M470 300 L490 270 L600 270 L580 300Z" fill="#c2185b" stroke="#2b2150" stroke-width="3"/><path d="M470 300 L580 300 L580 306 L470 306Z" fill="#fff" stroke="#2b2150" stroke-width="2"/><rect x="520" y="276" width="26" height="18" fill="#fff" stroke="#ffc857" stroke-width="2" transform="skewX(-30) translate(160 0)"/>', [535, 255]) +
+    hs('tacho', 'Tacho de basura', '<path d="M742 428 L752 528 L812 528 L822 428Z" fill="#8d99ae" stroke="#2b2150" stroke-width="4"/><rect x="736" y="418" width="92" height="14" rx="4" fill="#a9b4c4" stroke="#2b2150" stroke-width="4"/><path d="M762 444v70M782 444v70M802 444v70" stroke="#2b2150" stroke-width="3" opacity=".35"/><circle cx="768" cy="410" r="13" fill="#fff" stroke="#9b8fb5" stroke-width="2"/><circle cx="792" cy="406" r="11" fill="#fffdf4" stroke="#9b8fb5" stroke-width="2"/><path d="M762 404l10 8M788 400l8 10" stroke="#c9bedb" stroke-width="2"/>', [810, 390])
+  );
+}
+function sala1() {
+  let casill = '<rect x="326" y="66" width="340" height="166" fill="transparent"/>';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) { const x = 330 + c * 56, y = 70 + r * 54; casill += `<rect x="${x}" y="${y}" width="50" height="48" rx="3" fill="#b5793f" stroke="#2b2150" stroke-width="3"/><circle cx="${x + 40}" cy="${y + 24}" r="3" fill="#ffc857"/><text x="${x + 8}" y="${y + 16}" font-size="11" font-weight="700" fill="#2b2150">${r * 6 + c + 1}</text>`; }
+  const ab = S.f.armario;
+  return room(pared('#3d4a6b', '#425072') + piso('#5a5f6e', '#4b4f5c') +
+    hs('casilleros', 'Casilleros', casill) + luz(755, 170) +
+    hs('armario', ab ? 'Armario abierto' : 'Armario', ab
+      ? '<rect x="60" y="130" width="160" height="290" rx="6" fill="#2d3442" stroke="#2b2150" stroke-width="4"/><path d="M60 130 L10 150 L10 440 L60 420Z" fill="#8d99ae" stroke="#2b2150" stroke-width="4"/><rect x="72" y="270" width="136" height="8" fill="#8d99ae"/>' + (S.v.armarioDentro ? '' : '<rect x="90" y="236" width="26" height="34" rx="4" fill="#3b4252"/><rect x="128" y="246" width="38" height="24" fill="#fff59d"/>')
+      : '<rect x="60" y="130" width="160" height="290" rx="6" fill="#8d99ae" stroke="#2b2150" stroke-width="4"/><path d="M140 130v290" stroke="#2b2150" stroke-width="3"/><path d="M80 160h40M80 172h40M80 184h40M160 160h40M160 172h40M160 184h40" stroke="#2b2150" stroke-width="3" opacity=".5"/><g transform="translate(124 260) scale(.34)"><path d="M26 50 V32 a24 24 0 0 1 48 0 V50" stroke="#555" stroke-width="11" fill="none"/><rect x="10" y="46" width="80" height="60" rx="12" fill="#1e88e5" stroke="#2b2150" stroke-width="5"/></g>', [140, 110]) +
+    '<rect x="350" y="318" width="330" height="20" rx="4" fill="#c98a4a" stroke="#2b2150" stroke-width="4"/><path d="M370 338v100M660 338v100" stroke="#2b2150" stroke-width="12"/>' +
+    hs('tira', 'Tira de papel y lápices', '<rect x="370" y="270" width="310" height="50" fill="transparent"/><path d="M380 316 q40 -16 90 -6 t110 -4" stroke="#fffdf4" stroke-width="14" fill="none"/><path d="M380 316 q40 -16 90 -6 t110 -4" stroke="#c9bedb" stroke-width="1" fill="none" stroke-dasharray="3 9"/><g stroke-linecap="round"><path d="M560 308 L640 300" stroke="#ffc857" stroke-width="5"/><path d="M580 314 L655 308" stroke="#43a047" stroke-width="8"/><path d="M600 302 L668 296" stroke="#1e88e5" stroke-width="11"/></g>', [520, 280]) +
+    hs('bolsas', 'Bolsas de cartas', '<path d="M720 430 q-10 -70 30 -86 q40 16 30 86z" fill="#d9c7a3" stroke="#2b2150" stroke-width="4"/><path d="M790 432 q-12 -60 26 -74 q36 14 28 74z" fill="#cbb48b" stroke="#2b2150" stroke-width="4"/><rect x="740" y="380" width="30" height="20" fill="#fff" stroke="#2b2150" stroke-width="2" transform="rotate(-12 755 390)"/><rect x="800" y="440" width="34" height="22" fill="#fff" stroke="#2b2150" stroke-width="2" transform="rotate(10 817 451)"/><rect x="690" y="446" width="30" height="20" fill="#fff" stroke="#2b2150" stroke-width="2"/>') +
+    hs('oficina', S.f.oficina ? 'Ir a la oficina' : 'Puerta de la oficina', puerta(840, 150, 'OFICINA', S.f.oficina, '#6b4a8a'), [910, 120])
+  );
+}
+function sala2() {
+  return room(pared('#5b3b4f', '#613f55') + piso('#3d2a3a', '#332231') + luz(500, 200) +
+    hs('postal', 'Postal en el corcho', '<rect x="50" y="90" width="200" height="140" rx="6" fill="#c69a6d" stroke="#2b2150" stroke-width="4"/><rect x="80" y="108" width="110" height="72" fill="#fff" stroke="#2b2150" stroke-width="2" transform="rotate(-5 135 144)"/><rect x="88" y="116" width="50" height="34" fill="#4fc3f7" transform="rotate(-5 135 144)"/><circle cx="135" cy="108" r="5" fill="#e53935"/><rect x="170" y="160" width="60" height="50" fill="#fff59d" transform="rotate(6 200 185)"/><circle cx="200" cy="160" r="4" fill="#1e88e5"/>', [240, 95]) +
+    hs('foto', 'Foto de Polilla', '<rect x="300" y="70" width="120" height="100" rx="4" fill="#d4a017" stroke="#2b2150" stroke-width="4"/><rect x="312" y="82" width="96" height="70" fill="#7fd3ff"/><rect x="312" y="132" width="96" height="20" fill="#ffe08a"/><circle cx="388" cy="96" r="9" fill="#fff59d"/>' + polilla(false, 330, 98, 50) + '<path d="M318 160h84" stroke="#2b2150" stroke-width="1.5" stroke-dasharray="2 2"/>', [420, 70]) +
+    hs('tabla', 'Cartel de símbolos', '<rect x="620" y="60" width="180" height="120" rx="6" fill="#efe6cf" stroke="#2b2150" stroke-width="4"/><path d="M650 80v60M670 80v60M640 100h40M640 120h40" stroke="#2b2150" stroke-width="3"/><path d="M700 80l40 60M740 80l-40 60" stroke="#2b2150" stroke-width="3"/><path d="M752 90h30M752 110h30M752 130h20" stroke="#9b8fb5" stroke-width="3"/><text x="710" y="168" text-anchor="middle" font-size="13" font-weight="900" fill="#2b2150">CÓDIGO SECRETO</text>', [800, 60]) +
+    hs('polilla', 'Polilla (¡shhh!)', '<rect x="440" y="170" width="140" height="150" rx="30" fill="#7a2e4a" stroke="#2b2150" stroke-width="4"/>' + polilla(true, 440, 160, 150) + '<text class="zz" x="580" y="170" font-size="26" font-weight="900" fill="#fff">z</text><text class="zz b" x="592" y="150" font-size="32" font-weight="900" fill="#fff">z</text><text class="zz c" x="606" y="128" font-size="38" font-weight="900" fill="#fff">Z</text>') +
+    '<rect x="320" y="300" width="400" height="26" rx="4" fill="#8a5a3b" stroke="#2b2150" stroke-width="4"/><rect x="336" y="326" width="368" height="110" fill="#6e4530" stroke="#2b2150" stroke-width="4"/>' +
+    hs('diario', 'Diario de Polilla', '<path d="M380 298 L396 278 L470 278 L456 298Z" fill="#7e5bc4" stroke="#2b2150" stroke-width="3"/><path d="M380 298 h76 v5 h-76z" fill="#fff" stroke="#2b2150" stroke-width="2"/><path d="M420 282 l6 0 l-6 12z" fill="#ffc857"/>', [440, 262]) +
+    '<path d="M640 300 L640 250 Q640 236 654 236 L676 236" stroke="#2b2150" stroke-width="5" fill="none"/><path d="M664 236 l34 -6 l-4 24z" fill="#ffc857" stroke="#2b2150" stroke-width="3"/>' +
+    hs('cajon', S.f.cajon ? 'Cajón abierto' : 'Cajón', S.f.cajon ? '<rect x="560" y="346" width="120" height="50" rx="4" fill="#4e2f20" stroke="#2b2150" stroke-width="4"/><rect x="552" y="392" width="136" height="16" rx="4" fill="#8a5a3b" stroke="#2b2150" stroke-width="3"/>' : '<rect x="560" y="346" width="120" height="50" rx="4" fill="#8a5a3b" stroke="#2b2150" stroke-width="4"/><rect x="604" y="364" width="32" height="10" rx="5" fill="#ffc857" stroke="#2b2150" stroke-width="2"/><g transform="translate(646 358) scale(.22)"><path d="M26 50 V32 a24 24 0 0 1 48 0 V50" stroke="#555" stroke-width="11" fill="none"/><rect x="10" y="46" width="80" height="60" rx="12" fill="#fb8c00" stroke="#2b2150" stroke-width="5"/></g>', [690, 340]) +
+    hs('caja', S.f.caja ? 'Caja fuerte abierta' : 'Caja fuerte', `<rect x="150" y="330" width="130" height="110" rx="8" fill="#5f6b7d" stroke="#2b2150" stroke-width="4"/>${S.f.caja ? '<rect x="162" y="342" width="106" height="86" fill="#1a1430"/><path d="M162 342 L120 350 L120 436 L162 428Z" fill="#8d99ae" stroke="#2b2150" stroke-width="4"/>' : '<rect x="162" y="342" width="106" height="86" rx="4" fill="#8d99ae" stroke="#2b2150" stroke-width="3"/><circle cx="215" cy="385" r="24" fill="#b0bac9" stroke="#2b2150" stroke-width="4"/><path d="M215 365v8M215 397v8M195 385h8M227 385h8" stroke="#2b2150" stroke-width="3"/><rect x="248" y="372" width="10" height="26" rx="4" fill="#2b2150"/>'}`, [285, 320]) +
+    hs('boveda', S.f.boveda ? 'Entrar al archivo' : 'Puerta redonda', S.f.boveda
+      ? '<circle cx="890" cy="290" r="104" fill="#120d24" stroke="#2b2150" stroke-width="5"/><ellipse cx="790" cy="290" rx="34" ry="104" fill="#b0bac9" stroke="#2b2150" stroke-width="5"/><path d="M930 300 l-24 -20 v12 h-30 v16 h30 v12z" fill="#ffc857" class="brilla"/>'
+      : '<circle cx="890" cy="290" r="104" fill="#8d99ae" stroke="#2b2150" stroke-width="6"/><circle cx="890" cy="290" r="82" fill="#b0bac9" stroke="#2b2150" stroke-width="4"/><circle cx="890" cy="290" r="24" fill="#5f6b7d" stroke="#2b2150" stroke-width="4"/><path d="M890 230v120M830 290h120M848 248l84 84M932 248l-84 84" stroke="#2b2150" stroke-width="8" stroke-linecap="round"/><circle cx="890" cy="290" r="10" fill="#ffc857"/>' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<circle cx="${890 + Math.cos(i * .785) * 94}" cy="${290 + Math.sin(i * .785) * 94}" r="5" fill="#5f6b7d"/>`).join(''), [960, 180])
+  );
+}
+function sala3() {
+  let est = '';
+  for (let r = 0; r < 3; r++) {
+    const y = 120 + r * 100;
+    est += `<rect x="60" y="${y + 70}" width="880" height="12" fill="#8d99ae" stroke="#2b2150" stroke-width="3"/>`;
+    for (let i = 0; i < 9; i++) { if (i === 4 || i === 5) continue; const x = 80 + i * 96; est += `<rect x="${x}" y="${y + 18}" width="76" height="52" rx="3" fill="${['#d9c7a3', '#c98a4a', '#e8d9b8'][(i + r) % 3]}" stroke="#2b2150" stroke-width="3"/><text x="${x + 38}" y="${y + 50}" text-anchor="middle" font-size="11" font-weight="900" fill="#2b2150">${['CHISMES', 'SECRETOS', 'CARTAS', 'JIJIJI'][(i * 3 + r) % 4]}</text>`; }
+  }
+  return room('<rect width="1000" height="560" fill="#2f3a48"/>' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<circle cx="${50 + i * 100}" cy="40" r="5" fill="#5f6b7d"/><circle cx="${50 + i * 100}" cy="520" r="5" fill="#5f6b7d"/>`).join('') +
+    '<rect y="440" width="1000" height="120" fill="#232c38"/>' + est +
+    '<ellipse cx="500" cy="300" rx="170" ry="190" fill="#fff1b8" opacity=".08" pointer-events="none"/>' +
+    '<rect x="440" y="360" width="120" height="90" rx="6" fill="#5f6b7d" stroke="#2b2150" stroke-width="4"/><rect x="426" y="346" width="148" height="20" rx="5" fill="#8d99ae" stroke="#2b2150" stroke-width="4"/>' +
+    hs('carta', S.f.carta ? 'Carta de Lu' : 'Carta que brilla', `<g class="${S.f.carta ? '' : 'brilla'}"><circle cx="500" cy="300" r="62" fill="#ffc857" opacity=".25"/></g><rect x="452" y="270" width="96" height="66" rx="6" fill="#fff" stroke="#2b2150" stroke-width="4" transform="rotate(-6 500 303)"/><path d="M456 276 L500 310 L544 270" fill="none" stroke="#2b2150" stroke-width="4" transform="rotate(-6 500 303)"/><path d="M500 318 l-8 -8 a5.5 5.5 0 0 1 8 -7 a5.5 5.5 0 0 1 8 7z" fill="#ff6fb5" transform="rotate(-6 500 303)"/>`, [560, 260])
+  );
+}
+
+function salaArchivo() {
+  let cajones = '';
+  for (let c = 0; c < 2; c++) for (let r = 0; r < 4; r++) { const x = 250 + c * 110, y = 70 + r * 50; cajones += `<rect x="${x}" y="${y}" width="100" height="44" rx="3" fill="#b0a48a" stroke="#2b2150" stroke-width="3"/><rect x="${x + 30}" y="${y + 8}" width="40" height="12" fill="#fff8e6" stroke="#2b2150" stroke-width="1.5"/><rect x="${x + 40}" y="${y + 26}" width="20" height="7" rx="3" fill="#2b2150"/>`; }
+  let focos = '';
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const n = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(FOCOS_PAL[r]) + 1, on = n & (16 >> c); focos += `<circle cx="${700 + c * 30}" cy="${92 + r * 30}" r="10" fill="${on ? '#fff59d' : '#4a4a4a'}" stroke="#2b2150" stroke-width="2.5"/>${on ? `<circle cx="${700 + c * 30}" cy="${92 + r * 30}" r="15" fill="#fff59d" opacity=".25"/>` : ''}`; }
+  return room(pared('#2f4a46', '#33504c') + piso('#3b3328', '#30291f') +
+    hs('morse', 'Cartel de Morse', '<rect x="50" y="70" width="160" height="190" rx="6" fill="#fff8e6" stroke="#2b2150" stroke-width="4"/><text x="130" y="100" text-anchor="middle" font-size="18" font-weight="900" fill="#2b2150">MORSE</text>' + [0, 1, 2, 3, 4, 5].map(i => `<text x="72" y="${128 + i * 22}" font-size="14" font-weight="900" fill="#7e5bc4">${'ABCDEF'[i]}</text><text x="92" y="${128 + i * 22}" font-size="16" font-weight="900" fill="#2b2150" letter-spacing="2">${MORSE['ABCDEF'[i]].replace(/\./g, '•').replace(/-/g, '—')}</text>`).join(''), [210, 70]) +
+    hs('archivos', 'Cajones de chismes', '<rect x="246" y="66" width="218" height="204" fill="transparent"/>' + cajones) +
+    '<rect x="230" y="300" width="250" height="22" rx="4" fill="#6e4530" stroke="#2b2150" stroke-width="4"/><path d="M250 322v110M460 322v110" stroke="#2b2150" stroke-width="12"/>' +
+    hs('lampara', 'Lámpara', '<path d="M300 300v-50" stroke="#2b2150" stroke-width="6"/><rect x="278" y="296" width="44" height="8" rx="3" fill="#2b2150"/><path d="M270 256 Q300 206 330 256Z" fill="#26a69a" stroke="#2b2150" stroke-width="4"/><circle class="parpadea" cx="300" cy="258" r="10" fill="#fff59d"/>', [340, 220]) +
+    '<rect x="380" y="282" width="70" height="18" rx="2" fill="#fff" stroke="#2b2150" stroke-width="2" transform="rotate(-4 415 291)"/>' +
+    hs('fichero', S.f.fichero ? 'Fichero abierto' : 'Fichero', `<rect x="510" y="200" width="130" height="230" rx="5" fill="#7d8b99" stroke="#2b2150" stroke-width="4"/>${[0, 1, 2].map(i => `<rect x="${S.f.fichero && i === 0 ? 500 : 522}" y="${212 + i * 72}" width="106" height="62" rx="4" fill="#97a5b3" stroke="#2b2150" stroke-width="3"/><rect x="${S.f.fichero && i === 0 ? 538 : 560}" y="${236 + i * 72}" width="30" height="9" rx="4" fill="#2b2150"/>`).join('')}${S.f.fichero ? '' : '<g transform="translate(596 236) scale(.26)"><path d="M26 50 V32 a24 24 0 0 1 48 0 V50" stroke="#555" stroke-width="11" fill="none"/><rect x="10" y="46" width="80" height="60" rx="12" fill="#26a69a" stroke="#2b2150" stroke-width="5"/></g>'}`, [650, 190]) +
+    hs('focos', 'Panel de foquitos', `<rect x="676" y="70" width="168" height="132" fill="transparent"/><rect x="676" y="70" width="168" height="132" rx="8" fill="#22302e" stroke="#2b2150" stroke-width="4"/>${focos}`, [850, 70]) +
+    hs('cartelFocos', 'Cartel de los foquitos', '<rect x="690" y="214" width="140" height="44" rx="4" fill="#fff8e6" stroke="#2b2150" stroke-width="3"/><text x="760" y="242" text-anchor="middle" font-size="17" font-weight="900" fill="#2b2150" font-family="Consolas,monospace">? ? 4 2 1</text>') +
+    hs('luces', S.f.luces ? 'Caja abierta' : 'Caja de los foquitos', `<rect x="680" y="372" width="140" height="62" rx="6" fill="#ab47bc" stroke="#2b2150" stroke-width="4"/><rect x="672" y="${S.f.luces ? 340 : 362}" width="156" height="16" rx="5" fill="#ce93d8" stroke="#2b2150" stroke-width="4" ${S.f.luces ? 'transform="rotate(-10 672 356)"' : ''}/>${S.f.luces ? '' : '<g transform="translate(737 380) scale(.26)"><path d="M26 50 V32 a24 24 0 0 1 48 0 V50" stroke="#555" stroke-width="11" fill="none"/><rect x="10" y="46" width="80" height="60" rx="12" fill="#ab47bc" stroke="#2b2150" stroke-width="5"/></g>'}`, [830, 360]) +
+    hs('final', S.f.final ? 'Entrar a la bóveda' : 'Puerta de la bóveda', puerta(856, 150, 'BÓVEDA', S.f.final, '#8a7430'), [930, 120])
+  );
+}
+let lampaOn = false, lampaId = 0;
+async function correrLampara(id) {
+  const u = S.v.lenta ? 480 : 320, vivo = () => lampaOn && id === lampaId && $('#foco');
+  const luz = (on) => { const f = $('#foco'); if (f) { f.setAttribute('fill', on ? '#fff59d' : '#5b5b5b'); $('#lampG').classList.toggle('luz', on); } };
+  // Modo fácil: la lámpara escribe sola los puntos y rayas en cajitas (una por letra).
+  // Después de la primera vuelta completa, las cajitas quedan fijas para que las busquen en la tabla.
+  let auto = [], completo = !!S.v.mzListo;
+  const pintarAuto = () => { const a = $('#mzAn'); if (!FACIL || !a) return; const g = completo ? MORSE_PAL.split('').map(l => MORSE[l]) : auto; a.innerHTML = g.map(c => `<span class="mzG"><i>${c.replace(/\./g, '•').replace(/-/g, '—') || '&nbsp;'}</i></span>`).join(''); };
+  pintarAuto();
+  await sleep(600);
+  while (vivo()) {
+    auto = [];
+    for (const l of MORSE_PAL) {
+      auto.push('');
+      for (const s of MORSE[l]) {
+        if (!vivo()) return;
+        auto[auto.length - 1] += s; pintarAuto();
+        const d = s === '.' ? u : u * 3; luz(true); tono(620, d / 1000, 'sine', .04); await sleep(d); luz(false); await sleep(u);
+      }
+      await sleep(u * 3);
+    }
+    if (FACIL && !completo) { completo = true; S.v.mzListo = 1; guardar(); pintarAuto(); }
+    await sleep(u * 9);
+  }
+}
+
+// ---------- zoom ----------
+let zoomCierre = null;
+function zoom(titulo, html, alCerrar) { $('#zc').onclick = null; $('#zcont').innerHTML = `<h3>${titulo}</h3>${html}`; $('#zoom').classList.add('on'); zoomCierre = alCerrar || null; $('#zc').scrollTop = 0; }
+function cerrar() { if (!$('#zoom').classList.contains('on')) return; $('#zoom').classList.remove('on'); const f = zoomCierre; zoomCierre = null; if (f) f(); }
+$('#zx').onclick = () => { SND.click(); cerrar(); };
+$('#zoom').addEventListener('mousedown', e => { if (e.target.id === 'zoom' && !enFinal) cerrar(); });
+
+function candado(id, extra = '') {
+  const L = LOCKS[id], n = L.sol.length, num = /^\d+$/.test(L.sol);
+  zoom(L.t, `<div class="cand"><div id="lkI">${candadoLk(L.col)}</div><div style="text-align:center"><p>${num ? 'Escribí los ' + n + ' números.' : 'Escribí la palabra de ' + n + ' letras.'}</p><div class="slots" id="slots">${'<span></span>'.repeat(n)}</div><input id="lkIn" maxlength="${n}" autocomplete="off"><div class="fila"><button class="op" id="lkB">Borrar</button><button class="op prin" id="lkP">Probar</button></div><div class="msg" id="lkM"></div></div></div>${extra}`);
+  const inp = $('#lkIn'), sl = [...document.querySelectorAll('#slots span')];
+  const ver = () => { const v = norm(inp.value).slice(0, n); inp.value = v; sl.forEach((s, i) => { s.textContent = v[i] || ''; s.classList.toggle('cur', i === v.length); }); };
+  inp.oninput = ver; ver(); setTimeout(() => inp.focus(), 30);
+  $('#zc').onclick = e => { if (!e.target.closest('button')) inp.focus(); };
+  $('#lkB').onclick = () => { inp.value = ''; ver(); inp.focus(); };
+  const probar = () => {
+    const v = norm(inp.value);
+    if (v.length < n) { $('#lkM').textContent = `Faltan ${n - v.length}.`; inp.focus(); return; }
+    if (v === L.sol) return resolver(id);
+    SND.no(); $('#lkI').classList.remove('temb'); void $('#lkI').offsetWidth; $('#lkI').classList.add('temb');
+    $('#lkM').innerHTML = '<span style="color:#c2185b">No abre. ¡Click, clack! Hiciste ruido...</span>';
+    inp.value = ''; ver(); inp.focus(); ruido();
+  };
+  $('#lkP').onclick = probar;
+  inp.onkeydown = e => { if (e.key === 'Enter') probar(); };
+}
+function ruido() {
+  S.ruido++; S.ruidos++; guardar(); pintar();
+  if (S.ruido >= 3) {
+    S.ruido = 0; guardar();
+    setTimeout(() => { SND.ronca(); $('#polE').textContent = '¡se movió!'; lu('<b>¡Shhh!</b> Polilla se dio vuelta y murmuró: <i>"mmm... ¿quién anda ahí?... zzz"</i>. Se volvió a dormir. Pensalo bien antes de probar otra vez (podés pedir una pista).'); pintar(); setTimeout(() => $('#polE').textContent = 'durmiendo', 4000); }, 500);
+  }
+}
+const DESPUES = {
+  puerta1: '¡Abriste! Escribir al revés es un código <b>facilísimo</b>: con un espejo cualquiera lo lee. Polilla escribe todo en código porque sabe que las cartas pasan por muchas manos... ¡igual que las suyas!',
+  armario: '¡Un celular de los viejos! Mi abuela escribía mensajes así, apretando cada tecla varias veces. Agarré lo que había: está arriba, en tus cosas.',
+  oficina: '¡Adentro! Ahora sí: silencio total. Pasá a la oficina con el botón de abajo.',
+  caja: '¡Ese es el <b>cifrado del corral</b>! Cambia letras por dibujitos. Parece imposible... pero si tenés la tabla, es fácil. <b>La tabla es la clave</b>. Adentro había una lupa.',
+  cajon: '¡Ojo con esto! La postal no estaba cifrada: estaba <b>escondida</b>. Esconder no es lo mismo que cifrar: si alguien sabe dónde mirar, lo lee. Adentro había una rueda para correr letras.',
+  boveda: '¡Lo abriste! ¿Viste? Como Polilla <b>firma siempre igual</b>, la firma te regaló la clave. Y con solo 27 posiciones se pueden probar todas. Por eso una clave corta o repetida es una clave débil.',
+  fichero: '¡<b>Código Morse</b>! Así se mandaban mensajes por telégrafo y con luces entre barcos. Pero ojo: Morse <b>no es secreto</b>, cualquiera que sepa la tabla lo lee. Adentro había una carta con letras cambiadas: está en tus cosas.',
+  luces: '¡<b>Binario</b>! Las compus guardan TODO así: foquitos prendidos y apagados, unos y ceros. Fotos, música, este juego... todo. Adentro había... un frasco de miel. Típico de Polilla.',
+  final: '¡¡LO LOGRASTE!! Entrá a la bóveda con el botón de abajo y buscá mi carta.',
+};
+function resolver(id) {
+  S.f[id] = true; S.ruido = 0; guardar(); SND.abre();
+  const d = DORADA[id];
+  if ($('#lkI')) { $('#lkI').innerHTML = candadoLk(LOCKS[id].col, true); $('#lkM').innerHTML = '<span style="color:#2f9e5b">¡Abrió!</span>' + (d ? `<div class="dorada">Adentro había una letra dorada: <b>${d}</b></div>` : ''); }
+  if (d) setTimeout(() => SND.item(), 450);
+  setTimeout(() => { cerrar(); pintar(); if (DESPUES[id]) lu(DESPUES[id]); if (id === 'caja' || id === 'cajon' || id === 'armario') SND.item(); }, d ? 2200 : 900);
+}
+
+// ---------- acciones ----------
+const ACC = {
+  espejo() {
+    if (S.f.espejo) return zoom('Pared', '<p>Acá había un espejo. Ahora lo tenés vos.</p>');
+    S.f.espejo = true; guardar(); SND.item(); pintar();
+    zoom('Espejo de mano', `<div class="fila">${ICON.espejo.replace('<svg', '<svg width="120"')}<p>Lo descolgaste de la pared. Ya lo tenés en tus cosas (arriba).<br>¿Para qué servirá?</p></div>`);
+  },
+  horario() { zoom('Cartel', '<div class="papel" style="text-align:center"><b>CORREO DEL BARRIO</b><br>Atención: de 8 a 12 h<br>Cartera: Polilla<br><small>Chusmeo: todo el día</small></div>'); },
+  balanza() { lu('Un paquete para Don Ramón... ¡abierto! Polilla le comió la mitad de los alfajores. 🙄'); SND.papel(); },
+  album() {
+    const E = [['🐢', 'TORTUGA', 25], ['🐸', 'RANA', 40], ['🦉', 'BÚHO', 75], ['🦁', 'LEÓN', 100, 1], ['🦊', 'ZORRO', 90], ['🐧', 'PINGÜINO', 10]];
+    zoom('Álbum de estampillas', `<div class="album">${E.map(([e, n, p, f]) => `<div class="est"><div class="em">${e}</div><b>${n}</b><i>$${p}</i>${f ? '<div class="falsa">FALSA</div>' : ''}</div>`).join('')}</div>`);
+  },
+  tacho() {
+    const html = () => `<div class="papel ${S.v.notaDerecha ? '' : 'espejo'}" id="notaE"><span class="r">Me olvido todo.</span><span class="r">La clave de la puerta del depósito es el animal</span><span class="r">de la estampilla más cara del álbum.</span><span class="r">¡Ojo con las falsas! — P.</span></div>
+      <div class="fila" style="margin-top:14px">${S.v.notaDerecha ? '' : S.f.espejo ? '<button class="op prin" id="bEsp">Mirar la nota en el espejo</button>' : '<p style="font-size:16px">Está escrita al revés... Algo para darla vuelta te vendría bien.</p>'}</div>`;
+    SND.papel(); zoom('Papel arrugado', html());
+    const b = $('#bEsp'); if (b) b.onclick = () => { S.v.notaDerecha = 1; guardar(); SND.item(); ACC.tacho(); };
+  },
+  puerta1() { if (S.f.puerta1) return irSala(1); candado('puerta1'); },
+  casilleros() {
+    const sello = '<svg viewBox="0 0 80 80" width="70"><rect x="30" y="6" width="20" height="30" rx="8" fill="#8a5a3b" stroke="#2b2150" stroke-width="3"/><rect x="14" y="34" width="52" height="16" rx="4" fill="#c98a4a" stroke="#2b2150" stroke-width="3"/><rect x="10" y="50" width="60" height="14" rx="3" fill="#e53935" stroke="#2b2150" stroke-width="3"/></svg>';
+    const ab = S.v.cas || [];
+    const dib = (n) => {
+      zoom('Casilleros del correo', `<p style="font-size:16px">Cada familia del barrio tiene uno. Polilla tiene la llave de <b>todos</b>. Tocá uno para abrirlo.</p>
+        <div class="casg">${CASILLEROS.map((c, i) => `<button class="cas ${ab.includes(i) ? 'ab' : ''} ${n === i ? 'sel' : ''}" data-c="${i}">${i + 1}</button>`).join('')}</div>
+        <div class="casd">${n === undefined ? '' : n === 11 ? `<div class="fila">${sello}<p>En el casillero 12 hay un objeto: lo usan en el correo para marcar las cartas.<br><small>(No tiene nada escrito.)</small></p></div>` : `<p>Casillero ${n + 1}: ${CASILLEROS[n]}</p>`}</div>`);
+      document.querySelectorAll('.cas').forEach(b => b.onclick = () => { const i = +b.dataset.c; if (!ab.includes(i)) ab.push(i); S.v.cas = ab; guardar(); SND.papel(); dib(i); });
+    };
+    dib();
+  },
+  bolsas() { lu('Cientos de cartas, todas abiertas. Cualquier carta que mandás pasa por las manos del cartero. Si no está <b>cifrada</b>, el cartero la puede leer.'); SND.papel(); },
+  tira() {
+    let k = S.v.lapiz || 0;
+    const L = FACIL ? [[4, 'Finito', 4], [5, 'Mediano', 8], [8, 'Gordo', 13]] : [[3, 'Finito', 3], [4, 'Delgado', 5], [5, 'Mediano', 7], [6, 'Grueso', 9], [7, 'Gordo', 11], [8, 'Gordísimo', 14]];
+    const dib = () => {
+      let grid = '';
+      if (k) { const cols = Math.ceil(TIRA.length / k); for (let r = 0; r < k; r++) { grid += '<div>'; for (let c = 0; c < cols; c++) grid += `<span>${TIRA[c * k + r] || ''}</span>`; grid += '</div>'; } }
+      zoom('Tira de papel y lápices', `<p>Una tira de papel con letras que no dicen nada:</p><div class="tira">${[...TIRA].map(l => `<span>${l}</span>`).join('')}</div>
+        <p>Al lado hay lápices de distintos grosores. Elegí uno para enrollar la tira:</p>
+        <div class="lapices">${L.map(([n, nom, g]) => `<button class="lap ${k === n ? 'on' : ''}" data-k="${n}"><svg viewBox="0 0 120 44"><rect x="10" y="${22 - g}" width="86" height="${g * 2}" fill="#ffc857" stroke="#2b2150" stroke-width="2"/><path d="M96 ${22 - g} L114 22 L96 ${22 + g}Z" fill="#f1c49d" stroke="#2b2150" stroke-width="2"/><rect x="4" y="${22 - g}" width="8" height="${g * 2}" fill="#ff6fb5" stroke="#2b2150" stroke-width="2"/></svg>${nom}</button>`).join('')}</div>
+        ${k ? `<p style="text-align:center;font-size:16px">La tira enrollada en el lápiz ${L.find(x => x[0] === k)[1].toLowerCase()}. Leé cada renglón:</p><div class="enrollada"><div class="enr">${grid}</div></div>` : ''}`);
+      document.querySelectorAll('.lap').forEach(b => b.onclick = () => { k = +b.dataset.k; S.v.lapiz = k; guardar(); SND.papel(); dib(); });
+    };
+    dib();
+  },
+  armario() {
+    if (!S.f.armario) return candado('armario');
+    S.v.armarioDentro = 1; guardar(); pintar();
+    zoom('Armario', `<div class="fila">${ICON.celular.replace('<svg', '<svg width="90"')}${ICON.nota.replace('<svg', '<svg width="90"')}<p>Un celular viejo y una nota.<br>Los dos están en tus cosas (arriba).<br>Tocalos para mirarlos.</p></div>`);
+  },
+  oficina() { if (S.f.oficina) return irSala(2); candado('oficina', `<div class="papel" style="margin-top:14px;text-align:center;font-size:18px">Nota del armario: <b>22 · 88 · 9999 · 666 · 66</b></div>`); },
+  postal() {
+    SND.papel();
+    zoom('Postal en el corcho', `<div class="papel" style="max-width:560px"><span class="r">Querida prima:</span><span class="r">Gran día en la playa, hacía un calor bárbaro.</span><span class="r">Otra vez un perro me robó el sándwich.</span><span class="r">Mañana vamos a comer pizza con la abuela.</span><span class="r">Abrazos y besos. ¡Te extraño!</span><span class="r" style="text-align:right">Polilla</span></div>`);
+  },
+  foto() {
+    if (!S.f.caja) { SND.click(); return zoom('Foto de Polilla', `<div class="fila"><svg viewBox="0 0 120 100" width="220"><rect width="120" height="100" fill="#d4a017"/><rect x="8" y="8" width="104" height="70" fill="#7fd3ff"/><rect x="8" y="58" width="104" height="20" fill="#ffe08a"/>${polilla(false, 30, 20, 50)}<path d="M14 88h92" stroke="#2b2150" stroke-width="1" stroke-dasharray="1.5 1.5"/></svg><p>Polilla en la playa.<br>Abajo hay algo escrito, pero es <b>chiquitísimo</b>.<br>Necesitás algo para agrandarlo.</p></div>`); }
+    let s = S.v.corr || 0;
+    const MSG = correr(FOTO1, CORR), FIR = correr(FOTO2, CORR), esc = S.v.fotoL || (S.v.fotoL = {});
+    if (!S.f.cajon) return zoom('Foto de Polilla (con lupa)', `<p>Con la lupa se lee lo que está escrito abajo de la foto:</p><div class="cif">PUERTA REDONDA: ${MSG}<br>— ${FIR}</div><p style="margin-top:10px;font-size:16px">Son letras corridas... Si tuvieras algo para correrlas de nuevo a su lugar. Quizás hay algo en el escritorio.</p>`);
+    const listo = () => [...FOTO1].every((c, i) => !/[A-ZÑ]/.test(c) || esc[i] === c);
+    const marcar = l => document.querySelectorAll('.abc span').forEach(sp => sp.classList.toggle('hl', sp.dataset.l === l));
+    const dib = () => {
+      const firma = correr(FIR, -s), firmaOk = firma === FOTO2;
+      const slots = [...MSG].map((c, i) => /[A-ZÑ]/.test(c) ? `<label class="fs"><b>${c}</b><input data-i="${i}" maxlength="1" value="${esc[i] || ''}" class="${esc[i] ? (esc[i] === FOTO1[i] ? 'ok' : 'no') : ''}" autocomplete="off"></label>` : '<span class="fgap"></span>').join('');
+      zoom('Foto de Polilla (con lupa)', `<p>Con la lupa se lee lo que está escrito abajo de la foto:</p>
+        <div class="firma"><span class="cifT">— ${FIR}</span><span class="${firmaOk ? 'fOk' : 'fNo'}">con la corrida ${s} dice: <b>${firma}</b>${firmaOk ? ' ✓' : ''}</span></div>
+        <div class="rueda"><div style="font-size:15px;margin-bottom:6px">Rueda de cifrar: arriba la letra escrita, abajo la de verdad. Movela hasta que la firma diga lo que tiene que decir.</div><div class="abc">${[...ABC].map((l, i) => `<span data-i="${i}" data-l="${l}">${l}</span>`).join('')}</div><div class="abc b">${[...ABC].map((l, i) => `<span data-i="${i}" data-l="${l}">${correr(l, -s)}</span>`).join('')}</div><div class="ctl"><button id="rm">◀</button><span>Corrida: ${s}</span><button id="rM">▶</button></div></div>
+        <p style="margin:10px 0 4px;font-size:16px"><b>PUERTA REDONDA:</b> tocá cada casillero y escribí la letra de verdad (la rueda te marca cuál es).</p>
+        <div class="fslots">${slots}</div><div id="fotoOk">${listo() ? '<div class="res bien">¡Descifrado! Ya tenés la clave de la puerta redonda.</div>' : ''}</div>`);
+      $('#rm').onclick = () => { s = (s + 26) % 27; S.v.corr = s; SND.tecla(); dib(); };
+      $('#rM').onclick = () => { s = (s + 1) % 27; S.v.corr = s; SND.tecla(); dib(); };
+      const ins = [...document.querySelectorAll('.fslots input')];
+      ins.forEach((inp, k) => {
+        inp.onfocus = () => marcar(MSG[+inp.dataset.i]);
+        inp.oninput = () => {
+          const i = +inp.dataset.i, v = norm(inp.value).slice(-1); inp.value = v;
+          if (v) esc[i] = v; else delete esc[i]; guardar(); SND.tecla();
+          inp.className = v ? (v === FOTO1[i] ? 'ok' : 'no') : '';
+          if (v && ins[k + 1]) ins[k + 1].focus();
+          $('#fotoOk').innerHTML = listo() ? '<div class="res bien">¡Descifrado! Ya tenés la clave de la puerta redonda.</div>' : '';
+          if (listo() && !S.v.fotoLista) { S.v.fotoLista = 1; guardar(); SND.item(); }
+        };
+        inp.onkeydown = e => { if (e.key === 'Backspace' && !inp.value && ins[k - 1]) { ins[k - 1].focus(); } };
+      });
+    };
+    dib();
+  },
+  tabla() { zoom('Cartel de la pared: CÓDIGO SECRETO', `${tablaPig()}<p style="text-align:center;margin-top:10px">Abajo, con letra de Polilla: <b>Ejemplo:</b> ${pigPal('HOLA')} = HOLA</p>`); },
+  polilla() { SND.ronca(); lu('<i>"zzz... qué buen chisme... zzz..."</i> Mejor no la toques.'); },
+  diario() {
+    SND.papel();
+    zoom('Diario de Polilla', `<div class="papel" style="max-width:720px;font-size:18px"><span class="r"><b>Martes:</b> abrí la carta de la señora Marta. Su gato se llama Bigotes. JIJI.</span><span class="r"><b>Miércoles:</b> el nene del 4.º B le mintió a la abuela con las notas. JIJIJI.</span><span class="r"><b>Jueves:</b> me quedé con la carta de Lu. ¡Un secretazo! La guardé en la bóveda.</span><span class="r"><b>Claves (para no olvidarme):</b></span><span class="r">• Caja fuerte: ${pigPal('CHISME')}</span><span class="r">• Cajón: la escondí en la postal. Nadie se va a dar cuenta.</span><span class="r">• Puerta redonda: la dejé en mi foto, cifrada con la rueda. Y la firmé, como siempre.</span><span class="r">• Bóveda: esa no la anoto en ningún lado. JIJI.</span></div>`);
+  },
+  caja() {
+    if (S.f.caja) return zoom('Caja fuerte abierta', '<p>Ya está vacía. La lupa la tenés vos.</p>');
+    candado('caja', `<p style="text-align:center;margin-top:12px">En el diario decía: ${pigPal('CHISME')}</p>${FACIL ? tablaPig() : S.v.tabla ? `<div class="fila" style="margin-top:8px"><button class="op" id="vTabla">Ver la tabla del cartel</button></div><div id="tablaC" hidden>${tablaPig()}</div>` : '<p style="text-align:center;font-size:16px">¿Habrá algo en la oficina para leer estos dibujitos?</p>'}`);
+    const b = $('#vTabla'); if (b) b.onclick = () => { const t = $('#tablaC'); t.hidden = !t.hidden; b.textContent = t.hidden ? 'Ver la tabla del cartel' : 'Esconder la tabla'; SND.papel(); $('#lkIn').focus(); };
+  },
+  cajon() { if (S.f.cajon) return zoom('Cajón abierto', '<p>Ya está vacío. Tenés la rueda de cifrar.</p>'); candado('cajon'); },
+  boveda() { if (S.f.boveda) return irSala(3); candado('boveda'); },
+  // ----- Archivo -----
+  morse() {
+    zoom('Cartel: código Morse', `<p style="font-size:16px;text-align:center">Punto = luz cortita · Raya = luz larga</p><div class="morseT">${Object.entries(MORSE).map(([l, c]) => `<div><b>${l}</b><span>${c.replace(/\./g, '•').replace(/-/g, '—')}</span></div>`).join('')}</div>`);
+  },
+  lampara() {
+    zoom('Lámpara del escritorio', `<div class="fila"><div class="lampG" id="lampG"><svg viewBox="0 0 120 120" width="170"><path d="M60 118V70" stroke="#2b2150" stroke-width="8"/><rect x="30" y="108" width="60" height="10" rx="4" fill="#2b2150"/><path d="M20 70 Q60 6 100 70Z" fill="#26a69a" stroke="#2b2150" stroke-width="4"/><circle id="foco" cx="60" cy="74" r="16" fill="#5b5b5b" stroke="#2b2150" stroke-width="3"/></svg></div>
+      <div style="max-width:520px;flex:1"><p>La lámpara se prende y se apaga sola... ¿será un mensaje? Cuando termina, hace una pausa larga y vuelve a empezar.</p>
+      <div class="fila" style="margin-top:8px;justify-content:flex-start"><button class="op" id="lampLenta">${S.v.lenta ? 'Velocidad normal' : 'Más despacio'}</button></div>
+      ${FACIL ? `<div class="anot"><b>La lámpara anota sola</b> (luz cortita = punto, luz larga = raya). Cada cajita es una letra: buscala en la tabla de abajo.<div id="mzAn" class="mzAn"></div></div></div></div>` : `<div class="anot"><b>Tu anotador:</b> luz cortita = punto, luz larga = raya. Cuando la luz hace una pausa más larga, tocá "Letra nueva".
+        <div id="mzAn" class="mzAn"></div>
+        <div class="fila" style="justify-content:flex-start;gap:8px"><button class="op" id="mzP">• Punto</button><button class="op" id="mzR">— Raya</button><button class="op prin" id="mzN">Letra nueva</button><button class="op" id="mzB">Borrar</button></div></div></div></div>`}
+      <div class="morseT chica">${Object.entries(MORSE).map(([l, c]) => `<div><b>${l}</b><span>${c.replace(/\./g, '•').replace(/-/g, '—')}</span></div>`).join('')}</div>`, () => { lampaOn = false; });
+    $('#lampLenta').onclick = () => { S.v.lenta = !S.v.lenta; guardar(); SND.click(); ACC.lampara(); };
+    if (FACIL) { lampaOn = true; correrLampara(++lampaId); return; }
+    const g = S.v.mz || (S.v.mz = ['']);
+    const LET = Object.fromEntries(Object.entries(MORSE).map(([l, c]) => [c, l]));
+    const ver = () => { $('#mzAn').innerHTML = g.map((c, i) => `<span class="mzG ${i === g.length - 1 ? 'act' : ''}"><i>${c.replace(/\./g, '•').replace(/-/g, '—') || '&nbsp;'}</i><b>${c ? (LET[c] || '?') : '&nbsp;'}</b></span>`).join(''); guardar(); };
+    const poner = s => { if (g[g.length - 1].length < 5) g[g.length - 1] += s; SND.tecla(); ver(); };
+    $('#mzP').onclick = () => poner('.'); $('#mzR').onclick = () => poner('-');
+    $('#mzN').onclick = () => { if (g[g.length - 1] && g.length < 8) g.push(''); SND.click(); ver(); };
+    $('#mzB').onclick = () => { if (g[g.length - 1]) g[g.length - 1] = g[g.length - 1].slice(0, -1); else if (g.length > 1) g.pop(); SND.click(); ver(); };
+    ver();
+    lampaOn = true; correrLampara(++lampaId);
+  },
+  fichero() {
+    if (!S.f.fichero) return candado('fichero');
+    zoom('Fichero abierto', `<div class="fila">${ICON.cifrada.replace('<svg', '<svg width="90"')}<p>Adentro había una carta con letras cambiadas.<br>Ya está en tus cosas (arriba).</p></div>`);
+  },
+  focos() {
+    const g = S.v.fz || (S.v.fz = ['', '', '', '']), AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    zoom('Panel de foquitos', `<div class="fila" style="align-items:flex-start"><div class="focosG">${FOCOS_PAL.split('').map((l, r) => { const n = AB.indexOf(l) + 1; return '<div>' + [16, 8, 4, 2, 1].map(v => `<i class="${n & v ? 'on' : ''}">${FACIL ? '<em>' + v + '</em>' : ''}</i>`).join('') + `<span class="fzR">= <input data-r="${r}" maxlength="2" value="${g[r]}" inputmode="numeric" autocomplete="off"><b id="fzL${r}"></b></span></div>`; }).join('')}</div>
+      <div class="papel" style="max-width:320px;font-size:17px;text-align:center"><b>Cartel de Polilla:</b><br>Cada foquito prendido vale el <b>doble</b> que el de su derecha.<br><span style="font-family:Consolas,monospace;font-size:24px;letter-spacing:6px">${FACIL ? '16 8 4 2 1' : '? ? 4 2 1'}</span><br>Sumá los prendidos de cada fila y escribí el número.<br>El número es una letra:<br><b>A = 1, B = 2, C = 3...</b></div></div>`);
+    const letra = r => { const n = parseInt(g[r], 10); $('#fzL' + r).textContent = n >= 1 && n <= 26 ? '→ ' + AB[n - 1] : ''; };
+    document.querySelectorAll('.fzR input').forEach(inp => { const r = +inp.dataset.r; letra(r); inp.oninput = () => { inp.value = inp.value.replace(/\D/g, ''); g[r] = inp.value; guardar(); SND.tecla(); letra(r); }; });
+  },
+  cartelFocos() {
+    zoom('Cartel de los foquitos', `<div class="papel" style="text-align:center"><b>Mis números de luces</b><br>Cada foquito prendido vale el <b>doble</b> que el de su derecha.<br><span style="font-family:Consolas,monospace;font-size:26px;letter-spacing:6px">? ? 4 2 1</span><br>Sumá los prendidos de cada fila y cambiá el número por su letra:<br><b>A = 1, B = 2, C = 3...</b><br><small>(sin Ñ, que me confunde) — P.</small></div>`);
+  },
+  luces() { if (S.f.luces) return zoom('Caja de los foquitos', '<p>Ya está abierta. Había un frasco de miel. Polilla esconde dulces por todos lados.</p>'); candado('luces'); },
+  final() { if (S.f.final) return irSala(4); candado('final', `<p style="text-align:center;margin-top:12px">La puerta tiene 8 huecos con forma de letra.${FACIL ? ' <b>Empieza con S y termina con S.</b> Es lo que Polilla guarda en la bóveda.' : ''}</p>${doradas().length ? `<div class="doradasG">${doradas().map(l => `<span>${l}</span>`).join('')}</div>` : ''}`); },
+  archivos() { lu('Cajones y cajones de chismes ordenados por barrio. "Familia García: se peleó con el vecino". Polilla anota <b>todo</b>.'); SND.papel(); },
+  carta() {
+    if (!S.f.carta) { S.f.carta = true; guardar(); SND.item(); pintar(); }
+    leerCarta();
+  },
+};
+const ITEM_ACC = {
+  espejo() { zoom('Espejo de mano', `<div class="fila">${ICON.espejo.replace('<svg', '<svg width="120"')}<p>Todo lo que ponés adelante se ve al revés.<br>Si algo ya está al revés... ¡se ve al derecho!</p></div>`); },
+  nota() { zoom('Nota del armario', '<div class="papel" style="text-align:center;font-size:24px">Puerta de la oficina:<br><b>22 · 88 · 9999 · 666 · 66</b><br><small style="font-size:16px">(con el celu de antes se entiende)</small></div>'); },
+  celular() {
+    let txt = '', ult = null, cuenta = 0, tm = null;
+    const pant = () => { const p = $('#pant'); if (p) p.innerHTML = (ult ? txt.slice(0, -1) + '<u>' + txt.slice(-1) + '</u>' : txt) || '<span style="opacity:.5">Probá las teclas</span>'; };
+    zoom('Celular viejo', `<div class="fila"><div class="celu"><div class="pantalla" id="pant"></div><div class="tecl">${Object.entries(TECLAS).sort((a, b) => '123456789*0#'.indexOf(a[0]) - '123456789*0#'.indexOf(b[0])).map(([k, l]) => `<button data-k="${k}">${k}<small>${l}</small></button>`).join('')}</div><div class="fila" style="margin-top:10px"><button class="op" id="cBorra">Borrar</button></div></div>
+      <div style="max-width:330px"><p>Antes, los celulares no tenían teclado con letras.<br>Cada tecla tenía <b>varias letras</b>.<br><br>Probá apretar la misma tecla varias veces seguidas y mirá la pantalla.</p>${S.f.armario ? '<div class="papel" style="margin-top:12px;font-size:17px;text-align:center">Nota:<br><b style="white-space:nowrap">22 · 88 · 9999 · 666 · 66</b></div>' : ''}</div></div>`);
+    document.querySelectorAll('.tecl button').forEach(b => b.onclick = () => {
+      const k = b.dataset.k, l = TECLAS[k]; SND.tecla(); clearTimeout(tm);
+      if (!l) { ult = null; pant(); return; }
+      const letras = l === '␣' ? ' ' : l;
+      if (ult === k) { cuenta = (cuenta + 1) % letras.length; txt = txt.slice(0, -1) + letras[cuenta]; }
+      else { ult = k; cuenta = 0; txt += letras[0]; }
+      if (txt.length > 18) txt = txt.slice(-18);
+      pant(); tm = setTimeout(() => { ult = null; pant(); }, 1000);
+    });
+    $('#cBorra').onclick = () => { txt = txt.slice(0, -1); ult = null; SND.tecla(); pant(); };
+    pant();
+  },
+  lupa() { zoom('Lupa', `<div class="fila">${ICON.lupa.replace('<svg', '<svg width="110"')}<p>Sirve para leer cosas chiquitas.<br>Ya la podés usar con lo que tenga letra diminuta.</p></div>`); },
+  rueda() {
+    zoom('Rueda de cifrar', `<div class="fila">${ICON.rueda.replace('<svg', '<svg width="110"')}<p>Una rueda con dos abecedarios: uno gira sobre el otro.<br>Sirve para <b>correr</b> las letras algunos lugares.<br>Usala donde haya letras corridas.</p></div>`);
+  },
+  carta() { leerCarta(); },
+  letras() {
+    const d = doradas();
+    zoom('Letras doradas', `<p>Cada candado que abriste tenía una letra dorada adentro. Están mezcladas:</p><div class="doradasG">${d.map(l => `<span>${l}</span>`).join('')}${'<span class="falta">?</span>'.repeat(8 - d.length)}</div><p style="text-align:center;font-size:16px">${d.length < 8 ? `Te faltan ${8 - d.length}. Seguí abriendo candados.` : '¡Las tenés todas! ¿Qué palabra forman?'}</p>`);
+  },
+  cifrada() {
+    const g = S.v.sus || (S.v.sus = {});
+    if (FACIL && !S.v.susPre) { S.v.susPre = 1; [...'POLIA'].forEach(l => { g[SUST_CLAVE['ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(l)]] = l; }); guardar(); }
+    const dib = () => {
+      const letra = c => /[A-Z]/.test(c);
+      const html = SUST.split(' ').map(w => `<span class="sw">${[...w].map(c => letra(c) ? `<span class="sc ${susSel === c ? 'sel' : ''} ${g[c] ? 'puse' : ''}" data-c="${c}"><i>${g[c] || ''}</i><b>${c}</b></span>` : `<span class="sp">${c}</span>`).join('')}</span>`).join('');
+      let cuenta = '';
+      if (S.v.contar) { const n = {}; [...SUST].forEach(c => { if (letra(c)) n[c] = (n[c] || 0) + 1; }); cuenta = `<div class="cuenta">${Object.entries(n).sort((a, b) => b[1] - a[1]).map(([c, k]) => `<span><b>${c}</b>${k}</span>`).join('')}</div>`; }
+      const listo = Object.keys(SUST_SOL).every(c => g[c] === SUST_SOL[c]);
+      zoom('Carta con letras cambiadas', `<p style="font-size:16px">Cada letra fue cambiada por otra (siempre la misma). <b>Tocá una letra</b> de la carta y <b>escribí con el teclado</b> cuál creés que es: se cambia en toda la carta. Para borrar, tocala y apretá Borrar.</p>
+        <div class="sust">${html}</div>
+        <div class="fila" style="margin-top:10px"><button class="op" id="bCont">${S.v.contar ? 'Esconder la cuenta' : 'Contar letras'}</button><button class="op" id="bLimp">Borrar todo</button></div>${cuenta}
+        ${listo ? '<div class="res bien">¡La descifraste! Leela de nuevo con atención: Polilla te está diciendo cómo abrir la bóveda.</div>' : ''}`);
+      document.querySelectorAll('.sc').forEach(s => s.onclick = () => { susSel = s.dataset.c; SND.click(); dib(); });
+      $('#bCont').onclick = () => { S.v.contar = !S.v.contar; guardar(); SND.papel(); dib(); };
+      $('#bLimp').onclick = () => { if (confirm('¿Borrar todas las letras que pusiste?')) { for (const k in g) delete g[k]; guardar(); dib(); } };
+      if (listo && !S.f.sust) { S.f.sust = true; guardar(); SND.abre(); setTimeout(() => lu('¡La descifraste <b>contando letras</b>! Así rompían los códigos los espías hace 500 años. Por eso los códigos de verdad hacen mucho más que cambiar una letra por otra.'), 300); }
+    };
+    susDib = dib; dib();
+  },
+};
+let susSel = null, susDib = null;
+addEventListener('keydown', e => {
+  if (!susSel || !$('.sust') || !$('#zoom').classList.contains('on')) return;
+  const g = S.v.sus || (S.v.sus = {}), k = e.key.toUpperCase();
+  if (e.key === 'Backspace' || e.key === 'Delete') { delete g[susSel]; e.preventDefault(); }
+  else if (/^[A-ZÑ]$/.test(k)) { for (const c in g) if (g[c] === k) delete g[c]; g[susSel] = k; SND.tecla(); }
+  else return;
+  guardar(); susDib && susDib();
+});
+
+// ---------- la carta y la respuesta ----------
+let enFinal = false;
+function leerCarta() {
+  SND.papel();
+  zoom('La carta de Lu', `<div class="papel" style="max-width:640px"><span class="r">¡Hola${NOMBRE ? ', ' + NOMBRE : ''}!</span><span class="r">Si estás leyendo esto, le ganaste a Polilla. 🎉</span><span class="r">El viernes es el cumple del profe y le estamos preparando una sorpresa: <b>un videojuego hecho por toda la clase</b>.</span><span class="r">¿Te sumás? Contestame... pero ojo: si lo mandás por el Correo, Polilla lo lee y se lo cuenta a todo el barrio.</span><span class="r" style="text-align:right">Lu</span></div>
+    <div class="fila" style="margin-top:14px"><button class="op prin" id="bResp">${S.f.respuesta ? 'Volver a contestar' : 'Contestarle a Lu'}</button></div>`);
+  $('#bResp').onclick = () => respuesta();
+}
+const cajaSVG = (locks, abierta) => `<svg viewBox="0 0 104 84"><rect x="6" y="${abierta ? 34 : 30}" width="92" height="50" rx="6" fill="#b5793f" stroke="#2b2150" stroke-width="3"/>${abierta ? '<path d="M4 30 L20 4 L100 18 L98 30Z" fill="#c98a4a" stroke="#2b2150" stroke-width="3"/><rect x="30" y="18" width="40" height="26" rx="2" fill="#fff" stroke="#2b2150" stroke-width="2"/>' : '<rect x="2" y="18" width="100" height="18" rx="5" fill="#c98a4a" stroke="#2b2150" stroke-width="3"/>'}${locks.map((c, i) => `<g transform="translate(${locks.length === 2 ? 20 + i * 36 : 36} 34)"><path d="M6 12 V7 a10 10 0 0 1 20 0 V12" stroke="#555" stroke-width="5" fill="none"/><rect x="0" y="10" width="32" height="28" rx="6" fill="${c === 'r' ? '#e53935' : '#1e88e5'}" stroke="#2b2150" stroke-width="3"/><circle cx="16" cy="22" r="4" fill="#2b2150"/></g>`).join('')}</svg>`;
+async function respuesta() {
+  enFinal = true;
+  zoom('Contestarle a Lu sin que Polilla lea', `<div class="etapa"><div class="pj" style="left:12%">${VOS()}<b>${NOMBRE || 'Vos'}</b></div><div class="pj pol" style="left:50%">${polilla(false)}<b>Polilla</b></div><div class="pj" style="left:88%">${LU()}<b>Lu</b></div><div id="cajita" style="left:12%"></div><div class="gl" id="glV" style="left:2%;transform:none"></div><div class="gl" id="glP" style="left:50%"></div><div class="gl" id="glL" style="left:auto;right:2%;transform:none"></div></div><div id="paso"></div>`, () => { enFinal = false; });
+  let locks = [], abierta = true; const ver = () => { const c = $('#cajita'); if (c) c.innerHTML = cajaSVG(locks, abierta); };
+  const mover = async donde => { SND.click(); $('#cajita').style.left = { v: '12%', p: '50%', l: '88%' }[donde]; await sleep(1400); };
+  const gl = async (q, t, ms = 2200) => { const g = $('#gl' + q); g.innerHTML = t; g.classList.add('ver'); await sleep(ms); g.classList.remove('ver'); };
+  const temb = () => { const c = $('#cajita'); c.classList.remove('temb'); void c.offsetWidth; c.classList.add('temb'); };
+  const elegir = (txt, ops) => new Promise(res => { $('#paso').innerHTML = `<p>${txt}</p><div class="ops">${ops.map((o, i) => `<button class="op" data-i="${i}">${o}</button>`).join('')}</div>`; document.querySelectorAll('#paso .op').forEach(b => b.onclick = () => { SND.click(); $('#paso').innerHTML = ''; res(+b.dataset.i); }); });
+  const nota = (ok, t) => new Promise(res => { $('#paso').innerHTML = `<div class="res ${ok ? 'bien' : 'mal'}">${t}</div><div class="ops" style="margin-top:10px"><button class="op prin" id="pSig">${ok ? 'Seguir' : 'Probar de nuevo'}</button></div>`; $('#pSig').onclick = () => { SND.click(); res(); }; });
+  const vivo = () => !!$('#cajita');
+  ver();
+  // paso 1
+  while (vivo()) {
+    locks = []; abierta = true; ver(); $('#cajita').style.left = '12%';
+    const r = await elegir('Al otro día, Polilla está despierta en el mostrador. Escribiste <b>"¡Sí, me sumo!"</b> y lo pusiste en una caja. Tenés un candado <b style="color:#e53935">rojo</b> y su única llave. ¿Cómo la mandás?', ['Así nomás, sin candado', 'Le pongo mi candado rojo y me quedo con la llave']);
+    if (!vivo()) return;
+    if (r === 0) { abierta = false; ver(); await mover('p'); if (!vivo()) return; abierta = true; ver(); SND.jiji(); await gl('P', 'JIJI, la abrí: ¡se suma al videojuego! Se lo cuento a todos.'); await nota(false, 'Sin candado, cualquiera en el medio la abre. Como un mensaje sin cifrar.'); continue; }
+    abierta = false; locks = ['r']; ver(); await mover('p'); if (!vivo()) return; temb(); SND.uf(); await gl('P', '¡Uf! Tiene candado y no tengo la llave.'); await mover('l'); break;
+  }
+  // paso 2
+  while (vivo()) {
+    locks = ['r']; abierta = false; ver(); $('#cajita').style.left = '88%';
+    const r = await elegir('La caja le llegó a Lu, pero cerrada con <b>tu</b> candado. Lu no tiene tu llave. ¿Qué hacen?', ['Le mando mi llave por el Correo', 'Lu le pone SU candado azul también y la devuelve', 'Lu rompe el candado con un martillo']);
+    if (!vivo()) return;
+    if (r === 0) { SND.jiji(); await gl('P', '¿Una llave? Le saco una copia... JIJI. Ahora abro todas tus cajas.', 2600); await nota(false, 'Si la llave viaja por el Correo, Polilla la copia. <b>Ese es el gran problema:</b> ¿cómo pasar la clave sin que nadie la vea?'); continue; }
+    if (r === 2) { SND.no(); await gl('L', '¡Crack! Se rompió la caja... y tu mensaje también.'); await nota(false, 'Así no. Pensá otra forma: Lu también tiene un candado.'); continue; }
+    locks = ['r', 'a']; ver(); SND.click(); await gl('L', 'Le pongo mi candado azul. Mi llave no se mueve de acá.'); await mover('p'); if (!vivo()) return; temb(); SND.uf(); await gl('P', '¡¿Dos candados?! Imposible.'); await mover('v'); break;
+  }
+  // paso 3
+  while (vivo()) {
+    locks = ['r', 'a']; ver(); $('#cajita').style.left = '12%';
+    const r = await elegir('Te volvió la caja con <b>dos</b> candados: tu rojo y el azul de Lu. ¿Y ahora?', ['Abro el candado azul', 'Saco mi candado rojo con mi llave y la mando de nuevo', 'Me quedo con la caja']);
+    if (!vivo()) return;
+    if (r === 0) { SND.no(); await nota(false, 'No podés: la llave del candado azul la tiene Lu.'); continue; }
+    if (r === 2) { await nota(false, 'Pero así Lu nunca se entera de tu respuesta.'); continue; }
+    locks = ['a']; ver(); SND.click(); await gl('V', 'Saco mi candado rojo. ¡Chau!'); await mover('p'); if (!vivo()) return; temb(); SND.uf(); await gl('P', 'Este azul tampoco lo puedo abrir... ¡qué bronca!'); await mover('l');
+    locks = []; abierta = true; ver(); SND.abre(); await gl('L', '¡Lo abro con mi llave! ¡Te sumaste! 🎉', 2600);
+    break;
+  }
+  if (!vivo()) return;
+  S.f.respuesta = true; guardar();
+  $('#paso').innerHTML = `<div class="res bien">¡Lo lograron! La caja viajó tres veces por el Correo y Polilla nunca la pudo abrir. <b>Ninguna llave viajó.</b></div><p style="margin-top:8px">WhatsApp y las páginas con candadito hacen algo parecido, pero con matemática en vez de candados. Se llama <b>cifrado de extremo a extremo</b>: ni el "cartero" (la empresa, el wifi, nadie en el medio) puede leer.</p><div class="ops"><button class="op prin" id="bEsc">¡Escaparse del Correo!</button></div>`;
+  $('#bEsc').onclick = () => { enFinal = false; cerrar(); final(); };
+}
+
+// ---------- final ----------
+function final() {
+  S.fin = true; guardar(); jugando = false; SND.abre();
+  const m = Math.floor(S.seg / 60), s = S.seg % 60;
+  $('#finalIn').innerHTML = `<div style="display:flex;justify-content:center;align-items:flex-end;gap:20px"><div style="width:110px">${VOS()}</div>${polilla(true).replace('<svg', '<svg width="150"')}<div style="width:110px">${LU()}</div></div>
+    <h2>¡Escapaste del Correo!</h2><p style="font-size:19px;color:#e7e0fb">Recuperaste la carta y le contestaste a Lu. Polilla sigue durmiendo... sin enterarse de nada.</p>
+    <div class="stats"><div><b>${m}:${String(s).padStart(2, '0')}</b>minutos</div><div><b>${S.pistas}</b>pistas usadas</div><div><b>${S.ruidos}</b>ruidos</div></div>
+    <h3 style="font-size:24px;margin-top:10px">Lo que descubriste</h3>
+    <div class="frases">
+      <div><b>1</b>Todo lo que mandás pasa por muchas manos (o muchas compus). Si no está cifrado, cualquiera en el medio lo puede leer.</div>
+      <div><b>2</b>Cifrar es transformar un mensaje para que solo lo entienda quien tiene la clave. Sin la tabla, el lápiz o la rueda, no se lee.</div>
+      <div><b>3</b>Esconder no es cifrar: si alguien sabe dónde mirar, lo encuentra.</div>
+      <div><b>4</b>Un código se puede romper: probando todas las claves, usando algo que se repite (como la firma de Polilla) o contando qué letra aparece más.</div>
+      <div><b>★</b>Morse y binario no son secretos: son formas de escribir. Las compus guardan todo así, con prendido y apagado.</div>
+      <div><b>5</b>Con el truco de los candados se manda un secreto sin que viaje la llave. Así funcionan WhatsApp y las páginas con candadito.</div>
+    </div>
+    <div class="charla"><b>Para charlar:</b> ¿Qué código inventarían ustedes? ¿Cómo le pasarían la clave a un amigo sin que nadie más la vea?</div>
+    <div class="btns"><button class="big sec" id="bOtra">Jugar de nuevo</button></div>`;
+  mostrar('final');
+  $('#bOtra').onclick = () => { if (confirm('¿Empezar de cero? Se borra el avance en esta compu.')) { S = S0(); guardar(); portada(); } };
+  setTimeout(() => { if (window.portalIdea) window.portalIdea('fin'); }, 1500);
+}
+
+// ---------- pantallas ----------
+let jugando = false;
+function mostrar(id) { document.querySelectorAll('.pant').forEach(p => p.classList.toggle('on', p.id === id)); }
+function portada() {
+  mostrar('portada'); jugando = false; $('#tagG').textContent = FACIL ? 'SALA DE ESCAPE · 3.º, 4.º y 5.º' : 'SALA DE ESCAPE · 6.º';
+  $('#pjsPortada').innerHTML = `<div style="width:110px">${VOS()}</div>${polilla(false).replace('<svg', '<svg width="190"')}<div style="width:110px">${LU()}</div>`;
+  const hay = S.empezo && !S.fin;
+  $('#btnsPortada').innerHTML = hay ? '<button class="big" id="bEnt">Seguir jugando</button><button class="big sec" id="bCero">Empezar de cero</button>' : '<button class="big" id="bEnt">Entrar al Correo</button>';
+  $('#bEnt').onclick = () => { if (S.fin) S = S0(); entrar(); };
+  if ($('#bCero')) $('#bCero').onclick = () => { if (confirm('¿Empezar de cero? Se borra el avance en esta compu.')) { S = S0(); guardar(); entrar(); } };
+}
+function entrar() {
+  const nuevo = !S.empezo; S.empezo = true; guardar(); SND.click();
+  mostrar('juego'); jugando = true; $('#luCara').innerHTML = LU(); pintar();
+  if (nuevo) lu(`¡Hola${NOMBRE ? ', ' + NOMBRE : ''}! Soy Lu, te hablo por el walkie-talkie. Polilla se quedó con mi carta para vos y la encerró en el Correo. <b>Tocá las cosas</b> para investigar. Si te trabás, apretá <b>Pista</b>.`);
+  else lu('¡Volviste! Seguí donde estabas. Si no te acordás qué hacer, apretá <b>Pista</b>.');
+}
+
+// ---------- eventos ----------
+$('#escena').addEventListener('click', e => {
+  const g = e.target.closest('.hs'); if (!g) return;
+  const id = g.dataset.h; $('#tip').style.display = 'none';
+  if (!S.v[id]) { S.v[id] = 1; guardar(); }
+  SND.click(); if (ACC[id]) ACC[id]();
+});
+$('#escena').addEventListener('mousemove', e => {
+  const g = e.target.closest('.hs'), t = $('#tip');
+  if (!g) { t.style.display = 'none'; return; }
+  t.textContent = g.dataset.n; t.style.display = 'block';
+  t.style.left = Math.min(innerWidth - t.offsetWidth - 8, e.clientX + 16) + 'px'; t.style.top = (e.clientY + 18) + 'px';
+});
+$('#escena').addEventListener('mouseleave', () => $('#tip').style.display = 'none');
+$('#inv').addEventListener('click', e => { const s = e.target.closest('[data-it]'); if (s) { SND.click(); ITEM_ACC[s.dataset.it](); } });
+$('#salas').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b && !b.disabled) irSala(+b.dataset.s); });
+$('#bPista').onclick = () => {
+  const o = objetivo(); if (!o) return;
+  const lista = PISTAS[o]; const n = S.pl[o] || 0;
+  const i = Math.min(n, lista.length - 1);
+  if (n < lista.length) { S.pl[o] = n + 1; S.pistas++; guardar(); }
+  SND.pista(); lu(`(${i + 1} de ${lista.length}) ${lista[i]}`, true);
+};
+$('#bSon').onclick = () => { S.son = !S.son; guardar(); pintar(); SND.click(); };
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (!enFinal) cerrar(); return; }
+  if (e.shiftKey && (e.key === 'D' || e.key === 'd') && jugando && !enFinal) { // atajo del profe: resuelve el paso actual
+    const o = objetivo(); if (!o) return;
+    if (o === 'respuesta') { S.f.respuesta = true; guardar(); cerrar(); final(); return; }
+    S.f[o] = true; if (o === 'puerta1') S.f.espejo = true; guardar(); cerrar(); pintar(); lu('Atajo del profe: se resolvió <b>' + o + '</b>.');
+  }
+});
+setInterval(() => { if (jugando && !document.hidden && !S.fin) { S.seg++; if (S.seg % 5 === 0) guardar(); } }, 1000);
+setInterval(() => { if (jugando && S.sala === 2 && !$('#zoom').classList.contains('on') && Math.random() < .5) SND.ronca(); }, 6000);
+portada();
+</script>
+<script src="/volver.js" data-pos="bl"></script>
+<script src="/idea.js"></script>
+</body>
+</html>

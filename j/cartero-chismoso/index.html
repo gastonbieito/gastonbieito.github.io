@@ -47,6 +47,7 @@ button{font-family:var(--f);cursor:pointer}
 .lampG{padding:10px;border-radius:50%;transition:background .05s}.lampG.luz{background:radial-gradient(circle,#fff59d88,transparent 70%)}
 .focosG{display:flex;flex-direction:column;gap:10px;align-items:center;background:#22302e;border-radius:14px;padding:16px;width:max-content;margin:0 auto}
 .focosG div{display:flex;gap:14px}.focosG i{width:38px;height:38px;border-radius:50%;background:#4a4a4a;border:3px solid #111}
+.focosG i{position:relative}.focosG i em{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:900 12px var(--f);font-style:normal;color:#9fd8cf}.focosG div{margin-bottom:6px}
 .focosG i.on{background:#fff59d;box-shadow:0 0 16px #fff59d}
 .parpadea{animation:parp 2.4s steps(1) infinite}@keyframes parp{0%,30%,60%{fill:#fff59d}20%,45%,80%{fill:#5b5b5b}}
 .sust{display:flex;flex-wrap:wrap;gap:6px 16px;background:#fffdf4;border:2px solid #d8cdb5;border-radius:10px;padding:12px}
@@ -199,7 +200,7 @@ button{font-family:var(--f);cursor:pointer}
 <body>
 
 <section id="portada" class="pant on"><div class="in">
-  <div class="tag">SALA DE ESCAPE · 6.º</div>
+  <div class="tag" id="tagG">SALA DE ESCAPE · 6.º</div>
   <h1>El cartero chismoso</h1>
   <div class="pjs" id="pjsPortada"></div>
   <p>Polilla es la cartera del barrio y <b>abre todas las cartas</b>. Esta semana se quedó con una carta que Lu te mandó a vos.<br>Es de noche y Polilla se durmió en el Correo. Entrá, descifrá sus códigos y recuperá tu carta <b>sin despertarla</b>.</p>
@@ -231,7 +232,9 @@ button{font-family:var(--f);cursor:pointer}
 'use strict';
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const KEY = 'carteroChismoso2';
+// Modo fácil para 3.º, 4.º y 5.º: se activa solo si se abre desde esa clase del portal (j/cartero-chismoso-345/) o con ?facil.
+const FACIL = /345/.test(location.pathname) || /facil/.test(location.search);
+const KEY = FACIL ? 'carteroChismoso345' : 'carteroChismoso2';
 const S0 = () => ({ sala: 0, f: {}, v: {}, pl: {}, pistas: 0, ruido: 0, ruidos: 0, seg: 0, empezo: false, son: true });
 let S = S0();
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.f) S = Object.assign(S0(), o); } catch (e) { }
@@ -316,7 +319,7 @@ const TIRA_PLANO = 'LACLAVEDELARMARIOESTAENELCASILLERODOCEJI', TIRA_K = 5;
 // Morse (lámpara del archivo), binario (foquitos) y letras cambiadas (carta del fichero)
 const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
 const MORSE_PAL = 'FARO', FOCOS_PAL = 'MIEL';
-const SUST_PLANO = 'LA PALABRA SECRETA SE ARMA CON LAS LETRAS DORADAS DE CADA CANDADO. POLILLA';
+const SUST_PLANO = FACIL ? 'JUNTA LAS LETRAS DORADAS. POLILLA' : 'LA PALABRA SECRETA SE ARMA CON LAS LETRAS DORADAS DE CADA CANDADO. POLILLA';
 const SUST_CLAVE = 'QWERTYUIOPASDFGHJKLZXCVBNM'; // A→Q, B→W, ...
 const SUST = [...SUST_PLANO].map(c => { const i = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(c); return i < 0 ? c : SUST_CLAVE[i]; }).join('');
 const SUST_SOL = {}; [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].forEach((l, i) => { if (SUST_PLANO.includes(l)) SUST_SOL[SUST_CLAVE[i]] = l; });
@@ -508,15 +511,24 @@ let lampaOn = false, lampaId = 0;
 async function correrLampara(id) {
   const u = S.v.lenta ? 480 : 320, vivo = () => lampaOn && id === lampaId && $('#foco');
   const luz = (on) => { const f = $('#foco'); if (f) { f.setAttribute('fill', on ? '#fff59d' : '#5b5b5b'); $('#lampG').classList.toggle('luz', on); } };
+  // Modo fácil: la lámpara escribe sola los puntos y rayas en cajitas (una por letra).
+  // Después de la primera vuelta completa, las cajitas quedan fijas para que las busquen en la tabla.
+  let auto = [], completo = !!S.v.mzListo;
+  const pintarAuto = () => { const a = $('#mzAn'); if (!FACIL || !a) return; const g = completo ? MORSE_PAL.split('').map(l => MORSE[l]) : auto; a.innerHTML = g.map(c => `<span class="mzG"><i>${c.replace(/\./g, '•').replace(/-/g, '—') || '&nbsp;'}</i></span>`).join(''); };
+  pintarAuto();
   await sleep(600);
   while (vivo()) {
+    auto = [];
     for (const l of MORSE_PAL) {
+      auto.push('');
       for (const s of MORSE[l]) {
         if (!vivo()) return;
+        auto[auto.length - 1] += s; pintarAuto();
         const d = s === '.' ? u : u * 3; luz(true); tono(620, d / 1000, 'sine', .04); await sleep(d); luz(false); await sleep(u);
       }
       await sleep(u * 3);
     }
+    if (FACIL && !completo) { completo = true; S.v.mzListo = 1; guardar(); pintarAuto(); }
     await sleep(u * 9);
   }
 }
@@ -607,7 +619,7 @@ const ACC = {
   bolsas() { lu('Cientos de cartas, todas abiertas. Cualquier carta que mandás pasa por las manos del cartero. Si no está <b>cifrada</b>, el cartero la puede leer.'); SND.papel(); },
   tira() {
     let k = S.v.lapiz || 0;
-    const L = [[3, 'Finito', 3], [4, 'Delgado', 5], [5, 'Mediano', 7], [6, 'Grueso', 9], [7, 'Gordo', 11], [8, 'Gordísimo', 14]];
+    const L = FACIL ? [[4, 'Finito', 4], [5, 'Mediano', 8], [8, 'Gordo', 13]] : [[3, 'Finito', 3], [4, 'Delgado', 5], [5, 'Mediano', 7], [6, 'Grueso', 9], [7, 'Gordo', 11], [8, 'Gordísimo', 14]];
     const dib = () => {
       let grid = '';
       if (k) { const cols = Math.ceil(TIRA.length / k); for (let r = 0; r < k; r++) { grid += '<div>'; for (let c = 0; c < cols; c++) grid += `<span>${TIRA[c * k + r] || ''}</span>`; grid += '</div>'; } }
@@ -670,7 +682,7 @@ const ACC = {
   },
   caja() {
     if (S.f.caja) return zoom('Caja fuerte abierta', '<p>Ya está vacía. La lupa la tenés vos.</p>');
-    candado('caja', `<p style="text-align:center;margin-top:12px">En el diario decía: ${pigPal('CHISME')}</p>${S.v.tabla ? `<div class="fila" style="margin-top:8px"><button class="op" id="vTabla">Ver la tabla del cartel</button></div><div id="tablaC" hidden>${tablaPig()}</div>` : '<p style="text-align:center;font-size:16px">¿Habrá algo en la oficina para leer estos dibujitos?</p>'}`);
+    candado('caja', `<p style="text-align:center;margin-top:12px">En el diario decía: ${pigPal('CHISME')}</p>${FACIL ? tablaPig() : S.v.tabla ? `<div class="fila" style="margin-top:8px"><button class="op" id="vTabla">Ver la tabla del cartel</button></div><div id="tablaC" hidden>${tablaPig()}</div>` : '<p style="text-align:center;font-size:16px">¿Habrá algo en la oficina para leer estos dibujitos?</p>'}`);
     const b = $('#vTabla'); if (b) b.onclick = () => { const t = $('#tablaC'); t.hidden = !t.hidden; b.textContent = t.hidden ? 'Ver la tabla del cartel' : 'Esconder la tabla'; SND.papel(); $('#lkIn').focus(); };
   },
   cajon() { if (S.f.cajon) return zoom('Cajón abierto', '<p>Ya está vacío. Tenés la rueda de cifrar.</p>'); candado('cajon'); },
@@ -683,11 +695,12 @@ const ACC = {
     zoom('Lámpara del escritorio', `<div class="fila"><div class="lampG" id="lampG"><svg viewBox="0 0 120 120" width="170"><path d="M60 118V70" stroke="#2b2150" stroke-width="8"/><rect x="30" y="108" width="60" height="10" rx="4" fill="#2b2150"/><path d="M20 70 Q60 6 100 70Z" fill="#26a69a" stroke="#2b2150" stroke-width="4"/><circle id="foco" cx="60" cy="74" r="16" fill="#5b5b5b" stroke="#2b2150" stroke-width="3"/></svg></div>
       <div style="max-width:520px;flex:1"><p>La lámpara se prende y se apaga sola... ¿será un mensaje? Cuando termina, hace una pausa larga y vuelve a empezar.</p>
       <div class="fila" style="margin-top:8px;justify-content:flex-start"><button class="op" id="lampLenta">${S.v.lenta ? 'Velocidad normal' : 'Más despacio'}</button></div>
-      <div class="anot"><b>Tu anotador:</b> luz cortita = punto, luz larga = raya. Cuando la luz hace una pausa más larga, tocá "Letra nueva".
+      ${FACIL ? `<div class="anot"><b>La lámpara anota sola</b> (luz cortita = punto, luz larga = raya). Cada cajita es una letra: buscala en la tabla de abajo.<div id="mzAn" class="mzAn"></div></div></div></div>` : `<div class="anot"><b>Tu anotador:</b> luz cortita = punto, luz larga = raya. Cuando la luz hace una pausa más larga, tocá "Letra nueva".
         <div id="mzAn" class="mzAn"></div>
-        <div class="fila" style="justify-content:flex-start;gap:8px"><button class="op" id="mzP">• Punto</button><button class="op" id="mzR">— Raya</button><button class="op prin" id="mzN">Letra nueva</button><button class="op" id="mzB">Borrar</button></div></div></div></div>
+        <div class="fila" style="justify-content:flex-start;gap:8px"><button class="op" id="mzP">• Punto</button><button class="op" id="mzR">— Raya</button><button class="op prin" id="mzN">Letra nueva</button><button class="op" id="mzB">Borrar</button></div></div></div></div>`}
       <div class="morseT chica">${Object.entries(MORSE).map(([l, c]) => `<div><b>${l}</b><span>${c.replace(/\./g, '•').replace(/-/g, '—')}</span></div>`).join('')}</div>`, () => { lampaOn = false; });
     $('#lampLenta').onclick = () => { S.v.lenta = !S.v.lenta; guardar(); SND.click(); ACC.lampara(); };
+    if (FACIL) { lampaOn = true; correrLampara(++lampaId); return; }
     const g = S.v.mz || (S.v.mz = ['']);
     const LET = Object.fromEntries(Object.entries(MORSE).map(([l, c]) => [c, l]));
     const ver = () => { $('#mzAn').innerHTML = g.map((c, i) => `<span class="mzG ${i === g.length - 1 ? 'act' : ''}"><i>${c.replace(/\./g, '•').replace(/-/g, '—') || '&nbsp;'}</i><b>${c ? (LET[c] || '?') : '&nbsp;'}</b></span>`).join(''); guardar(); };
@@ -704,8 +717,8 @@ const ACC = {
   },
   focos() {
     const g = S.v.fz || (S.v.fz = ['', '', '', '']), AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    zoom('Panel de foquitos', `<div class="fila" style="align-items:flex-start"><div class="focosG">${FOCOS_PAL.split('').map((l, r) => { const n = AB.indexOf(l) + 1; return '<div>' + [16, 8, 4, 2, 1].map(v => `<i class="${n & v ? 'on' : ''}"></i>`).join('') + `<span class="fzR">= <input data-r="${r}" maxlength="2" value="${g[r]}" inputmode="numeric" autocomplete="off"><b id="fzL${r}"></b></span></div>`; }).join('')}</div>
-      <div class="papel" style="max-width:320px;font-size:17px;text-align:center"><b>Cartel de Polilla:</b><br>Cada foquito prendido vale el <b>doble</b> que el de su derecha.<br><span style="font-family:Consolas,monospace;font-size:24px;letter-spacing:6px">? ? 4 2 1</span><br>Sumá los prendidos de cada fila y escribí el número.<br>El número es una letra:<br><b>A = 1, B = 2, C = 3...</b></div></div>`);
+    zoom('Panel de foquitos', `<div class="fila" style="align-items:flex-start"><div class="focosG">${FOCOS_PAL.split('').map((l, r) => { const n = AB.indexOf(l) + 1; return '<div>' + [16, 8, 4, 2, 1].map(v => `<i class="${n & v ? 'on' : ''}">${FACIL ? '<em>' + v + '</em>' : ''}</i>`).join('') + `<span class="fzR">= <input data-r="${r}" maxlength="2" value="${g[r]}" inputmode="numeric" autocomplete="off"><b id="fzL${r}"></b></span></div>`; }).join('')}</div>
+      <div class="papel" style="max-width:320px;font-size:17px;text-align:center"><b>Cartel de Polilla:</b><br>Cada foquito prendido vale el <b>doble</b> que el de su derecha.<br><span style="font-family:Consolas,monospace;font-size:24px;letter-spacing:6px">${FACIL ? '16 8 4 2 1' : '? ? 4 2 1'}</span><br>Sumá los prendidos de cada fila y escribí el número.<br>El número es una letra:<br><b>A = 1, B = 2, C = 3...</b></div></div>`);
     const letra = r => { const n = parseInt(g[r], 10); $('#fzL' + r).textContent = n >= 1 && n <= 26 ? '→ ' + AB[n - 1] : ''; };
     document.querySelectorAll('.fzR input').forEach(inp => { const r = +inp.dataset.r; letra(r); inp.oninput = () => { inp.value = inp.value.replace(/\D/g, ''); g[r] = inp.value; guardar(); SND.tecla(); letra(r); }; });
   },
@@ -713,7 +726,7 @@ const ACC = {
     zoom('Cartel de los foquitos', `<div class="papel" style="text-align:center"><b>Mis números de luces</b><br>Cada foquito prendido vale el <b>doble</b> que el de su derecha.<br><span style="font-family:Consolas,monospace;font-size:26px;letter-spacing:6px">? ? 4 2 1</span><br>Sumá los prendidos de cada fila y cambiá el número por su letra:<br><b>A = 1, B = 2, C = 3...</b><br><small>(sin Ñ, que me confunde) — P.</small></div>`);
   },
   luces() { if (S.f.luces) return zoom('Caja de los foquitos', '<p>Ya está abierta. Había un frasco de miel. Polilla esconde dulces por todos lados.</p>'); candado('luces'); },
-  final() { if (S.f.final) return irSala(4); candado('final', `<p style="text-align:center;margin-top:12px">La puerta tiene 8 huecos con forma de letra.</p>${doradas().length ? `<div class="doradasG">${doradas().map(l => `<span>${l}</span>`).join('')}</div>` : ''}`); },
+  final() { if (S.f.final) return irSala(4); candado('final', `<p style="text-align:center;margin-top:12px">La puerta tiene 8 huecos con forma de letra.${FACIL ? ' <b>Empieza con S y termina con S.</b> Es lo que Polilla guarda en la bóveda.' : ''}</p>${doradas().length ? `<div class="doradasG">${doradas().map(l => `<span>${l}</span>`).join('')}</div>` : ''}`); },
   archivos() { lu('Cajones y cajones de chismes ordenados por barrio. "Familia García: se peleó con el vecino". Polilla anota <b>todo</b>.'); SND.papel(); },
   carta() {
     if (!S.f.carta) { S.f.carta = true; guardar(); SND.item(); pintar(); }
@@ -751,6 +764,7 @@ const ITEM_ACC = {
   },
   cifrada() {
     const g = S.v.sus || (S.v.sus = {});
+    if (FACIL && !S.v.susPre) { S.v.susPre = 1; [...'POLIA'].forEach(l => { g[SUST_CLAVE['ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(l)]] = l; }); guardar(); }
     const dib = () => {
       const letra = c => /[A-Z]/.test(c);
       const html = SUST.split(' ').map(w => `<span class="sw">${[...w].map(c => letra(c) ? `<span class="sc ${susSel === c ? 'sel' : ''} ${g[c] ? 'puse' : ''}" data-c="${c}"><i>${g[c] || ''}</i><b>${c}</b></span>` : `<span class="sp">${c}</span>`).join('')}</span>`).join('');
@@ -860,7 +874,7 @@ function final() {
 let jugando = false;
 function mostrar(id) { document.querySelectorAll('.pant').forEach(p => p.classList.toggle('on', p.id === id)); }
 function portada() {
-  mostrar('portada'); jugando = false;
+  mostrar('portada'); jugando = false; $('#tagG').textContent = FACIL ? 'SALA DE ESCAPE · 3.º, 4.º y 5.º' : 'SALA DE ESCAPE · 6.º';
   $('#pjsPortada').innerHTML = `<div style="width:110px">${VOS()}</div>${polilla(false).replace('<svg', '<svg width="190"')}<div style="width:110px">${LU()}</div>`;
   const hay = S.empezo && !S.fin;
   $('#btnsPortada').innerHTML = hay ? '<button class="big" id="bEnt">Seguir jugando</button><button class="big sec" id="bCero">Empezar de cero</button>' : '<button class="big" id="bEnt">Entrar al Correo</button>';
