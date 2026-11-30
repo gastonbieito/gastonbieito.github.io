@@ -145,6 +145,26 @@ button{font-family:var(--f);cursor:pointer}
 .abc{display:flex;justify-content:center;gap:1px;font:700 15px Consolas,monospace}
 .abc span{width:24px;padding:3px 0;background:#3d3168;border-radius:3px}
 .abc.b span{background:#ffc857;color:var(--osc)}
+.anot{margin-top:10px;background:#f2ecff;border-radius:12px;padding:10px 12px;font-size:15px}
+.mzAn{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;min-height:58px}
+.mzG{display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid #c9bedb;border-radius:10px;padding:2px 8px;min-width:46px}
+.mzG.act{border-color:var(--vio)}
+.mzG i{font:900 18px Consolas,monospace;font-style:normal;letter-spacing:1px}.mzG b{font-size:22px;color:#2f9e5b}
+.morseT.chica{margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px}
+.morseT.chica div{padding:2px 6px}.morseT.chica b{font-size:16px}.morseT.chica span{font-size:14px}
+.fzR{display:flex;align-items:center;gap:6px;color:#fff;font:900 22px var(--f);margin-left:6px}
+.fzR input{width:54px;height:40px;border-radius:8px;border:3px solid #fff59d;text-align:center;font:900 20px Consolas,monospace}
+.fzR b{min-width:44px;color:#fff59d}
+.abc span.hl{background:#ff6fb5!important;color:#fff!important;transform:scale(1.2)}
+.firma{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px;font-size:17px}
+.cifT{font:800 24px Consolas,monospace;letter-spacing:3px}
+.fNo{color:#9b1446}.fOk{color:#1f7a45;font-weight:800}.firma b{font-family:Consolas,monospace;letter-spacing:2px}
+.fslots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.fs{display:flex;flex-direction:column;align-items:center;gap:3px}
+.fs b{font:800 20px Consolas,monospace;color:#c2185b}
+.fs input{width:38px;height:42px;text-align:center;font:900 22px Consolas,monospace;border:3px solid #c9bedb;border-radius:8px;color:var(--osc);text-transform:uppercase}
+.fs input:focus{outline:none;border-color:#ff6fb5}.fs input.ok{border-color:#2f9e5b;background:#eafaf0}.fs input.no{border-color:#c2185b;background:#ffe3ea}
+.fgap{width:18px}
 .ctl{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:8px;font-size:18px;font-weight:800}
 .ctl button{width:46px;height:40px;border-radius:10px;border:none;background:#fff;font:900 22px var(--f);color:var(--osc)}
 .cif{font:800 26px Consolas,monospace;letter-spacing:3px;text-align:center;line-height:1.5;color:var(--osc);background:#fff;border-radius:10px;padding:8px}
@@ -271,7 +291,8 @@ function nene(remera, pelo, piel, nena) {
 const LU = () => nene('#ff6fb5', '#6b3b1f', '#f1c49d', true);
 const VOS = () => nene('#3fa7ff', '#2b2b2b', '#e0ac7e', false);
 function candadoLk(col, abierto) {
-  return `<svg class="lk" viewBox="0 0 100 110"><path d="M26 50 V32 a24 24 0 0 1 48 0 ${abierto ? 'V22' : 'V50'}" stroke="#8d99ae" stroke-width="11" fill="none" stroke-linecap="round" ${abierto ? 'transform="translate(0 -14)"' : ''}/><rect x="10" y="46" width="80" height="60" rx="12" fill="${col}" stroke="#2b2150" stroke-width="4"/><circle cx="50" cy="70" r="8" fill="#2b2150"/><rect x="46" y="72" width="8" height="18" rx="3" fill="#2b2150"/></svg>`;
+  // Abierto: la pata izquierda queda adentro, el arco sube y la pata derecha queda afuera.
+  return `<svg class="lk" viewBox="0 -14 100 124"><path d="${abierto ? 'M26 52 V16 a24 24 0 0 1 48 0 V28' : 'M26 50 V32 a24 24 0 0 1 48 0 V50'}" stroke="#8d99ae" stroke-width="11" fill="none" stroke-linecap="round"/><rect x="10" y="46" width="80" height="60" rx="12" fill="${col}" stroke="#2b2150" stroke-width="4"/><circle cx="50" cy="70" r="8" fill="#2b2150"/><rect x="46" y="72" width="8" height="18" rx="3" fill="#2b2150"/></svg>`;
 }
 const ICON = {
   espejo: '<svg viewBox="0 0 40 40"><ellipse cx="20" cy="15" rx="11" ry="13" fill="#bfe3ff" stroke="#d4a017" stroke-width="3"/><path d="M15 9q3-3 6-2" stroke="#fff" stroke-width="2" fill="none"/><rect x="17" y="27" width="6" height="11" rx="2" fill="#d4a017"/></svg>',
@@ -290,7 +311,7 @@ const hs = (id, nom, inner, st) => `<g class="hs" data-h="${id}" data-n="${nom}"
 // ---------- códigos ----------
 const ABC = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
 const correr = (t, n) => [...t].map(ch => { const i = ABC.indexOf(ch); return i < 0 ? ch : ABC[((i + n) % 27 + 27) % 27]; }).join('');
-const FOTO1 = 'BOVEDA: SIETE DOS NUEVE', FOTO2 = 'POLILLA', CORR = 4;
+const FOTO1 = 'SIETE DOS NUEVE', FOTO2 = 'POLILLA', CORR = 4;
 const TIRA_PLANO = 'LACLAVEDELARMARIOESTAENELCASILLERODOCEJI', TIRA_K = 5;
 // Morse (lámpara del archivo), binario (foquitos) y letras cambiadas (carta del fichero)
 const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
@@ -354,7 +375,7 @@ const PISTAS = {
   oficina: ['En el armario había una nota con números y un celular viejo. Mirá los dos (están arriba, en tus cosas).', 'En los celulares viejos, para escribir una letra apretabas la misma tecla varias veces: 2 es A, 22 es B, 222 es C.', 'Cada grupo de números es una letra: 22 es la B, 88 es la U... Seguí con los demás.'],
   caja: ['En el diario de Polilla hay una clave escrita con dibujitos raros. El cartel de la pared es la tabla para leerlos.', 'Cada letra está en un casillero de la tabla. El dibujito es la forma del casillero, con las rayitas que lo rodean.', 'Si el casillero tiene puntito, el dibujito también. El primer dibujito es el casillero de arriba a la derecha del primer cuadro: la C.'],
   cajon: ['El diario dice que la clave del cajón está escondida en la postal del corcho.', 'No está cifrada: está escondida. Mirá con atención el principio de cada renglón.', 'Leé solo la primera letra de cada renglón, de arriba para abajo.'],
-  boveda: ['La foto de la pared tiene algo escrito muy chiquito. Usá la lupa (estaba en la caja fuerte).', 'La rueda de cifrar del cajón te muestra qué letra va con cuál. Elegí la posición justa y descifrá letra por letra (mejor en una hoja).', 'Polilla firma todo con su nombre. Si la última palabra tiene que decir POLILLA, ¿cuántos lugares está corrida la P?'],
+  boveda: ['La foto de la pared tiene algo escrito muy chiquito. Usá la lupa (estaba en la caja fuerte).', 'Con la rueda del cajón, movela hasta que la firma diga lo que tiene que decir. Después tocá cada casillero: la rueda te marca qué letra va.', 'Polilla firma todo con su nombre: movela hasta que la firma diga POLILLA. Con esa misma corrida se lee el resto.'],
   fichero: ['La lámpara del escritorio prende y apaga. No está rota...', 'Es código Morse: luz cortita es punto, luz larga es raya. El cartel de la pared tiene la tabla.', 'Anotá en una hoja. Las pausas largas separan las letras. La primera es ..-. (punto, punto, raya, punto).'],
   sust: ['Adentro del fichero había una carta con letras cambiadas. Abrila desde tus cosas (arriba).', 'En castellano, las letras que más se usan son la A y la E. Apretá "Contar letras": la que más aparece seguro es una de esas.', 'La carta está firmada por Polilla, como siempre. La última palabra te regala las letras P, O, L, I y A.'],
   luces: ['En la pared del archivo hay un panel con foquitos prendidos y apagados.', 'Mirá el cartel de abajo: cada foquito prendido vale un número. Sumá los prendidos de cada fila.', 'Cada número es una letra: 1 es A, 2 es B, 3 es C... La primera fila suma 13: es la M.'],
@@ -611,12 +632,33 @@ const ACC = {
   foto() {
     if (!S.f.caja) { SND.click(); return zoom('Foto de Polilla', `<div class="fila"><svg viewBox="0 0 120 100" width="220"><rect width="120" height="100" fill="#d4a017"/><rect x="8" y="8" width="104" height="70" fill="#7fd3ff"/><rect x="8" y="58" width="104" height="20" fill="#ffe08a"/>${polilla(false, 30, 20, 50)}<path d="M14 88h92" stroke="#2b2150" stroke-width="1" stroke-dasharray="1.5 1.5"/></svg><p>Polilla en la playa.<br>Abajo hay algo escrito, pero es <b>chiquitísimo</b>.<br>Necesitás algo para agrandarlo.</p></div>`); }
     let s = S.v.corr || 0;
+    const MSG = correr(FOTO1, CORR), FIR = correr(FOTO2, CORR), esc = S.v.fotoL || (S.v.fotoL = {});
+    if (!S.f.cajon) return zoom('Foto de Polilla (con lupa)', `<p>Con la lupa se lee lo que está escrito abajo de la foto:</p><div class="cif">PUERTA REDONDA: ${MSG}<br>— ${FIR}</div><p style="margin-top:10px;font-size:16px">Son letras corridas... Si tuvieras algo para correrlas de nuevo a su lugar. Quizás hay algo en el escritorio.</p>`);
+    const listo = () => [...FOTO1].every((c, i) => !/[A-ZÑ]/.test(c) || esc[i] === c);
+    const marcar = l => document.querySelectorAll('.abc span').forEach(sp => sp.classList.toggle('hl', sp.dataset.l === l));
     const dib = () => {
-      const rueda = S.f.cajon ? `<div class="rueda"><div style="font-size:15px;margin-bottom:6px">Rueda de cifrar: arriba la letra escrita, abajo la letra corrida para atrás</div><div class="abc">${[...ABC].map(l => `<span>${l}</span>`).join('')}</div><div class="abc b">${[...ABC].map(l => `<span>${correr(l, -s)}</span>`).join('')}</div><div class="ctl"><button id="rm">◀</button><span>Corrida: ${s}</span><button id="rM">▶</button></div></div>
-        <p style="margin-top:10px;font-size:16px">La rueda no descifra sola: elegí la corrida justa y pasá cada letra de arriba a la de abajo. Anotalo en una hoja.</p>`
-        : '<p style="margin-top:10px;font-size:16px">Son letras corridas... Si tuvieras algo para correrlas de nuevo a su lugar. Quizás hay algo en el escritorio.</p>';
-      zoom('Foto de Polilla (con lupa)', `<p>Con la lupa se lee lo que está escrito abajo de la foto:</p><div class="cif">${correr(FOTO1, CORR)}<br>— ${correr(FOTO2, CORR)}</div>${rueda}`);
-      if ($('#rm')) { $('#rm').onclick = () => { s = (s + 26) % 27; S.v.corr = s; SND.tecla(); dib(); }; $('#rM').onclick = () => { s = (s + 1) % 27; S.v.corr = s; SND.tecla(); dib(); }; }
+      const firma = correr(FIR, -s), firmaOk = firma === FOTO2;
+      const slots = [...MSG].map((c, i) => /[A-ZÑ]/.test(c) ? `<label class="fs"><b>${c}</b><input data-i="${i}" maxlength="1" value="${esc[i] || ''}" class="${esc[i] ? (esc[i] === FOTO1[i] ? 'ok' : 'no') : ''}" autocomplete="off"></label>` : '<span class="fgap"></span>').join('');
+      zoom('Foto de Polilla (con lupa)', `<p>Con la lupa se lee lo que está escrito abajo de la foto:</p>
+        <div class="firma"><span class="cifT">— ${FIR}</span><span class="${firmaOk ? 'fOk' : 'fNo'}">con la corrida ${s} dice: <b>${firma}</b>${firmaOk ? ' ✓' : ''}</span></div>
+        <div class="rueda"><div style="font-size:15px;margin-bottom:6px">Rueda de cifrar: arriba la letra escrita, abajo la de verdad. Movela hasta que la firma diga lo que tiene que decir.</div><div class="abc">${[...ABC].map((l, i) => `<span data-i="${i}" data-l="${l}">${l}</span>`).join('')}</div><div class="abc b">${[...ABC].map((l, i) => `<span data-i="${i}" data-l="${l}">${correr(l, -s)}</span>`).join('')}</div><div class="ctl"><button id="rm">◀</button><span>Corrida: ${s}</span><button id="rM">▶</button></div></div>
+        <p style="margin:10px 0 4px;font-size:16px"><b>PUERTA REDONDA:</b> tocá cada casillero y escribí la letra de verdad (la rueda te marca cuál es).</p>
+        <div class="fslots">${slots}</div><div id="fotoOk">${listo() ? '<div class="res bien">¡Descifrado! Ya tenés la clave de la puerta redonda.</div>' : ''}</div>`);
+      $('#rm').onclick = () => { s = (s + 26) % 27; S.v.corr = s; SND.tecla(); dib(); };
+      $('#rM').onclick = () => { s = (s + 1) % 27; S.v.corr = s; SND.tecla(); dib(); };
+      const ins = [...document.querySelectorAll('.fslots input')];
+      ins.forEach((inp, k) => {
+        inp.onfocus = () => marcar(MSG[+inp.dataset.i]);
+        inp.oninput = () => {
+          const i = +inp.dataset.i, v = norm(inp.value).slice(-1); inp.value = v;
+          if (v) esc[i] = v; else delete esc[i]; guardar(); SND.tecla();
+          inp.className = v ? (v === FOTO1[i] ? 'ok' : 'no') : '';
+          if (v && ins[k + 1]) ins[k + 1].focus();
+          $('#fotoOk').innerHTML = listo() ? '<div class="res bien">¡Descifrado! Ya tenés la clave de la puerta redonda.</div>' : '';
+          if (listo() && !S.v.fotoLista) { S.v.fotoLista = 1; guardar(); SND.item(); }
+        };
+        inp.onkeydown = e => { if (e.key === 'Backspace' && !inp.value && ins[k - 1]) { ins[k - 1].focus(); } };
+      });
     };
     dib();
   },
@@ -626,7 +668,11 @@ const ACC = {
     SND.papel();
     zoom('Diario de Polilla', `<div class="papel" style="max-width:720px;font-size:18px"><span class="r"><b>Martes:</b> abrí la carta de la señora Marta. Su gato se llama Bigotes. JIJI.</span><span class="r"><b>Miércoles:</b> el nene del 4.º B le mintió a la abuela con las notas. JIJIJI.</span><span class="r"><b>Jueves:</b> me quedé con la carta de Lu. ¡Un secretazo! La guardé en la bóveda.</span><span class="r"><b>Claves (para no olvidarme):</b></span><span class="r">• Caja fuerte: ${pigPal('CHISME')}</span><span class="r">• Cajón: la escondí en la postal. Nadie se va a dar cuenta.</span><span class="r">• Puerta redonda: la dejé en mi foto, cifrada con la rueda. Y la firmé, como siempre.</span><span class="r">• Bóveda: esa no la anoto en ningún lado. JIJI.</span></div>`);
   },
-  caja() { if (S.f.caja) return zoom('Caja fuerte abierta', '<p>Ya está vacía. La lupa la tenés vos.</p>'); candado('caja'); },
+  caja() {
+    if (S.f.caja) return zoom('Caja fuerte abierta', '<p>Ya está vacía. La lupa la tenés vos.</p>');
+    candado('caja', `<p style="text-align:center;margin-top:12px">En el diario decía: ${pigPal('CHISME')}</p>${S.v.tabla ? `<div class="fila" style="margin-top:8px"><button class="op" id="vTabla">Ver la tabla del cartel</button></div><div id="tablaC" hidden>${tablaPig()}</div>` : '<p style="text-align:center;font-size:16px">¿Habrá algo en la oficina para leer estos dibujitos?</p>'}`);
+    const b = $('#vTabla'); if (b) b.onclick = () => { const t = $('#tablaC'); t.hidden = !t.hidden; b.textContent = t.hidden ? 'Ver la tabla del cartel' : 'Esconder la tabla'; SND.papel(); $('#lkIn').focus(); };
+  },
   cajon() { if (S.f.cajon) return zoom('Cajón abierto', '<p>Ya está vacío. Tenés la rueda de cifrar.</p>'); candado('cajon'); },
   boveda() { if (S.f.boveda) return irSala(3); candado('boveda'); },
   // ----- Archivo -----
@@ -635,8 +681,21 @@ const ACC = {
   },
   lampara() {
     zoom('Lámpara del escritorio', `<div class="fila"><div class="lampG" id="lampG"><svg viewBox="0 0 120 120" width="170"><path d="M60 118V70" stroke="#2b2150" stroke-width="8"/><rect x="30" y="108" width="60" height="10" rx="4" fill="#2b2150"/><path d="M20 70 Q60 6 100 70Z" fill="#26a69a" stroke="#2b2150" stroke-width="4"/><circle id="foco" cx="60" cy="74" r="16" fill="#5b5b5b" stroke="#2b2150" stroke-width="3"/></svg></div>
-      <div style="max-width:380px"><p>La lámpara se prende y se apaga sola... ¿será un mensaje?</p><p style="font-size:16px;margin-top:8px">Anotá en una hoja cuánto dura cada luz. Cuando termina, hace una pausa larga y vuelve a empezar.</p><div class="fila" style="margin-top:10px;justify-content:flex-start"><button class="op" id="lampLenta">${S.v.lenta ? 'Velocidad normal' : 'Más despacio'}</button></div></div></div>`, () => { lampaOn = false; });
+      <div style="max-width:520px;flex:1"><p>La lámpara se prende y se apaga sola... ¿será un mensaje? Cuando termina, hace una pausa larga y vuelve a empezar.</p>
+      <div class="fila" style="margin-top:8px;justify-content:flex-start"><button class="op" id="lampLenta">${S.v.lenta ? 'Velocidad normal' : 'Más despacio'}</button></div>
+      <div class="anot"><b>Tu anotador:</b> luz cortita = punto, luz larga = raya. Cuando la luz hace una pausa más larga, tocá "Letra nueva".
+        <div id="mzAn" class="mzAn"></div>
+        <div class="fila" style="justify-content:flex-start;gap:8px"><button class="op" id="mzP">• Punto</button><button class="op" id="mzR">— Raya</button><button class="op prin" id="mzN">Letra nueva</button><button class="op" id="mzB">Borrar</button></div></div></div></div>
+      <div class="morseT chica">${Object.entries(MORSE).map(([l, c]) => `<div><b>${l}</b><span>${c.replace(/\./g, '•').replace(/-/g, '—')}</span></div>`).join('')}</div>`, () => { lampaOn = false; });
     $('#lampLenta').onclick = () => { S.v.lenta = !S.v.lenta; guardar(); SND.click(); ACC.lampara(); };
+    const g = S.v.mz || (S.v.mz = ['']);
+    const LET = Object.fromEntries(Object.entries(MORSE).map(([l, c]) => [c, l]));
+    const ver = () => { $('#mzAn').innerHTML = g.map((c, i) => `<span class="mzG ${i === g.length - 1 ? 'act' : ''}"><i>${c.replace(/\./g, '•').replace(/-/g, '—') || '&nbsp;'}</i><b>${c ? (LET[c] || '?') : '&nbsp;'}</b></span>`).join(''); guardar(); };
+    const poner = s => { if (g[g.length - 1].length < 5) g[g.length - 1] += s; SND.tecla(); ver(); };
+    $('#mzP').onclick = () => poner('.'); $('#mzR').onclick = () => poner('-');
+    $('#mzN').onclick = () => { if (g[g.length - 1] && g.length < 8) g.push(''); SND.click(); ver(); };
+    $('#mzB').onclick = () => { if (g[g.length - 1]) g[g.length - 1] = g[g.length - 1].slice(0, -1); else if (g.length > 1) g.pop(); SND.click(); ver(); };
+    ver();
     lampaOn = true; correrLampara(++lampaId);
   },
   fichero() {
@@ -644,7 +703,11 @@ const ACC = {
     zoom('Fichero abierto', `<div class="fila">${ICON.cifrada.replace('<svg', '<svg width="90"')}<p>Adentro había una carta con letras cambiadas.<br>Ya está en tus cosas (arriba).</p></div>`);
   },
   focos() {
-    zoom('Panel de foquitos', `<div class="focosG">${FOCOS_PAL.split('').map(l => { const n = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(l) + 1; return '<div>' + [16, 8, 4, 2, 1].map(v => `<i class="${n & v ? 'on' : ''}"></i>`).join('') + '</div>'; }).join('')}</div><p style="text-align:center;margin-top:10px">Cuatro filas de cinco foquitos. Algunos prendidos, otros apagados.</p>`);
+    const g = S.v.fz || (S.v.fz = ['', '', '', '']), AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    zoom('Panel de foquitos', `<div class="fila" style="align-items:flex-start"><div class="focosG">${FOCOS_PAL.split('').map((l, r) => { const n = AB.indexOf(l) + 1; return '<div>' + [16, 8, 4, 2, 1].map(v => `<i class="${n & v ? 'on' : ''}"></i>`).join('') + `<span class="fzR">= <input data-r="${r}" maxlength="2" value="${g[r]}" inputmode="numeric" autocomplete="off"><b id="fzL${r}"></b></span></div>`; }).join('')}</div>
+      <div class="papel" style="max-width:320px;font-size:17px;text-align:center"><b>Cartel de Polilla:</b><br>Cada foquito prendido vale el <b>doble</b> que el de su derecha.<br><span style="font-family:Consolas,monospace;font-size:24px;letter-spacing:6px">? ? 4 2 1</span><br>Sumá los prendidos de cada fila y escribí el número.<br>El número es una letra:<br><b>A = 1, B = 2, C = 3...</b></div></div>`);
+    const letra = r => { const n = parseInt(g[r], 10); $('#fzL' + r).textContent = n >= 1 && n <= 26 ? '→ ' + AB[n - 1] : ''; };
+    document.querySelectorAll('.fzR input').forEach(inp => { const r = +inp.dataset.r; letra(r); inp.oninput = () => { inp.value = inp.value.replace(/\D/g, ''); g[r] = inp.value; guardar(); SND.tecla(); letra(r); }; });
   },
   cartelFocos() {
     zoom('Cartel de los foquitos', `<div class="papel" style="text-align:center"><b>Mis números de luces</b><br>Cada foquito prendido vale el <b>doble</b> que el de su derecha.<br><span style="font-family:Consolas,monospace;font-size:26px;letter-spacing:6px">? ? 4 2 1</span><br>Sumá los prendidos de cada fila y cambiá el número por su letra:<br><b>A = 1, B = 2, C = 3...</b><br><small>(sin Ñ, que me confunde) — P.</small></div>`);
