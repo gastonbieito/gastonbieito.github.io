@@ -13,9 +13,9 @@ window.CINE = {
   "aviso": null,
   "nombreBloopers": "Bloopers y proceso",
   "iter": 250000,
-  "sal": "/Nq1XKg1+onwKMKMzgRScA==",
-  "iv": "ikp3nYH77XwJzNCp",
-  "datos": "Aq7laGN6CXQlrCULkebah/MILUxFpdHm8ZizhA9B0GamRxh9O+H0rBKqT9D5OyrdayrmNIau4XmAsP/Qv1Q3LUoFLqYzLWQP8n091hN40kzQFXARU7ZFyf4Lqjw+SkoWe7SG+QGLn0FVjw+PNlFnFAAXkAWLJSTS4V7486cdNoKaFRly0W1dBvmjGTKnJcfld/8Qs23vGCSquyuo778FreeFdXtN1QZu7l2tVUZ8xmR/7w9NvJBX12LEfg=="
+  "sal": "yJ0J64qirXnKCLadbh85OQ==",
+  "iv": "KnFV87qU1q+Eb7DQ",
+  "datos": "oiDqc9pOfAvW+UTLKwSktvcG7X9hKHSPudntWv0jozZgHrQexrzwJBzLz0UmifPapYAdTi9yrETQsNGREAA8zD2LZWc3KIJxR6uouxJRy/k97QfX5OWZ1vpbj+osq+faMc5J38FgZLcmXSxGxjQHzGrErXBUZi8gL5bRhooFfyT3G8Qh6vh0nwnSq61049LiwGK+2Nb+yLDD6OBwVEYDrF062s0+IbRCi4vkfvLfUBQgR+dNCd+RJzKlUQ=="
  },
  "scjm/345": {
   "titulo": "El Cuarto Secreto",
@@ -26,7 +26,7 @@ window.CINE = {
   "posterCartel": "img/cine/cuarto-pelicula-chica.jpg",
   "posterTrailer": "img/cine/cuarto-trailer.jpg",
   "posterBloopers": "img/cine/cuarto-bloopers.jpg",
-  "hayTrailer": false,
+  "hayTrailer": true,
   "aviso": {
    "ico": "🗝️",
    "tit": "¡Alto! Esta puerta tiene llave",
@@ -34,8 +34,8 @@ window.CINE = {
   },
   "nombreBloopers": "Bloopers",
   "iter": 250000,
-  "sal": "PkrpU8L8Ci7lNmjdKSwHeA==",
-  "iv": "zefyfZTg7at2A5QW",
-  "datos": "yVGC6lFPfcYNYrl6+RmmCJZXCWQoVeADAQJQq+H4Egb7TDFGg+x4nxBkwSVXkNehjlIw44s81R5kbVtXGeaivw86kBqXKSGUe4vDRwEt0FVl5tv/SY9fTudnB2ZT9/go8zlsBIUFNM8Pyhk/0mKwfhJ79lYjwp1LJuhNED3nQB0d"
+  "sal": "RtJQS1uXtbla4nIr97vNrw==",
+  "iv": "yXBY+Sun9+Fct5We",
+  "datos": "2yNGA/WJ4/GKq2dSesX8ZnNCmVXrg8qaOxIJZ7rkTSCfWTLu9RzqNIA5uERH6BQxBzQsbDUhMBXIZdbojhjFg/uho5LVWkOqVjqXQYJ+2GfbAmRAFrJRVMhTXWctyoJKHup4LaLPNFq8mHK20v8lgrT0qCe5TwjyjIvzqvp6Mvtw+i9zsJpg2lVBdPrqX5JQ3hhqWB3JrL9+wT7HpQ=="
  }
 };
