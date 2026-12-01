@@ -41,6 +41,11 @@
     '.cineM .op:hover{transform:translateY(-3px);background:rgba(255,255,255,.1)}' +
     '.cineM .op img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block}' +
     '.cineM .op b{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:999px;background:#c62f2f;font-size:18px;box-shadow:0 4px 0 #7d1818}' +
+    // Tema ámbar (El Cuarto Secreto): todo en ámbar y los colores de los botones invertidos (película ámbar, bloopers rojo).
+    '.cine.ambar{background:linear-gradient(135deg,#1c150c,#2b1d0c 60%,#130e08);box-shadow:0 0 0 2px rgba(214,150,40,.4),0 8px 22px rgba(60,35,5,.28)}.cine.ambar:hover{box-shadow:0 0 0 2px rgba(230,170,50,.7),0 0 24px rgba(214,150,40,.3),0 12px 26px rgba(60,35,5,.35)}.cine.ambar .et{color:#e0a43a}.cine.ambar .de{color:#d2c0a2}.cine.ambar .va{background:#c27a1e;box-shadow:0 4px 0 #6e430c}' +
+    '.cineM .bx.ambar{background:linear-gradient(160deg,#241c10,#140f08);box-shadow:0 0 0 2px rgba(214,150,40,.45),0 30px 70px rgba(0,0,0,.6)}.cineM .ambar p{color:#d2c0a2}.cineM .ambar input:focus,.cineM .ambar input.shake{border-color:#e0a43a}.cineM .ambar .ent{background:#c27a1e;box-shadow:0 4px 0 #6e430c}.cineM .ambar .msg{color:#ffc46b}.cineM .ambar .op.pe b{background:#c27a1e;box-shadow:0 4px 0 #6e430c}.cineM .ambar .op.tr b{background:#3a2f22;box-shadow:0 4px 0 #1c160e}.cineM .ambar .op.bl b{background:#c62f2f;box-shadow:0 4px 0 #7d1818}' +
+    '.cineM .op.pronto{cursor:default}.cineM .op.pronto:hover{transform:none;background:rgba(255,255,255,.05)}.cineM .op.pronto img{filter:grayscale(.7) brightness(.55)}.cineM .op.pronto b{background:transparent !important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18) !important;color:#d8c9b5}' +
+    '.cineM .ambar h3,.cine.ambar .ti{background:linear-gradient(90deg,#ffe2a0,#f0a531 55%,#ffcf6e);-webkit-background-clip:text;background-clip:text;color:transparent}.cineM .ambar .ojo{animation:cineLlave 2.4s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(255,190,80,.7))}@keyframes cineLlave{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg) scale(1.08)}}' +
     '.cineM .op.tr b{background:#3a2a2c;box-shadow:0 4px 0 #1c1213}.cineM .op.bl b{background:#c27a1e;box-shadow:0 4px 0 #6e430c}' +
     '.cineM .nota{font-size:15px;text-align:center}' +
     '@media (max-width:760px){.cineM .bx{padding:22px 18px 18px;margin:auto 0}.cineM h3{font-size:22px;padding-right:40px}.cineM .dos{gap:12px}.cine{grid-template-columns:120px 1fr}.cine .va{grid-column:1/-1;justify-self:start}.cineM .dos,.cineM .dos.tres{grid-template-columns:1fr}}';
@@ -53,7 +58,7 @@
   window.cinePoner = function (lugar, donde) {
     var p = C[donde]; if (!p) return;
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'cine';
+    b.type = 'button'; b.className = 'cine' + (p.tema ? ' ' + p.tema : '');
     b.innerHTML = '<span class="pic"><img src="' + esc(p.posterCartel || p.posterPelicula) + '" width="480" height="270" alt="Miniatura de la película ' + esc(p.titulo) + '"></span>' +
       '<span class="tx"><span class="et">Nuestra película</span><span class="ti">' + esc(p.titulo) + '</span><span class="de">' + esc(p.desc) + '</span></span><span class="va">' + CANDADO + 'Ver la película</span>';
     b.addEventListener('click', function () { abrir(donde); });
@@ -69,10 +74,11 @@
 
   function abrir(donde) {
     actual = donde; var p = C[donde];
-    var ya = ss.get('cine:' + donde); if (ya && (!p.posterBloopers || ya.bloopers)) return mostrar(p, ya); // si se sumó un video nuevo, vuelve a pedir la contraseña
-    m.innerHTML = '<div class="bx" role="dialog" aria-modal="true" aria-label="Contraseña de la película"><button class="cx" type="button" aria-label="Cerrar">×</button>' +
-      '<div class="ojo" aria-hidden="true">👀</div><h3>¡Epa, con cuidado, amigo!</h3>' +
-      '<p>Acá no se entra así nomás. Esta película es solo para ' + esc(p.clase) + '. Si sos de la clase, el profe te pasó la contraseña secreta.</p>' +
+    var ya = ss.get('cine:' + donde); if (ya && (!p.posterBloopers || ya.bloopers) && (!p.hayTrailer || ya.trailer)) return mostrar(p, ya); // si se sumó un video nuevo, vuelve a pedir la contraseña
+    m.innerHTML = '<div class="bx' + (p.tema ? ' ' + p.tema : '') + '" role="dialog" aria-modal="true" aria-label="Contraseña de la película"><button class="cx" type="button" aria-label="Cerrar">×</button>' +
+      // Cada película puede tener su propio aviso (aviso: { ico, tit, txt } en el archivo secreto).
+      '<div class="ojo" aria-hidden="true">' + esc((p.aviso && p.aviso.ico) || '👀') + '</div><h3>' + esc((p.aviso && p.aviso.tit) || '¡Epa, con cuidado, amigo!') + '</h3>' +
+      '<p>' + esc((p.aviso && p.aviso.txt) || 'Acá no se entra así nomás. Esta película es solo para ' + p.clase + '. Si sos de la clase, el profe te pasó la contraseña secreta.') + '</p>' +
       '<form><input type="password" autocomplete="off" placeholder="Contraseña secreta" aria-label="Contraseña secreta"><button class="ent" type="submit">Entrar</button></form><div class="msg" aria-live="polite"></div></div>';
     m.hidden = false;
     var f = m.querySelector('form'), inp = m.querySelector('input'), msg = m.querySelector('.msg'), ent = m.querySelector('.ent');
@@ -104,11 +110,12 @@
 
   function mostrar(p, links) {
     var ok = function (u) { return /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(u) ? u : '#'; };
-    m.innerHTML = '<div class="bx ancha" role="dialog" aria-modal="true" aria-label="' + esc(p.titulo) + '"><button class="cx" type="button" aria-label="Cerrar">×</button>' +
+    m.innerHTML = '<div class="bx ancha' + (p.tema ? ' ' + p.tema : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(p.titulo) + '"><button class="cx" type="button" aria-label="Cerrar">×</button>' +
       '<h3>¡Adelante! Bienvenidos a ' + esc(p.titulo) + '</h3><p>Elegí qué querés ver. Se abre en YouTube.</p><div class="dos' + (links.bloopers ? ' tres' : '') + '">' +
-      '<a class="op" href="' + esc(ok(links.pelicula)) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(p.posterPelicula) + '" alt=""><b>' + PLAY.replace('<svg', '<svg width="18" height="18"') + 'Ver la película</b></a>' +
-      '<a class="op tr" href="' + esc(ok(links.trailer)) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(p.posterTrailer) + '" alt=""><b>' + PLAY.replace('<svg', '<svg width="18" height="18"') + 'Ver el tráiler</b></a>' +
-      (links.bloopers ? '<a class="op bl" href="' + esc(ok(links.bloopers)) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(p.posterBloopers) + '" alt=""><b>' + PLAY.replace('<svg', '<svg width="18" height="18"') + 'Bloopers y proceso</b></a>' : '') +
+      '<a class="op pe" href="' + esc(ok(links.pelicula)) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(p.posterPelicula) + '" alt=""><b>' + PLAY.replace('<svg', '<svg width="18" height="18"') + 'Ver la película</b></a>' +
+      (links.trailer ? '<a class="op tr" href="' + esc(ok(links.trailer)) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(p.posterTrailer) + '" alt=""><b>' + PLAY.replace('<svg', '<svg width="18" height="18"') + 'Ver el tráiler</b></a>'
+        : '<div class="op tr pronto" aria-disabled="true"><img src="' + esc(p.posterTrailer) + '" alt=""><b>🎬 Tráiler: muy pronto</b></div>') +
+      (links.bloopers ? '<a class="op bl" href="' + esc(ok(links.bloopers)) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(p.posterBloopers) + '" alt=""><b>' + PLAY.replace('<svg', '<svg width="18" height="18"') + esc(p.nombreBloopers || 'Bloopers y proceso') + '</b></a>' : '') +
       '</div><p class="nota">Es un secreto de la clase: no compartas la contraseña ni el enlace.</p></div>';
     m.hidden = false;
   }

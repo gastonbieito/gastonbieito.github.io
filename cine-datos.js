@@ -4,13 +4,38 @@ window.CINE = {
   "titulo": "El Túnel",
   "clase": "6.º",
   "desc": "Algo espera al final del túnel. Una película de terror de 6.º, 2026.",
+  "tema": "",
   "posterPelicula": "img/cine/tunel-pelicula.jpg",
   "posterCartel": "img/cine/tunel-pelicula-chica.jpg",
   "posterTrailer": "img/cine/tunel-trailer.jpg",
   "posterBloopers": "img/cine/tunel-bloopers.jpg",
+  "hayTrailer": true,
+  "aviso": null,
+  "nombreBloopers": "Bloopers y proceso",
   "iter": 250000,
-  "sal": "vO9v459FYB3sR1/eX34IwA==",
-  "iv": "7AoOnzJtjnDI6r3I",
-  "datos": "YvBOx7gdcq3Ahva9x7UmcHNKFRSuFW2YDwREbs175MKpElPoGUs+bbzlEyJlYDfych/ee7lDI4TUh7b0AKAlzNvI0WStMM5CoJO1uVgVCFpgw9u4inCnisB5sWGzRck3q/iq614KMHPWG7C8HfYJT+5N7374yJUyEh60wT/21LatRkc16OjPZCwQn25QIAPneEhZPKrvA6LYUetD+aotoyL5Uxc8PcqBHoFgkQtLEfp7bOneCvOQdlBHWg=="
+  "sal": "/Nq1XKg1+onwKMKMzgRScA==",
+  "iv": "ikp3nYH77XwJzNCp",
+  "datos": "Aq7laGN6CXQlrCULkebah/MILUxFpdHm8ZizhA9B0GamRxh9O+H0rBKqT9D5OyrdayrmNIau4XmAsP/Qv1Q3LUoFLqYzLWQP8n091hN40kzQFXARU7ZFyf4Lqjw+SkoWe7SG+QGLn0FVjw+PNlFnFAAXkAWLJSTS4V7486cdNoKaFRly0W1dBvmjGTKnJcfld/8Qs23vGCSquyuo778FreeFdXtN1QZu7l2tVUZ8xmR/7w9NvJBX12LEfg=="
+ },
+ "scjm/345": {
+  "titulo": "El Cuarto Secreto",
+  "clase": "3.º, 4.º y 5.º",
+  "desc": "Una puerta que nunca se abre y una ruleta que decide todo. Una película de misterio de 3.º, 4.º y 5.º, 2026.",
+  "tema": "ambar",
+  "posterPelicula": "img/cine/cuarto-pelicula.jpg",
+  "posterCartel": "img/cine/cuarto-pelicula-chica.jpg",
+  "posterTrailer": "img/cine/cuarto-trailer.jpg",
+  "posterBloopers": "img/cine/cuarto-bloopers.jpg",
+  "hayTrailer": false,
+  "aviso": {
+   "ico": "🗝️",
+   "tit": "¡Alto! Esta puerta tiene llave",
+   "txt": "Al cuarto secreto solo entran los de 3.º, 4.º y 5.º. Si sos de la clase, el profe te dio la llave: escribí la contraseña."
+  },
+  "nombreBloopers": "Bloopers",
+  "iter": 250000,
+  "sal": "PkrpU8L8Ci7lNmjdKSwHeA==",
+  "iv": "zefyfZTg7at2A5QW",
+  "datos": "yVGC6lFPfcYNYrl6+RmmCJZXCWQoVeADAQJQq+H4Egb7TDFGg+x4nxBkwSVXkNehjlIw44s81R5kbVtXGeaivw86kBqXKSGUe4vDRwEt0FVl5tv/SY9fTudnB2ZT9/go8zlsBIUFNM8Pyhk/0mKwfhJ79lYjwp1LJuhNED3nQB0d"
  }
 };
