@@ -16,7 +16,7 @@ for (const [w, h] of [[1366, 768], [1024, 600]]) {
   await p.screenshot({ path: path.join(out, `cine-${w}-mal.png`) });
   await p.fill('.cineM input', clave); await p.click('.cineM .ent'); await p.waitForTimeout(1500);
   const links = await p.$$eval('.cineM a.op', a => a.map(x => x.href));
-  if (links.length !== 2 || !links.every(l => l.includes('youtube.com'))) fail('no muestra los dos enlaces: ' + links);
+  if (links.length !== 3 || !links.every(l => l.includes('youtube.com'))) fail('no muestra los tres enlaces: ' + links);
   await p.screenshot({ path: path.join(out, `cine-${w}-ok.png`) });
   const sx = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (sx > 0) fail('desborda ' + sx);
   if (errs.length) fail(errs.join(' | '));

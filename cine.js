@@ -12,7 +12,7 @@
   css.textContent =
     '.cine{position:relative;display:grid;grid-template-columns:180px minmax(0,1fr) auto;align-items:center;gap:18px;width:100%;margin:0 0 22px;padding:10px 22px 10px 10px;border:0;border-radius:20px;background:linear-gradient(135deg,#1a1214,#2a1416 60%,#120c0e);color:#f4ece4;text-align:left;cursor:pointer;font:inherit;box-shadow:0 0 0 2px rgba(200,40,40,.35),0 8px 22px rgba(60,10,10,.28);transition:transform .2s,box-shadow .2s}' +
     '.cine:hover{transform:translateY(-2px);box-shadow:0 0 0 2px rgba(230,50,50,.6),0 0 24px rgba(200,30,30,.3),0 12px 26px rgba(60,10,10,.35)}' +
-    '.cine img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}' +
+    '.cine img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px}' +
     '.cine .tx{display:flex;flex-direction:column;gap:3px;min-width:0}' +
     '.cine .et{font:800 12px Nunito,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#e0574f}' +
     '.cine .ti{font:500 26px/1.1 Georgia,"Times New Roman",serif;letter-spacing:2px;text-transform:uppercase}' +
@@ -24,7 +24,7 @@
     '.cineM{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow-y:auto;background:rgba(8,4,6,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
     '.cineM[hidden]{display:none}' +
     '.cineM .bx{position:relative;width:min(560px,100%);padding:28px 26px 24px;border-radius:26px;background:linear-gradient(160deg,#241618,#140c0d);color:#f4ece4;box-shadow:0 0 0 2px rgba(200,40,40,.4),0 30px 70px rgba(0,0,0,.6);animation:cineUp .35s cubic-bezier(.34,1.56,.64,1);display:flex;flex-direction:column;gap:14px}' +
-    '.cineM .bx.ancha{width:min(900px,100%)}' +
+    '.cineM .bx.ancha{width:min(900px,100%)}.cineM .bx.ancha:has(.tres){width:min(1100px,100%)}.cineM .dos.tres{grid-template-columns:repeat(3,1fr)}.cineM .tres .op b{font-size:16px}' +
     '@keyframes cineUp{from{transform:translateY(24px) scale(.96);opacity:0}}' +
     '.cineM .cx{position:absolute;top:12px;right:14px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#f4ece4;font:800 24px Nunito,sans-serif;cursor:pointer}' +
     '.cineM h3{margin:0;font-size:28px;font-weight:800}.cineM p{margin:0;color:#cdb9b0;font-size:17px}' +
@@ -41,9 +41,9 @@
     '.cineM .op:hover{transform:translateY(-3px);background:rgba(255,255,255,.1)}' +
     '.cineM .op img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block}' +
     '.cineM .op b{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:999px;background:#c62f2f;font-size:18px;box-shadow:0 4px 0 #7d1818}' +
-    '.cineM .op.tr b{background:#3a2a2c;box-shadow:0 4px 0 #1c1213}' +
+    '.cineM .op.tr b{background:#3a2a2c;box-shadow:0 4px 0 #1c1213}.cineM .op.bl b{background:#c27a1e;box-shadow:0 4px 0 #6e430c}' +
     '.cineM .nota{font-size:15px;text-align:center}' +
-    '@media (max-width:760px){.cineM .bx{padding:22px 18px 18px;margin:auto 0}.cineM h3{font-size:22px;padding-right:40px}.cineM .dos{gap:12px}.cine{grid-template-columns:120px 1fr}.cine .va{grid-column:1/-1;justify-self:start}.cineM .dos{grid-template-columns:1fr}}';
+    '@media (max-width:760px){.cineM .bx{padding:22px 18px 18px;margin:auto 0}.cineM h3{font-size:22px;padding-right:40px}.cineM .dos{gap:12px}.cine{grid-template-columns:120px 1fr}.cine .va{grid-column:1/-1;justify-self:start}.cineM .dos,.cineM .dos.tres{grid-template-columns:1fr}}';
   document.head.appendChild(css);
 
   var PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="#fff"/></svg>';
@@ -54,7 +54,7 @@
     var p = C[donde]; if (!p) return;
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'cine';
-    b.innerHTML = '<span class="pic"><img src="' + esc(p.posterPelicula) + '" alt="Miniatura de la película ' + esc(p.titulo) + '"></span>' +
+    b.innerHTML = '<span class="pic"><img src="' + esc(p.posterCartel || p.posterPelicula) + '" width="480" height="270" alt="Miniatura de la película ' + esc(p.titulo) + '"></span>' +
       '<span class="tx"><span class="et">Nuestra película</span><span class="ti">' + esc(p.titulo) + '</span><span class="de">' + esc(p.desc) + '</span></span><span class="va">' + CANDADO + 'Ver la película</span>';
     b.addEventListener('click', function () { abrir(donde); });
     lugar.parentNode.insertBefore(b, lugar);
@@ -69,7 +69,7 @@
 
   function abrir(donde) {
     actual = donde; var p = C[donde];
-    var ya = ss.get('cine:' + donde); if (ya) return mostrar(p, ya);
+    var ya = ss.get('cine:' + donde); if (ya && (!p.posterBloopers || ya.bloopers)) return mostrar(p, ya); // si se sumó un video nuevo, vuelve a pedir la contraseña
     m.innerHTML = '<div class="bx" role="dialog" aria-modal="true" aria-label="Contraseña de la película"><button class="cx" type="button" aria-label="Cerrar">×</button>' +
       '<div class="ojo" aria-hidden="true">👀</div><h3>¡Epa, con cuidado, amigo!</h3>' +
       '<p>Acá no se entra así nomás. Esta película es solo para ' + esc(p.clase) + '. Si sos de la clase, el profe te pasó la contraseña secreta.</p>' +
@@ -105,9 +105,10 @@
   function mostrar(p, links) {
     var ok = function (u) { return /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(u) ? u : '#'; };
     m.innerHTML = '<div class="bx ancha" role="dialog" aria-modal="true" aria-label="' + esc(p.titulo) + '"><button class="cx" type="button" aria-label="Cerrar">×</button>' +
-      '<h3>¡Adelante! Bienvenidos a ' + esc(p.titulo) + '</h3><p>Elegí qué querés ver. Se abre en YouTube.</p><div class="dos">' +
+      '<h3>¡Adelante! Bienvenidos a ' + esc(p.titulo) + '</h3><p>Elegí qué querés ver. Se abre en YouTube.</p><div class="dos' + (links.bloopers ? ' tres' : '') + '">' +
       '<a class="op" href="' + esc(ok(links.pelicula)) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(p.posterPelicula) + '" alt=""><b>' + PLAY.replace('<svg', '<svg width="18" height="18"') + 'Ver la película</b></a>' +
       '<a class="op tr" href="' + esc(ok(links.trailer)) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(p.posterTrailer) + '" alt=""><b>' + PLAY.replace('<svg', '<svg width="18" height="18"') + 'Ver el tráiler</b></a>' +
+      (links.bloopers ? '<a class="op bl" href="' + esc(ok(links.bloopers)) + '" target="_blank" rel="noopener noreferrer"><img src="' + esc(p.posterBloopers) + '" alt=""><b>' + PLAY.replace('<svg', '<svg width="18" height="18"') + 'Bloopers y proceso</b></a>' : '') +
       '</div><p class="nota">Es un secreto de la clase: no compartas la contraseña ni el enlace.</p></div>';
     m.hidden = false;
   }

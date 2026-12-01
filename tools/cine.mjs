@@ -15,9 +15,9 @@ for (const [donde, p] of Object.entries(S)) {
   const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
   const base = await crypto.subtle.importKey('raw', enc.encode(norm(p.contrasena)), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sal, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
-  const datos = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify({ pelicula: p.pelicula, trailer: p.trailer }))));
-  for (const f of [p.posterPelicula, p.posterTrailer]) if (!fs.existsSync(path.join(root, f))) throw new Error('No está la miniatura ' + f);
-  out[donde] = { titulo: p.titulo, clase: p.clase, desc: p.desc || "", posterPelicula: p.posterPelicula, posterTrailer: p.posterTrailer, iter: ITER, sal: b64(sal), iv: b64(iv), datos: b64(datos) };
+  const datos = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify({ pelicula: p.pelicula, trailer: p.trailer, bloopers: p.bloopers || "" }))));
+  for (const f of [p.posterPelicula, p.posterTrailer, p.posterCartel, p.bloopers && p.posterBloopers].filter(Boolean)) if (!fs.existsSync(path.join(root, f))) throw new Error('No está la miniatura ' + f);
+  out[donde] = { titulo: p.titulo, clase: p.clase, desc: p.desc || "", posterPelicula: p.posterPelicula, posterCartel: p.posterCartel || p.posterPelicula, posterTrailer: p.posterTrailer, posterBloopers: p.bloopers ? p.posterBloopers : "", iter: ITER, sal: b64(sal), iv: b64(iv), datos: b64(datos) };
 }
 fs.writeFileSync(path.join(root, 'cine-datos.js'), '// Generado por tools/cine.mjs. Los enlaces van cifrados con la contraseña de cada clase.\nwindow.CINE = ' + JSON.stringify(out, null, 1) + ';\n');
 console.log(Object.keys(out).length + ' película(s) cifrada(s) en cine-datos.js');

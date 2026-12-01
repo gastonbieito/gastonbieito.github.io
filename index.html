@@ -355,7 +355,8 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
 .solopc .game .play,.solopc .mini .rec{display:none}
 .solopc .mini .jugar{font-size:0}.solopc .mini .jugar::after{content:'💻 Solo en la compu';font-size:15px}
 @media (max-width:560px){
-  .crumbs .crumb:first-child{display:none}
+  .crumbs{display:none} /* en el celu no entran con todos los botones: el título ya dice colegio y clase, y el logo vuelve al inicio */
+  header .logo{margin-right:auto}
   .crumbs .crumb:has(img):not(.on){font-size:0;padding:7px 10px}.crumbs .crumb:has(img):not(.on) .ce{height:20px;margin:0;vertical-align:middle}
   .me{flex:none}
   footer button{white-space:nowrap}
