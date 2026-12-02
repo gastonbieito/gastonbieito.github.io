@@ -27,7 +27,7 @@
     ultimo = el; tUlt = now;
     var grid = el.parentElement, i = grid ? Array.prototype.indexOf.call(grid.children, el) : 0;
     if (el.matches('a.tile, .game, a.game')) { tic(hz(84 + PENTA[i % PENTA.length]), .05); Snd.air(0, .02, 6000, 4000, .05, 3); }
-    else if (el.matches('a.mini')) [0, 2, 4, 7].forEach(function (p, n) { setTimeout(function () { tic(hz(84 + p), .05); }, n * 110); }); // cuatro teclas seguidas
+    else if (el.matches('a.mini')) ({ 'pixel-bit': [0, 4, 7, 9, 12], 'orquesta-bit': [0, 7, 4, 12], 'laberinto-bit': [0, 4, 0, 7], 'memoria-bit': [0, 5, 9, 14] }[el.dataset.mini] || [0, 2, 4, 7]).forEach(function (p, n) { setTimeout(function () { tic(hz(84 + p), .05); }, n * 110); }); // cuatro teclas seguidas
     else if (el.matches('a.crumb, a.logo')) tic(hz(91), .04);
     else if (el.matches('a.chip')) tic(hz(88 + PENTA[i % 5]), .04);
     else tic(hz(93), .035);

@@ -1,7 +1,11 @@
 {
   "origen": "C:/Users/gasto/OneDrive/Escritorio/Clases de Informatica",
   "minijuegos": [
-    { "slug": "teclas-bit", "titulo": "Las teclas de Bit", "desc": "Escribí sin mirar el teclado y superá tu récord.", "src": "Mecanografia/Las_Teclas_De_Bit.html", "nuevo": "2026-11-24" }
+    { "slug": "teclas-bit", "top": "lluvia", "topX": 124, "titulo": "Las teclas de Bit", "desc": "Escribí sin mirar el teclado y superá tu récord.", "src": "Mecanografia/Las_Teclas_De_Bit.html", "nuevo": "2026-11-24" },
+    { "slug": "pixel-bit", "titulo": "El píxel de Bit", "desc": "Copiá, recordá e inventá dibujos con cuadraditos.", "src": "Minijuegos/El_Pixel_De_Bit.html", "nuevo": "2026-12-02" },
+    { "slug": "orquesta-bit", "titulo": "La orquesta de Bit", "desc": "Pintá cuadraditos y armá tu canción.", "src": "Minijuegos/La_Orquesta_De_Bit.html", "nuevo": "2026-12-02" },
+    { "slug": "laberinto-bit", "top": "laberinto", "topX": 180, "titulo": "El laberinto de Bit", "desc": "Escribí el camino con flechas hasta la puerta.", "src": "Minijuegos/El_Laberinto_De_Bit.html", "nuevo": "2026-12-02" },
+    { "slug": "memoria-bit", "top": "luces,reves,seis", "topX": 180, "titulo": "La memoria de Bit", "desc": "Mirá las luces y repetilas en orden.", "src": "Minijuegos/La_Memoria_De_Bit.html", "nuevo": "2026-12-02" }
   ],
   "colegios": [
     {

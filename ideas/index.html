@@ -68,6 +68,8 @@ input[type=text],input[type=password],input[type=search],select{width:100%;box-s
 .tab.pap{margin-left:auto}
 #aviso{display:none;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#ffe1e7;color:#a3203f;font-weight:800}
 #vacio{display:none;text-align:center;padding:50px 0;color:var(--dim);font-size:18px}
+#tops{margin:18px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}#tops[hidden]{display:none}
+.tp{padding:16px 18px}.tp h3{margin:0 0 8px;font-size:18px;display:flex;gap:8px;align-items:center}.tp h3 span{flex:1}.tp li{margin:4px 0}.tp button{padding:3px 10px;font-size:14px;background:#ffe1e7;color:#a3203f}
 </style>
 </head>
 <body>
@@ -88,9 +90,11 @@ input[type=text],input[type=password],input[type=search],select{width:100%;box-s
   <div class="cab">
     <h1>Ideas de los chicos</h1>
     <span class="dim" id="total"></span>
+    <button class="sec" id="verTops">Tops de minijuegos</button>
     <button class="sec" id="act">Actualizar</button>
     <button class="sec" id="salir">Salir</button>
   </div>
+  <div id="tops" hidden></div>
   <div class="tabs" id="tabs"></div>
   <div class="filtros">
     <select id="fClase"></select>
@@ -104,6 +108,7 @@ input[type=text],input[type=password],input[type=search],select{width:100%;box-s
 </div>
 
 <script src="../config.js"></script>
+<script src="../datos.js"></script>
 <script>
 (function () {
   'use strict';
@@ -234,6 +239,29 @@ input[type=text],input[type=password],input[type=search],select{width:100%;box-s
     $('act').disabled = true; $('act').textContent = 'Actualizando...';
     pedir(CRED, function (ideas) { mostrar(ideas); fin(); }, function () { fin(); });
     function fin() { $('act').disabled = false; $('act').textContent = 'Actualizar'; }
+  };
+  /* ---------- Tops de los minijuegos: ver, borrar un nombre o reiniciar ---------- */
+  var JT = { lluvia: 'Lluvia de palabras', luces: 'Memoria: luces', reves: 'Memoria: al revés', seis: 'Memoria: seis luces', laberinto: 'Laberinto de hoy' }, TOPS = [];
+  function nomGrupo(g) {
+    var t = g.split('/'), c = ((window.JUEGOS || {}).colegios || []).filter(function (x) { return x.id === t[0]; })[0], k = c && c.clases.filter(function (x) { return x.id === t[1]; })[0];
+    return k ? c.nombre + ' · ' + k.nombre : c && t[1] === 'todos' ? c.nombre : g;
+  }
+  function pideTop(extra) {
+    fetch(URL_R, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ topProfe: 1 }, CRED, extra || {})) })
+      .then(function (r) { return r.json(); }).then(function (d) { if (!d || !d.ok || !d.tops) throw 0; TOPS = d.tops; pintaTops(); })
+      .catch(function () { $('tops').innerHTML = '<div class="tp vidrio">No se pudieron cargar los tops. Probá de nuevo.</div>'; });
+  }
+  function pintaTops() {
+    $('tops').innerHTML = TOPS.length ? TOPS.map(function (t, i) {
+      return '<div class="tp vidrio" data-i="' + i + '"><h3><span>' + esc(JT[t.juego] || t.juego) + '<br><small class="dim">' + esc(nomGrupo(t.grupo)) + '</small></span><button data-r>Reiniciar</button></h3><ol>' + t.l.map(function (x, k) { return '<li>' + esc(x.n) + ' · ' + (t.juego === 'laberinto' ? Math.floor(x.p / 1000) + ' pilas, ' + (500 - x.p % 1000) + ' flechas' : esc(x.p)) + ' <button data-b="' + k + '">Borrar</button></li>'; }).join('') + '</ol></div>';
+    }).join('') : '<div class="tp vidrio">Todavía no hay récords.</div>';
+  }
+  $('verTops').onclick = function () { var t = $('tops'); t.hidden = !t.hidden; if (!t.hidden) { t.innerHTML = '<div class="tp vidrio">Cargando...</div>'; pideTop(); } };
+  $('tops').onclick = function (e) {
+    var c = e.target.closest('[data-i]'), b = e.target.closest('button'); if (!c || !b) return;
+    var t = TOPS[+c.getAttribute('data-i')];
+    if (b.hasAttribute('data-r')) { if (confirm('¿Borrar todos los récords de este top? No se puede deshacer.')) pideTop({ accion: 'reiniciar', juego: t.juego, grupo: t.grupo }); }
+    else { var x = t.l[+b.getAttribute('data-b')]; if (confirm('¿Borrar a ' + x.n + ' de este top? No se puede deshacer.')) pideTop({ accion: 'borrar', juego: t.juego, grupo: t.grupo, n: x.n, p: x.p }); }
   };
   $('salir').onclick = function () {
     try { sessionStorage.removeItem('ideasProfe'); } catch (x) { }

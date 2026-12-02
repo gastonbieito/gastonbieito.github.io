@@ -14,10 +14,12 @@ var ESTADOS = { '': 1, proceso: 1, hecha: 1, papelera: 1 };
 function doPost(e) {
   var d = {};
   try { d = JSON.parse(e.postData.contents); } catch (x) { }
+  if (d.top) return topPublico(d);
   if (d.usuario !== USUARIO || d.clave !== CLAVE || CLAVE === 'CAMBIAME') {
     Utilities.sleep(1500);
     return salida({ ok: false });
   }
+  if (d.topProfe) return topProfe(d);
   var form = FormApp.getActiveForm(), props = PropertiesService.getScriptProperties();
   if (d.accion === 'estado' && d.id && ESTADOS[d.estado || '']) {
     if (d.estado) props.setProperty('e_' + d.id, d.estado); else props.deleteProperty('e_' + d.id);

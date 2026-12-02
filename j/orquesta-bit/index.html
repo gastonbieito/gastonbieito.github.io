@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La orquesta de Bit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#24204a;--dim:#6b6790;--f1:#eef1ff;--f2:#fff0d6;--caja:#fff;--linea:#d9d3f3;--k:#e8871e;--k2:#b3610c;--celda:#f1effb}
+html.oscuro{--ink:#eef0ff;--dim:#b3afdd;--f1:#17133a;--f2:#231c55;--caja:#2b2563;--linea:#443c86;--celda:#1d184a}
+*{box-sizing:border-box}
+html{height:100%;background:linear-gradient(160deg,var(--f1),var(--f2)) fixed}
+body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;font:600 18px/1.35 Nunito,"Segoe UI",Arial,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+header{flex:none;display:flex;align-items:center;gap:12px;padding:12px 18px;min-height:66px}
+header h1{margin:0;font-size:24px;font-weight:800}
+header .esp{flex:1}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px 66px}
+button{font:800 18px Nunito,"Segoe UI",Arial,sans-serif;color:inherit;border:0;border-radius:14px;cursor:pointer;background:none}
+.b{background:var(--caja);padding:9px 16px;box-shadow:0 4px 0 var(--linea)}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--linea)}
+.b:disabled{opacity:.45;cursor:default}
+.b.p{background:var(--k);color:#fff;box-shadow:0 4px 0 var(--k2)}
+.b.on{outline:3px solid var(--k);outline-offset:-3px}
+#redondos{position:fixed;left:68px;bottom:12px;display:flex;gap:10px;z-index:5}
+#redondos button{width:46px;height:46px;border-radius:50%;padding:0;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(20,16,60,.25);display:grid;place-items:center;transition:transform .18s}
+#redondos button:hover{transform:scale(1.1)}
+#redondos svg{width:24px;height:24px;fill:none;stroke:#24204a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sal,.llena .ent{display:none}.llena .sal{display:block}
+#son .x{display:none}#son.off .x{display:block;stroke:#ef476f}#son.off .onda{display:none}
+.menu{margin:auto;text-align:center;max-width:1000px}
+.menu .dib{width:130px;height:130px}
+.menu h2{margin:6px 0 2px;font-size:clamp(38px,6vw,64px);line-height:1.1;font-weight:800}
+.menu p{margin:0 0 22px;font-size:22px;color:var(--dim)}
+.menu .ops{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.menu .ops button{width:230px;padding:18px 14px;border-radius:22px;background:var(--caja);box-shadow:0 6px 0 var(--linea);transition:transform .16s}
+.menu .ops button:hover{transform:translateY(-4px)}
+.menu .ops b{display:block;font-size:23px;color:var(--k2)}
+html.oscuro .menu .ops b{color:#ffe08a}
+.menu .ops span{display:block;margin-top:4px;font-size:15px;font-weight:600;color:var(--dim)}
+.menu .pie{margin-top:20px;color:var(--dim)}
+#capa{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(20,14,60,.6)}
+#capa[hidden]{display:none}
+#capa>div{width:min(460px,90vw);padding:26px;border-radius:28px;background:var(--caja);text-align:center;animation:sube .3s cubic-bezier(.34,1.56,.64,1)}
+#capa h2{margin:0;font-size:34px}#capa p{margin:8px 0 18px;font-size:19px;color:var(--dim)}
+#capa .est{font-size:52px;letter-spacing:6px;color:#ffc61a;line-height:1.2}#capa .est i{font-style:normal;opacity:.25}
+#capa .bts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@keyframes sube{from{transform:translateY(24px) scale(.95);opacity:0}}
+@keyframes tiembla{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tiembla{animation:tiembla .15s 3}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><button class="b" id="atras">Volver</button><h1 id="tit"></h1><span class="esp"></span><span id="extra"></span></header>
+<main id="app"></main>
+<div id="redondos"><button id="pc" type="button"><svg class="ent" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="sal" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="son" type="button"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div>
+<div id="capa" hidden></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+if (ls.get('portalOscuro', false)) document.documentElement.classList.add('oscuro');
+// Sonido
+const S = {
+  on: !ls.get('portalMute', false), ac: null,
+  ctx() { if (!this.ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; this.ac = new A(); this.out = this.ac.createGain(); this.out.gain.value = this.on ? .6 : 0; this.out.connect(this.ac.destination); } if (this.ac.state === 'suspended') this.ac.resume(); return this.ac; },
+  nota(f, d = .18, v = .2, tipo = 'triangle', t) { const a = this.ctx(); if (!a) return; t = t || a.currentTime; const o = a.createOscillator(), g = a.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + d + .03); },
+  serie(fs, p = .09, v = .16) { const a = this.ctx(); if (a) fs.forEach((f, i) => this.nota(f, .25, v, 'triangle', a.currentTime + i * p)); },
+  gana() { this.serie([523, 659, 784, 1047]); }, mal() { this.serie([220, 175], .12); }
+};
+// Estos botones no se quedan con el foco del mouse: así la barra espaciadora no los vuelve a apretar.
+document.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+const pc = $('#pc'), son = $('#son');
+function pintaRedondos() { const f = !!document.fullscreenElement; pc.className = f ? 'llena' : ''; pc.title = f ? 'Salir de pantalla completa' : 'Pantalla completa'; son.className = S.on ? '' : 'off'; son.title = S.on ? 'Silenciar' : 'Prender el sonido'; [pc, son].forEach(b => b.setAttribute('aria-label', b.title)); }
+if (!document.fullscreenEnabled) pc.style.display = 'none';
+pc.onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => { }); };
+son.onclick = () => { S.on = !S.on; if (S.ac) S.out.gain.value = S.on ? .6 : 0; pintaRedondos(); };
+document.addEventListener('fullscreenchange', pintaRedondos); pintaRedondos();
+const BIT = '<svg class="dib" viewBox="0 0 52 52"><path d="M26 12V4" stroke="#24204a" stroke-width="2.5"/><circle cx="26" cy="4" r="3.2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/><rect x="8" y="12" width="36" height="28" rx="11" fill="#e8871e" stroke="#24204a" stroke-width="2.5"/><rect x="13" y="17" width="26" height="17" rx="7" fill="#fff"/><circle cx="20" cy="25.5" r="3.6" fill="#24204a"/><circle cx="32" cy="25.5" r="3.6" fill="#24204a"/><rect x="5" y="22" width="4" height="9" rx="2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/><rect x="43" y="22" width="4" height="9" rx="2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/><path d="M21 40v5M31 40v5" stroke="#24204a" stroke-width="2.5" stroke-linecap="round"/></svg>';
+// Pantallas
+let alSalir = null;
+function pantalla(tit, html, atras, extra) {
+  if (alSalir) { const f = alSalir; alSalir = null; f(); }
+  cierra(); $('#tit').textContent = tit; $('#app').innerHTML = html; $('#extra').innerHTML = extra || '';
+  $('#atras').style.display = atras ? '' : 'none'; $('#atras').onclick = atras || null;
+}
+function menu(sub, ops, pie) {
+  pantalla('', '<div class="menu">' + BIT + '<h2>La orquesta de Bit</h2><p>' + sub + '</p><div class="ops">' + ops.map(o => '<button><b>' + o[0] + '</b><span>' + o[1] + '</span></button>').join('') + '</div><div class="pie">' + (pie || '') + '</div></div>');
+  $$('.ops button').forEach((b, i) => b.onclick = () => { S.ctx(); S.nota(880, .08, .12); ops[i][2](); });
+}
+function cierra() { $('#capa').hidden = true; }
+function cartel(tit, txt, bts, est) {
+  $('#capa').innerHTML = '<div role="dialog"><h2>' + tit + '</h2>' + (est == null ? '' : '<div class="est">' + [0, 1, 2].map(i => i < est ? '★' : '<i>★</i>').join('') + '</div>') + '<p>' + txt + '</p><div class="bts">' + bts.map((b, i) => '<button class="b' + (i === bts.length - 1 ? ' p' : '') + '">' + b[0] + '</button>').join('') + '</div></div>';
+  $$('#capa button').forEach((b, i) => b.onclick = () => { cierra(); bts[i][1](); }); $('#capa').hidden = false;
+}
+let avisado = false;
+function fin() { if (!avisado && window.portalIdea) { avisado = true; window.portalIdea('fin'); } }
+const abierto = () => !$('#capa').hidden;
+</script>
+<style>
+.orq{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;max-width:1300px;width:100%;margin:0 auto}
+.inst{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.inst .b{display:flex;gap:8px;align-items:center}.inst .b i{width:14px;height:14px;border-radius:50%}
+.inst .b.on{outline-color:var(--c)}
+#reja{flex:1;min-height:0;display:grid;grid-template-columns:92px repeat(16,1fr);grid-template-rows:repeat(8,1fr) 6px repeat(3,1fr);gap:4px}
+#reja .n{display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:15px;color:var(--dim)}
+#reja button{padding:0;border-radius:8px;background:var(--caja);min-height:0;opacity:.95}
+#reja button.t{background:var(--celda);box-shadow:inset 0 0 0 1px var(--linea)}
+#reja button:hover{box-shadow:inset 0 0 0 2px var(--k)}
+#reja button.ya{filter:brightness(1.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.75),0 0 0 2px rgba(232,135,30,.4)}
+#reja .sep{grid-column:1/-1}
+.mandos{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-left:150px;position:fixed;bottom:12px;left:0;right:18px;pointer-events:none}
+.mandos>*{pointer-events:auto}
+.mandos{padding-left:190px}
+input[type=range]{accent-color:var(--k);width:120px}
+.reto{padding:9px 16px;border-radius:14px;background:var(--caja)}
+.reto b{color:var(--k2)}html.oscuro .reto b{color:#ffe08a}
+</style>
+<script>
+const INS = [['Campanas', '#ffb020'], ['Piano', '#3d8bfd'], ['Flauta', '#22b583'], ['Robot', '#8b5cf6']], BAT = [['Platillo', '#e2b714'], ['Palmas', '#ff8a3d'], ['Bombo', '#ef476f']];
+const NOTA = ['La', 'Sol', 'Mi', 'Re', 'Do', 'La', 'Sol', 'Mi'], HZ = [880, 783.99, 659.25, 587.33, 523.25, 440, 392, 329.63];
+const nueva = () => ({ m: INS.map(() => Array(8).fill(0)), b: [0, 0, 0], v: 110 });
+let G = Object.assign({ canciones: [], retos: 0 }, ls.get('orquestaBit', {})), C = nueva(), ins = 0, sona = false, paso = 0, prox = 0, timer = 0, sucio = false, idx = null;
+const bit = (f, p) => f >> p & 1;
+// Retos: cada uno se cumple solo, mirando lo que está pintado.
+const cols = f => [...Array(16).keys()].filter(p => bit(f, p)), todas = l => l.reduce((a, f) => a | f, 0);
+const RETOS = [
+  ['Poné el bombo en los pasos 1, 5, 9 y 13.', c => [0, 4, 8, 12].every(p => bit(c.b[2], p))],
+  ['Poné palmas en los pasos 5 y 13.', c => bit(c.b[1], 4) && bit(c.b[1], 12)],
+  ['Hacé una escalera: cinco pasos seguidos, cada nota una fila más arriba.', c => c.m.some(m => [...Array(12).keys()].some(p => [4, 5, 6, 7].some(f => [0, 1, 2, 3, 4].every(k => bit(m[f - k], p + k)))))],
+  ['Usá dos instrumentos distintos además de la batería.', c => c.m.filter(m => todas(m)).length >= 2],
+  ['Hacé que suenen tres notas juntas del mismo instrumento.', c => c.m.some(m => [...Array(16).keys()].some(p => m.filter(f => bit(f, p)).length >= 3))],
+  ['Repetí: que los pasos 9 a 16 sean iguales a los primeros 8.', c => { const l = c.m.flat().concat(c.b); return l.some(f => f) && l.every(f => (f & 255) === f >> 8); }],
+  ['Usá los cuatro instrumentos y las tres partes de la batería.', c => c.m.every(m => todas(m)) && c.b.every(f => f)]
+];
+function golpe(i, t) {
+  const a = S.ctx(); if (!a) return;
+  if (i === 2) { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.6, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(g); g.connect(S.out); o.start(t); o.stop(t + .27); return; }
+  if (!golpe.r) { golpe.r = a.createBuffer(1, a.sampleRate * .3, a.sampleRate); const d = golpe.r.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; }
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = golpe.r; f.type = i ? 'bandpass' : 'highpass'; f.frequency.value = i ? 1500 : 7500; g.gain.setValueAtTime(i ? .4 : .14, t); g.gain.exponentialRampToValueAtTime(.001, t + (i ? .14 : .06)); s.connect(f); f.connect(g); g.connect(S.out); s.start(t); s.stop(t + .2);
+}
+function toca(i, f, t) {
+  const h = HZ[f];
+  if (i === 0) { S.nota(h * 2, .5, .1, 'sine', t); S.nota(h * 4, .25, .04, 'sine', t); }
+  else if (i === 1) { S.nota(h, .45, .13, 'triangle', t); S.nota(h * 2, .2, .04, 'sine', t); }
+  else if (i === 2) S.nota(h, .32, .14, 'sine', t);
+  else S.nota(h / 2, .18, .06, 'square', t);
+}
+function suena(p, t) { C.m.forEach((m, i) => m.forEach((f, k) => { if (bit(f, p)) toca(i, k, t); })); C.b.forEach((f, k) => { if (bit(f, p)) golpe(k, t); }); }
+function tick() {
+  const a = S.ac; while (sona && prox < a.currentTime + .15) { const p = paso; suena(p, prox); setTimeout(() => { if (sona) marca(p); }, Math.max(0, (prox - a.currentTime) * 1000)); prox += 15 / C.v; paso = (paso + 1) % 16; }
+}
+function marca(p) { $$('#reja .ya').forEach(b => b.classList.remove('ya')); if (p != null) $$('#reja [data-p="' + p + '"]').forEach(b => b.classList.add('ya')); }
+function dale(v) {
+  sona = v; clearInterval(timer); if (v) { const a = S.ctx(); if (!a) return; paso = 0; prox = a.currentTime + .08; timer = setInterval(tick, 40); tick(); } else marca(null);
+  if ($('#play')) $('#play').textContent = v ? 'Parar' : 'Tocar';
+}
+function colorea() {
+  $$('#reja button').forEach(b => {
+    const p = +b.dataset.p, f = +b.dataset.f; let bg = '';
+    if (b.dataset.t === 'b') { if (bit(C.b[f], p)) bg = BAT[f][1]; }
+    else { const l = INS.map((x, i) => bit(C.m[i][f], p) ? i : -1).filter(i => i >= 0); if (l.includes(ins)) bg = INS[ins][1]; else if (l.length) bg = 'color-mix(in srgb,' + INS[l[0]][1] + ' 38%,var(--caja))'; }
+    b.style.background = bg; b.setAttribute('aria-pressed', !!bg);
+  });
+}
+function reto() {
+  if (!$('.reto')) return;
+  if (G.retos >= RETOS.length) $('.reto').innerHTML = '<b>¡Cumpliste todos los retos!</b> Ahora inventá lo que quieras.';
+  else $('.reto').innerHTML = '<b>Reto ' + (G.retos + 1) + ' de ' + RETOS.length + ':</b> ' + RETOS[G.retos][0];
+}
+function cambio() {
+  sucio = true; colorea();
+  if (G.retos < RETOS.length && RETOS[G.retos][1](C)) { G.retos++; ls.set('orquestaBit', G); S.gana(); $('.reto').innerHTML = '<b>¡Reto cumplido!</b>'; const r = $('.reto'); setTimeout(() => { if (r.isConnected) reto(); }, 1500); if (G.retos === RETOS.length) fin(); }
+}
+function inicio() {
+  menu('Pintá cuadraditos y escuchá tu canción.', [['Crear', 'Empezá una canción', () => { C = nueva(); idx = null; mesa(); }], ['Sorpresa', 'Bit empieza, vos seguís', () => { C = azar(); idx = null; mesa(); }], ['Mis canciones', G.canciones.length + ' guardadas', mias]], G.retos ? G.retos + ' de ' + RETOS.length + ' retos cumplidos' : '');
+}
+function azar() {
+  const c = nueva(), r = n => Math.floor(Math.random() * n), i = r(4), j = (i + 1 + r(3)) % 4; c.v = 95 + r(40);
+  let f = 2 + r(4); for (let p = 0; p < 8; p++) if (p % 2 === 0 || r(3) === 0) { f = Math.max(0, Math.min(7, f + r(3) - 1)); c.m[i][f] |= 1 << p | 1 << p + 8; }
+  [0, 4, 8, 12].forEach(p => c.m[j][4 + r(4)] |= 1 << p); [0, 4, 8, 12].forEach(p => c.b[2] |= 1 << p); [4, 12].forEach(p => c.b[1] |= 1 << p); for (let p = 2; p < 16; p += 4) c.b[0] |= 1 << p; return c;
+}
+function mias() {
+  if (!G.canciones.length) { cartel('Todavía no hay canciones', 'Creá una y tocá Guardar.', [['Entendido', () => { }]]); return; }
+  menu('Elegí una canción.', G.canciones.map((c, i) => ['Canción ' + (i + 1), 'Velocidad ' + c.v, () => { C = JSON.parse(JSON.stringify(c)); idx = i; mesa(); }]));
+  $('#atras').style.display = ''; $('#atras').onclick = inicio; $('.menu .dib').style.display = 'none'; $('.menu h2').style.fontSize = '34px';
+}
+function guardar() {
+  if (idx == null && G.canciones.length >= 8) { cartel('Ya hay 8 canciones', '¿Reemplazás la primera?', [['Reemplazar', () => { G.canciones.shift(); guardar(); }], ['No', () => { }]]); return false; }
+  const c = JSON.parse(JSON.stringify(C)); if (idx == null) idx = G.canciones.push(c) - 1; else G.canciones[idx] = c;
+  ls.set('orquestaBit', G); sucio = false; $('#gua').textContent = '¡Guardada!'; setTimeout(() => { const g = $('#gua'); if (g) g.textContent = 'Guardar'; }, 1500); return true;
+}
+function mesa() {
+  sucio = false; let pin = null;
+  pantalla('', '<div class="orq"><div class="inst">' + INS.map((x, i) => '<button class="b" style="--c:' + x[1] + '"><i style="background:' + x[1] + '"></i>' + x[0] + '</button>').join('') + '<span class="reto"></span></div><div id="reja"></div></div><div class="mandos"><button class="b p" id="play">Tocar</button><label>Velocidad <input type="range" id="vel" min="60" max="180" step="5"></label><button class="b" id="lim">Borrar todo</button><button class="b" id="gua">Guardar</button></div>',
+    () => sucio && (C.b.some(f => f) || C.m.flat().some(f => f)) ? cartel('¿Guardás la canción?', 'Todavía no la guardaste.', [['No guardar', inicio], ['Guardar', () => { if (guardar()) inicio(); }]]) : inicio());
+  const fila = (t, f, n) => '<span class="n">' + n + '</span>' + [...Array(16).keys()].map(p => '<button data-t="' + t + '" data-f="' + f + '" data-p="' + p + '" class="' + (p >> 2 & 1 ? 't' : '') + '" aria-label="' + n + ', paso ' + (p + 1) + '"></button>').join('');
+  $('#reja').innerHTML = NOTA.map((n, f) => fila('m', f, n)).join('') + '<span class="sep"></span>' + BAT.map((x, f) => fila('b', f, x[0])).join('');
+  const pone = b => {
+    const l = b.dataset.t === 'b' ? C.b : C.m[ins], f = +b.dataset.f, p = +b.dataset.p; if (pin == null) pin = !bit(l[f], p); if (!!bit(l[f], p) === pin) return;
+    l[f] ^= 1 << p; if (pin && !sona) { const a = S.ctx(); if (a) b.dataset.t === 'b' ? golpe(f, a.currentTime) : toca(ins, f, a.currentTime); } cambio();
+  };
+  $('#reja').onpointerdown = e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); pin = null; pone(b); } };
+  $('#reja').onpointerover = e => { const b = e.target.closest('button'); if (b && e.buttons && pin != null) pone(b); };
+  $('#reja').onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.f) { pin = null; pone(e.target); pin = null; } };
+  const sube = () => pin = null; addEventListener('pointerup', sube);
+  const elige = i => { ins = i; $$('.inst .b').forEach((b, k) => b.classList.toggle('on', k === i)); colorea(); };
+  $$('.inst .b').forEach((b, i) => b.onclick = () => { elige(i); if (!sona) toca(i, 4, S.ctx() ? S.ac.currentTime : 0); });
+  $('#vel').value = C.v; $('#vel').oninput = e => { C.v = +e.target.value; sucio = true; };
+  $('#play').onclick = () => dale(!sona); $('#lim').onclick = () => { const v = C.v; C = nueva(); C.v = v; cambio(); }; $('#gua').onclick = () => { if (guardar()) fin(); };
+  const tec = e => { if (e.code === 'Space' && !abierto()) { e.preventDefault(); dale(!sona); } }; addEventListener('keydown', tec);
+  alSalir = () => { dale(false); removeEventListener('keydown', tec); removeEventListener('pointerup', sube); };
+  elige(0); reto(); if (C.b[2]) dale(true);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && sona) dale(false); });
+inicio();
+window.__t = { RETOS, get C() { return C; }, get sona() { return sona; }, G };
+</script>
+
+<script src="/volver.js" data-pos="bl" data-dest="/#/"></script>
+<script src="/idea.js"></script>
+</body>
+</html>

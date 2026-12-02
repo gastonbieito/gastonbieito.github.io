@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El laberinto de Bit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#24204a;--dim:#6b6790;--f1:#eef1ff;--f2:#dcf7ea;--caja:#fff;--linea:#d9d3f3;--k:#1fa774;--k2:#12754f;--celda:#f1effb}
+html.oscuro{--ink:#eef0ff;--dim:#b3afdd;--f1:#17133a;--f2:#231c55;--caja:#2b2563;--linea:#443c86;--celda:#1d184a}
+*{box-sizing:border-box}
+html{height:100%;background:linear-gradient(160deg,var(--f1),var(--f2)) fixed}
+body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;font:600 18px/1.35 Nunito,"Segoe UI",Arial,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+header{flex:none;display:flex;align-items:center;gap:12px;padding:12px 18px;min-height:66px}
+header h1{margin:0;font-size:24px;font-weight:800}
+header .esp{flex:1}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px 66px}
+button{font:800 18px Nunito,"Segoe UI",Arial,sans-serif;color:inherit;border:0;border-radius:14px;cursor:pointer;background:none}
+.b{background:var(--caja);padding:9px 16px;box-shadow:0 4px 0 var(--linea)}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--linea)}
+.b:disabled{opacity:.45;cursor:default}
+.b.p{background:var(--k);color:#fff;box-shadow:0 4px 0 var(--k2)}
+.b.on{outline:3px solid var(--k);outline-offset:-3px}
+#redondos{position:fixed;left:68px;bottom:12px;display:flex;gap:10px;z-index:5}
+#redondos button{width:46px;height:46px;border-radius:50%;padding:0;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(20,16,60,.25);display:grid;place-items:center;transition:transform .18s}
+#redondos button:hover{transform:scale(1.1)}
+#redondos svg{width:24px;height:24px;fill:none;stroke:#24204a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sal,.llena .ent{display:none}.llena .sal{display:block}
+#son .x{display:none}#son.off .x{display:block;stroke:#ef476f}#son.off .onda{display:none}
+.menu{margin:auto;text-align:center;max-width:1000px}
+.menu .dib{width:130px;height:130px}
+.menu h2{margin:6px 0 2px;font-size:clamp(38px,6vw,64px);line-height:1.1;font-weight:800}
+.menu p{margin:0 0 22px;font-size:22px;color:var(--dim)}
+.menu .ops{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.menu .ops button{width:230px;padding:18px 14px;border-radius:22px;background:var(--caja);box-shadow:0 6px 0 var(--linea);transition:transform .16s}
+.menu .ops button:hover{transform:translateY(-4px)}
+.menu .ops b{display:block;font-size:23px;color:var(--k2)}
+html.oscuro .menu .ops b{color:#ffe08a}
+.menu .ops span{display:block;margin-top:4px;font-size:15px;font-weight:600;color:var(--dim)}
+.menu .pie{margin-top:20px;color:var(--dim)}
+#capa{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(20,14,60,.6)}
+#capa[hidden]{display:none}
+#capa>div{width:min(460px,90vw);padding:26px;border-radius:28px;background:var(--caja);text-align:center;animation:sube .3s cubic-bezier(.34,1.56,.64,1)}
+#capa h2{margin:0;font-size:34px}#capa p{margin:8px 0 18px;font-size:19px;color:var(--dim)}
+#capa .est{font-size:52px;letter-spacing:6px;color:#ffc61a;line-height:1.2}#capa .est i{font-style:normal;opacity:.25}
+#capa .bts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@keyframes sube{from{transform:translateY(24px) scale(.95);opacity:0}}
+@keyframes tiembla{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tiembla{animation:tiembla .15s 3}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><button class="b" id="atras">Volver</button><h1 id="tit"></h1><span class="esp"></span><span id="extra"></span></header>
+<main id="app"></main>
+<div id="redondos"><button id="pc" type="button"><svg class="ent" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="sal" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="son" type="button"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div>
+<div id="capa" hidden></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+if (ls.get('portalOscuro', false)) document.documentElement.classList.add('oscuro');
+// Sonido
+const S = {
+  on: !ls.get('portalMute', false), ac: null,
+  ctx() { if (!this.ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; this.ac = new A(); this.out = this.ac.createGain(); this.out.gain.value = this.on ? .6 : 0; this.out.connect(this.ac.destination); } if (this.ac.state === 'suspended') this.ac.resume(); return this.ac; },
+  nota(f, d = .18, v = .2, tipo = 'triangle', t) { const a = this.ctx(); if (!a) return; t = t || a.currentTime; const o = a.createOscillator(), g = a.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + d + .03); },
+  serie(fs, p = .09, v = .16) { const a = this.ctx(); if (a) fs.forEach((f, i) => this.nota(f, .25, v, 'triangle', a.currentTime + i * p)); },
+  gana() { this.serie([523, 659, 784, 1047]); }, mal() { this.serie([220, 175], .12); }
+};
+// Estos botones no se quedan con el foco del mouse: así la barra espaciadora no los vuelve a apretar.
+document.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+const pc = $('#pc'), son = $('#son');
+function pintaRedondos() { const f = !!document.fullscreenElement; pc.className = f ? 'llena' : ''; pc.title = f ? 'Salir de pantalla completa' : 'Pantalla completa'; son.className = S.on ? '' : 'off'; son.title = S.on ? 'Silenciar' : 'Prender el sonido'; [pc, son].forEach(b => b.setAttribute('aria-label', b.title)); }
+if (!document.fullscreenEnabled) pc.style.display = 'none';
+pc.onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => { }); };
+son.onclick = () => { S.on = !S.on; if (S.ac) S.out.gain.value = S.on ? .6 : 0; pintaRedondos(); };
+document.addEventListener('fullscreenchange', pintaRedondos); pintaRedondos();
+const BIT = '<svg class="dib" viewBox="0 0 52 52"><path d="M26 12V4" stroke="#24204a" stroke-width="2.5"/><circle cx="26" cy="4" r="3.2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/><rect x="8" y="12" width="36" height="28" rx="11" fill="#1fa774" stroke="#24204a" stroke-width="2.5"/><rect x="13" y="17" width="26" height="17" rx="7" fill="#fff"/><circle cx="20" cy="25.5" r="3.6" fill="#24204a"/><circle cx="32" cy="25.5" r="3.6" fill="#24204a"/><rect x="5" y="22" width="4" height="9" rx="2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/><rect x="43" y="22" width="4" height="9" rx="2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/><path d="M21 40v5M31 40v5" stroke="#24204a" stroke-width="2.5" stroke-linecap="round"/></svg>';
+// Pantallas
+let alSalir = null;
+function pantalla(tit, html, atras, extra) {
+  if (alSalir) { const f = alSalir; alSalir = null; f(); }
+  cierra(); $('#tit').textContent = tit; $('#app').innerHTML = html; $('#extra').innerHTML = extra || '';
+  $('#atras').style.display = atras ? '' : 'none'; $('#atras').onclick = atras || null;
+}
+function menu(sub, ops, pie) {
+  pantalla('', '<div class="menu">' + BIT + '<h2>El laberinto de Bit</h2><p>' + sub + '</p><div class="ops">' + ops.map(o => '<button><b>' + o[0] + '</b><span>' + o[1] + '</span></button>').join('') + '</div><div class="pie">' + (pie || '') + '</div></div>');
+  $$('.ops button').forEach((b, i) => b.onclick = () => { S.ctx(); S.nota(880, .08, .12); ops[i][2](); });
+}
+function cierra() { $('#capa').hidden = true; }
+function cartel(tit, txt, bts, est) {
+  $('#capa').innerHTML = '<div role="dialog"><h2>' + tit + '</h2>' + (est == null ? '' : '<div class="est">' + [0, 1, 2].map(i => i < est ? '★' : '<i>★</i>').join('') + '</div>') + '<p>' + txt + '</p><div class="bts">' + bts.map((b, i) => '<button class="b' + (i === bts.length - 1 ? ' p' : '') + '">' + b[0] + '</button>').join('') + '</div></div>';
+  $$('#capa button').forEach((b, i) => b.onclick = () => { cierra(); bts[i][1](); }); $('#capa').hidden = false;
+}
+let avisado = false;
+function fin() { if (!avisado && window.portalIdea) { avisado = true; window.portalIdea('fin'); } }
+const abierto = () => !$('#capa').hidden;
+</script>
+<style>
+.lab{flex:1;min-height:0;display:flex;gap:22px;justify-content:center;align-items:stretch}
+.lab .ver{flex:1;min-width:0;display:grid;place-items:center}
+#mapa{display:block;border-radius:18px;background:var(--caja);box-shadow:0 6px 20px rgba(20,60,50,.18)}
+.prog{width:330px;display:flex;flex-direction:column;gap:10px;min-height:0}
+#ord{flex:1;min-height:90px;overflow:auto;display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;padding:12px;border-radius:18px;background:var(--caja);box-shadow:inset 0 0 0 2px var(--linea)}
+#ord button{min-width:52px;height:44px;padding:0 10px;border-radius:12px;background:var(--k);color:#fff;font-size:20px}
+#ord button small{font-size:15px;margin-left:3px}
+#ord button.va{background:#ffc61a;color:#24204a}#ord button.mal{background:#ef476f}
+#ord .vac{color:var(--dim);font-size:16px}
+.flechas{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center}
+.flechas .b{height:44px;padding:0;font-size:24px}
+.flechas .ar{grid-column:2}
+#msj{min-height:26px;text-align:center}
+.dos{display:flex;gap:8px}.dos .b{flex:1;padding:9px 6px}
+</style>
+<script>
+const FL = { u: ['↑', 0, -1], d: ['↓', 0, 1], l: ['←', -1, 0], r: ['→', 1, 0] }, TEC = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r' }, OP = { u: 'd', d: 'u', l: 'r', r: 'l' };
+let G = Object.assign({ niv: 1, est: 0, dias: {}, pil: {} }, ls.get('laberintoBit', {}));
+const guarda = () => ls.set('laberintoBit', G);
+const azarDe = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const hoy = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+function crear(w, h, semilla) {
+  const R = azarDe(semilla), P = Array.from({ length: w * h }, () => ({})), vis = new Set([0]), pila = [0];
+  const vec = c => Object.keys(FL).map(k => { const x = c % w + FL[k][1], y = Math.floor(c / w) + FL[k][2]; return x >= 0 && y >= 0 && x < w && y < h ? [k, y * w + x] : null; }).filter(Boolean);
+  const abre = (c, k, n) => { P[c][k] = 1; P[n][OP[k]] = 1; };
+  while (pila.length) { const c = pila[pila.length - 1], l = vec(c).filter(v => !vis.has(v[1])); if (!l.length) { pila.pop(); continue; } const [k, n] = l[Math.floor(R() * l.length)]; abre(c, k, n); vis.add(n); pila.push(n); }
+  for (let i = 0; i < Math.floor(w * h / 12); i++) { const c = Math.floor(R() * w * h), l = vec(c).filter(v => !P[c][v[0]]); if (l.length) { const [k, n] = l[Math.floor(R() * l.length)]; abre(c, k, n); } }
+  // Pilas: en rincones si hay, si no en cualquier lado.
+  const libres = [...Array(w * h).keys()].filter(c => c && c !== w * h - 1), punt = c => (Object.keys(P[c]).length === 1 ? 0 : 1) + R(); const pu = new Map(libres.map(c => [c, punt(c)]));
+  return { w, h, P, pilas: libres.sort((a, b) => pu.get(a) - pu.get(b)).slice(0, 3) };
+}
+const medida = n => { const w = Math.min(11, 4 + Math.floor((n + 1) / 2)); return [w, Math.min(7, Math.max(3, w - 1))]; };
+function inicio() {
+  const d = G.dias[hoy()];
+  menu('Escribí el camino con flechas y mandá a Bit a la puerta.', [['Laberinto de hoy', d == null ? 'El mismo para todos. Juntá las 3 pilas con pocas flechas' : 'Hecho: ' + '★'.repeat(d), () => jugar('dia')], ['Seguir', 'Nivel ' + G.niv, () => jugar('niv')]], G.est ? G.est + ' pilas juntadas' : '');
+}
+function jugar(modo) {
+  const niv = G.niv, dia = hoy(), [w, h] = modo === 'dia' ? [9, 6] : medida(niv), L = crear(w, h, modo === 'dia' ? dia : 7919 * niv + 13);
+  let pr = [], pos = 0, dib = [0, 0], cor = false, junt = new Set(), viva = true, mal = -1, va = -1, mov = 0;
+  pantalla(modo === 'dia' ? 'Laberinto de hoy' : 'Nivel ' + niv, '<div class="lab"><div class="ver"><canvas id="mapa"></canvas></div><div class="prog"><div id="ord"></div><div id="msj"></div><div class="flechas"><button class="b ar" data-k="u">↑</button><button class="b" data-k="l" style="grid-column:1">←</button><button class="b" data-k="d">↓</button><button class="b" data-k="r">→</button></div><div class="dos"><button class="b" id="ult">Borrar último</button><button class="b" id="tod">Borrar todo</button></div><button class="b p" id="ir">¡Vamos, Bit!</button></div></div>', inicio);
+  ['u', 'l', 'd', 'r'].forEach(k => $('.flechas [data-k=' + k + ']').setAttribute('aria-label', { u: 'Arriba', l: 'Izquierda', d: 'Abajo', r: 'Derecha' }[k]));
+  const cv = $('#mapa'), msj = t => $('#msj').textContent = t || '';
+  function pinta() {
+    const caja = $('.ver'), s = Math.floor(Math.max(30, Math.min((caja.clientWidth - 24) / w, (caja.clientHeight - 24) / h, 96))), m = 10, dpr = window.devicePixelRatio || 1, W = s * w + m * 2, H = s * h + m * 2;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const x = cv.getContext('2d'), os = document.documentElement.classList.contains('oscuro'); x.scale(dpr, dpr); x.translate(m, m);
+    for (let c = 0; c < w * h; c++) { x.fillStyle = (c % w + Math.floor(c / w)) % 2 ? (os ? '#322b70' : '#f0fbf5') : (os ? '#2b2563' : '#e4f6ec'); x.fillRect(c % w * s, Math.floor(c / w) * s, s, s); }
+    // Puerta
+    const gx = (w - 1) * s, gy = (h - 1) * s; x.fillStyle = '#9a5b2e'; x.beginPath(); x.moveTo(gx + s * .24, gy + s * .86); x.lineTo(gx + s * .24, gy + s * .42); x.arc(gx + s * .5, gy + s * .42, s * .26, Math.PI, 0); x.lineTo(gx + s * .76, gy + s * .86); x.fill(); x.fillStyle = '#ffd23f'; x.beginPath(); x.arc(gx + s * .65, gy + s * .6, s * .05, 0, 7); x.fill();
+    L.pilas.forEach(c => { if (junt.has(c)) return; const a = c % w * s, b = Math.floor(c / w) * s; x.fillStyle = '#24204a'; x.fillRect(a + s * .44, b + s * .26, s * .12, s * .08); x.fillStyle = '#ffc61a'; x.fillRect(a + s * .36, b + s * .33, s * .28, s * .4); x.fillStyle = '#24204a'; x.fillRect(a + s * .36, b + s * .6, s * .28, s * .13); });
+    x.strokeStyle = os ? '#9fe8c9' : '#12754f'; x.lineWidth = Math.max(4, s * .08); x.lineCap = 'round'; x.beginPath();
+    for (let c = 0; c < w * h; c++) { const a = c % w * s, b = Math.floor(c / w) * s, p = L.P[c]; if (!p.u) { x.moveTo(a, b); x.lineTo(a + s, b); } if (!p.l) { x.moveTo(a, b); x.lineTo(a, b + s); } if (!p.r) { x.moveTo(a + s, b); x.lineTo(a + s, b + s); } if (!p.d) { x.moveTo(a, b + s); x.lineTo(a + s, b + s); } } x.stroke();
+    // Bit
+    const bx = dib[0] * s, by = dib[1] * s, rr = (a, b, c, d, r, f) => { x.fillStyle = f; x.beginPath(); x.roundRect(bx + a * s, by + b * s, c * s, d * s, r * s); x.fill(); };
+    rr(.47, .12, .06, .16, 0, '#24204a'); x.fillStyle = '#ffd23f'; x.beginPath(); x.arc(bx + s * .5, by + s * .14, s * .07, 0, 7); x.fill(); rr(.2, .25, .6, .5, .18, '#24204a'); rr(.24, .29, .52, .42, .15, '#8b5cf6'); rr(.31, .36, .38, .26, .1, '#fff');
+    x.fillStyle = '#24204a'; [.42, .58].forEach(e => { x.beginPath(); x.arc(bx + s * e, by + s * .49, s * .055, 0, 7); x.fill(); });
+  }
+  function ordenes() {
+    $('#ord').innerHTML = pr.length ? pr.map((o, i) => '<button class="' + (i === mal ? 'mal' : i === va ? 'va' : '') + '" title="Borrar esta orden">' + FL[o[0]][0] + (o[1] > 1 ? '<small>x' + o[1] + '</small>' : '') + '</button>').join('') : '<span class="vac">Tocá las flechas, o usá las del teclado. Enter: salir a caminar.</span>';
+    $$('#ord button').forEach((b, i) => b.onclick = () => { if (cor) return; pr.splice(i, 1); mal = -1; ordenes(); });
+    const v = $('#ord .va') || $('#ord .mal'); if (v) v.scrollIntoView({ block: 'nearest' }); else if (!cor) $('#ord').scrollTop = 99999;
+    ['ult', 'tod', 'ir'].forEach(i => $('#' + i).disabled = cor || !pr.length);
+  }
+  function agrega(k) { if (cor || abierto()) return; mal = -1; msj(); const u = pr[pr.length - 1]; if (u && u[0] === k) u[1]++; else pr.push([k, 1]); S.nota({ u: 784, d: 523, l: 587, r: 659 }[k], .09, .12); ordenes(); }
+  const espera = t => new Promise(r => setTimeout(r, t));
+  // Cada paso dura lo mismo aunque la laptop vaya lenta.
+  function anda(a, b, ms) { return new Promise(r => { const t0 = performance.now(), id = ++mov, f = t => { if (!viva || id !== mov) return r(); const p = Math.min(1, (t - t0) / ms); dib = [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p]; pinta(); p < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); }); }
+  const xy = c => [c % w, Math.floor(c / w)];
+  async function ir() {
+    if (cor || !pr.length || abierto()) return; cor = true; pos = 0; junt = new Set(); mal = -1; msj(); dib = [0, 0];
+    const total = pr.reduce((a, o) => a + o[1], 0), ms = Math.max(90, Math.min(260, 6000 / total));
+    for (let i = 0; i < pr.length; i++) {
+      va = i; ordenes();
+      for (let k = 0; k < pr[i][1]; k++) {
+        const o = pr[i][0], a = xy(pos);
+        if (!L.P[pos][o]) {
+          const c = [a[0] + FL[o][1] * .18, a[1] + FL[o][2] * .18]; await anda(a, c, 80); await anda(c, a, 80); if (!viva) return;
+          S.mal(); va = -1; mal = i; ordenes(); cv.classList.add('tiembla'); msj('La flecha roja choca con una pared.'); await espera(1100); if (!viva) return; cv.classList.remove('tiembla'); return vuelve();
+        }
+        pos += FL[o][1] + FL[o][2] * w; await anda(a, xy(pos), ms); if (!viva) return;
+        if (L.pilas.includes(pos) && !junt.has(pos)) { junt.add(pos); S.serie([880, 1175], .07); pinta(); } else S.nota(330, .04, .05);
+        if (pos === w * h - 1) return llego();
+      }
+    }
+    va = -1; msj('Bit se quedó a mitad de camino. Agregá flechas.'); S.mal(); await espera(1100); if (viva) vuelve();
+  }
+  function vuelve() { cor = false; va = -1; pos = 0; dib = [0, 0]; junt = new Set(); pinta(); ordenes(); }
+  function llego() {
+    va = -1; S.gana(); const n = junt.size; const antes = modo === 'dia' ? G.dias[dia] || 0 : G.pil[niv] || 0; G.est += Math.max(0, n - antes); if (modo === 'niv') G.pil[niv] = Math.max(n, antes);
+    if (modo === 'dia' && window.portalTop) window.portalTop.enviar('laberinto', n * 1000 + Math.max(0, 500 - pr.reduce((a, o) => a + o[1], 0)));
+    if (modo === 'dia') { G.dias = { [dia]: Math.max(n, G.dias[dia] || 0) }; } else if (G.niv === niv) G.niv++;
+    guarda();
+    const txt = n === 3 ? 'Juntaste las tres pilas.' : n ? 'Juntaste ' + n + ' de 3 pilas.' : 'Llegaste. También podés pasar por las pilas.';
+    cartel('¡Llegó!', txt, modo === 'dia' ? [['Otra vez', () => vuelve()], ['Listo', () => { inicio(); fin(); }]] : [['Otra vez', () => { G.niv = niv; guarda(); vuelve(); }], ['Nivel ' + (niv + 1), () => { jugar('niv'); if (niv % 6 === 0) fin(); }]], n);
+  }
+  $$('.flechas .b').forEach(b => b.onclick = () => agrega(b.dataset.k)); $('#ir').onclick = ir;
+  const ult = () => { if (cor) return; const u = pr[pr.length - 1]; if (u && --u[1] <= 0) pr.pop(); mal = -1; ordenes(); };
+  $('#ult').onclick = ult; $('#tod').onclick = () => { pr = []; mal = -1; msj(); ordenes(); };
+  const tec = e => { if (abierto() || document.querySelector('.topM')) return; if (TEC[e.key]) { e.preventDefault(); agrega(TEC[e.key]); } else if (e.key === 'Enter') { e.preventDefault(); ir(); } else if (e.key === 'Backspace') { e.preventDefault(); ult(); } };
+  addEventListener('keydown', tec); addEventListener('resize', pinta); alSalir = () => { viva = false; removeEventListener('keydown', tec); removeEventListener('resize', pinta); };
+  ordenes(); pinta(); window.__lab = L;
+}
+inicio();
+window.__t = { crear, medida, G };
+</script>
+
+<script src="/volver.js" data-pos="bl" data-dest="/#/"></script>
+<script src="/idea.js"></script>
+<script src="/datos.js"></script>
+<script src="/config.js"></script>
+<script src="/top.js" data-juegos="laberinto" data-x="180"></script>
+</body>
+</html>

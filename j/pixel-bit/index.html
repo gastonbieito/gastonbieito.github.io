@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El píxel de Bit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#24204a;--dim:#6b6790;--f1:#eef1ff;--f2:#ffe3ee;--caja:#fff;--linea:#d9d3f3;--k:#ec5f8f;--k2:#bb3565;--celda:#f1effb}
+html.oscuro{--ink:#eef0ff;--dim:#b3afdd;--f1:#17133a;--f2:#231c55;--caja:#2b2563;--linea:#443c86;--celda:#1d184a}
+*{box-sizing:border-box}
+html{height:100%;background:linear-gradient(160deg,var(--f1),var(--f2)) fixed}
+body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;font:600 18px/1.35 Nunito,"Segoe UI",Arial,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+header{flex:none;display:flex;align-items:center;gap:12px;padding:12px 18px;min-height:66px}
+header h1{margin:0;font-size:24px;font-weight:800}
+header .esp{flex:1}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px 66px}
+button{font:800 18px Nunito,"Segoe UI",Arial,sans-serif;color:inherit;border:0;border-radius:14px;cursor:pointer;background:none}
+.b{background:var(--caja);padding:9px 16px;box-shadow:0 4px 0 var(--linea)}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--linea)}
+.b:disabled{opacity:.45;cursor:default}
+.b.p{background:var(--k);color:#fff;box-shadow:0 4px 0 var(--k2)}
+.b.on{outline:3px solid var(--k);outline-offset:-3px}
+#redondos{position:fixed;left:68px;bottom:12px;display:flex;gap:10px;z-index:5}
+#redondos button{width:46px;height:46px;border-radius:50%;padding:0;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(20,16,60,.25);display:grid;place-items:center;transition:transform .18s}
+#redondos button:hover{transform:scale(1.1)}
+#redondos svg{width:24px;height:24px;fill:none;stroke:#24204a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sal,.llena .ent{display:none}.llena .sal{display:block}
+#son .x{display:none}#son.off .x{display:block;stroke:#ef476f}#son.off .onda{display:none}
+.menu{margin:auto;text-align:center;max-width:1000px}
+.menu .dib{width:130px;height:130px}
+.menu h2{margin:6px 0 2px;font-size:clamp(38px,6vw,64px);line-height:1.1;font-weight:800}
+.menu p{margin:0 0 22px;font-size:22px;color:var(--dim)}
+.menu .ops{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.menu .ops button{width:230px;padding:18px 14px;border-radius:22px;background:var(--caja);box-shadow:0 6px 0 var(--linea);transition:transform .16s}
+.menu .ops button:hover{transform:translateY(-4px)}
+.menu .ops b{display:block;font-size:23px;color:var(--k2)}
+html.oscuro .menu .ops b{color:#ffe08a}
+.menu .ops span{display:block;margin-top:4px;font-size:15px;font-weight:600;color:var(--dim)}
+.menu .pie{margin-top:20px;color:var(--dim)}
+#capa{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(20,14,60,.6)}
+#capa[hidden]{display:none}
+#capa>div{width:min(460px,90vw);padding:26px;border-radius:28px;background:var(--caja);text-align:center;animation:sube .3s cubic-bezier(.34,1.56,.64,1)}
+#capa h2{margin:0;font-size:34px}#capa p{margin:8px 0 18px;font-size:19px;color:var(--dim)}
+#capa .est{font-size:52px;letter-spacing:6px;color:#ffc61a;line-height:1.2}#capa .est i{font-style:normal;opacity:.25}
+#capa .bts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@keyframes sube{from{transform:translateY(24px) scale(.95);opacity:0}}
+@keyframes tiembla{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tiembla{animation:tiembla .15s 3}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><button class="b" id="atras">Volver</button><h1 id="tit"></h1><span class="esp"></span><span id="extra"></span></header>
+<main id="app"></main>
+<div id="redondos"><button id="pc" type="button"><svg class="ent" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="sal" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="son" type="button"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div>
+<div id="capa" hidden></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+if (ls.get('portalOscuro', false)) document.documentElement.classList.add('oscuro');
+// Sonido
+const S = {
+  on: !ls.get('portalMute', false), ac: null,
+  ctx() { if (!this.ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; this.ac = new A(); this.out = this.ac.createGain(); this.out.gain.value = this.on ? .6 : 0; this.out.connect(this.ac.destination); } if (this.ac.state === 'suspended') this.ac.resume(); return this.ac; },
+  nota(f, d = .18, v = .2, tipo = 'triangle', t) { const a = this.ctx(); if (!a) return; t = t || a.currentTime; const o = a.createOscillator(), g = a.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + d + .03); },
+  serie(fs, p = .09, v = .16) { const a = this.ctx(); if (a) fs.forEach((f, i) => this.nota(f, .25, v, 'triangle', a.currentTime + i * p)); },
+  gana() { this.serie([523, 659, 784, 1047]); }, mal() { this.serie([220, 175], .12); }
+};
+// Estos botones no se quedan con el foco del mouse: así la barra espaciadora no los vuelve a apretar.
+document.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+const pc = $('#pc'), son = $('#son');
+function pintaRedondos() { const f = !!document.fullscreenElement; pc.className = f ? 'llena' : ''; pc.title = f ? 'Salir de pantalla completa' : 'Pantalla completa'; son.className = S.on ? '' : 'off'; son.title = S.on ? 'Silenciar' : 'Prender el sonido'; [pc, son].forEach(b => b.setAttribute('aria-label', b.title)); }
+if (!document.fullscreenEnabled) pc.style.display = 'none';
+pc.onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => { }); };
+son.onclick = () => { S.on = !S.on; if (S.ac) S.out.gain.value = S.on ? .6 : 0; pintaRedondos(); };
+document.addEventListener('fullscreenchange', pintaRedondos); pintaRedondos();
+const BIT = '<svg class="dib" viewBox="0 0 52 52"><path d="M26 12V4" stroke="#24204a" stroke-width="2.5"/><circle cx="26" cy="4" r="3.2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/><rect x="8" y="12" width="36" height="28" rx="11" fill="#ec5f8f" stroke="#24204a" stroke-width="2.5"/><rect x="13" y="17" width="26" height="17" rx="7" fill="#fff"/><circle cx="20" cy="25.5" r="3.6" fill="#24204a"/><circle cx="32" cy="25.5" r="3.6" fill="#24204a"/><rect x="5" y="22" width="4" height="9" rx="2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/><rect x="43" y="22" width="4" height="9" rx="2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/><path d="M21 40v5M31 40v5" stroke="#24204a" stroke-width="2.5" stroke-linecap="round"/></svg>';
+// Pantallas
+let alSalir = null;
+function pantalla(tit, html, atras, extra) {
+  if (alSalir) { const f = alSalir; alSalir = null; f(); }
+  cierra(); $('#tit').textContent = tit; $('#app').innerHTML = html; $('#extra').innerHTML = extra || '';
+  $('#atras').style.display = atras ? '' : 'none'; $('#atras').onclick = atras || null;
+}
+function menu(sub, ops, pie) {
+  pantalla('', '<div class="menu">' + BIT + '<h2>El píxel de Bit</h2><p>' + sub + '</p><div class="ops">' + ops.map(o => '<button><b>' + o[0] + '</b><span>' + o[1] + '</span></button>').join('') + '</div><div class="pie">' + (pie || '') + '</div></div>');
+  $$('.ops button').forEach((b, i) => b.onclick = () => { S.ctx(); S.nota(880, .08, .12); ops[i][2](); });
+}
+function cierra() { $('#capa').hidden = true; }
+function cartel(tit, txt, bts, est) {
+  $('#capa').innerHTML = '<div role="dialog"><h2>' + tit + '</h2>' + (est == null ? '' : '<div class="est">' + [0, 1, 2].map(i => i < est ? '★' : '<i>★</i>').join('') + '</div>') + '<p>' + txt + '</p><div class="bts">' + bts.map((b, i) => '<button class="b' + (i === bts.length - 1 ? ' p' : '') + '">' + b[0] + '</button>').join('') + '</div></div>';
+  $$('#capa button').forEach((b, i) => b.onclick = () => { cierra(); bts[i][1](); }); $('#capa').hidden = false;
+}
+let avisado = false;
+function fin() { if (!avisado && window.portalIdea) { avisado = true; window.portalIdea('fin'); } }
+const abierto = () => !$('#capa').hidden;
+</script>
+<style>
+.lista{flex:1;min-height:0;overflow:auto;grid-auto-rows:max-content;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px;align-content:start;padding:4px}
+.lista button{padding:10px;border-radius:20px;background:var(--caja);box-shadow:0 5px 0 var(--linea);font-size:15px}
+.lista button:hover{transform:translateY(-3px)}
+.lista canvas{display:block;width:100%!important;height:auto!important;aspect-ratio:1;border-radius:10px;margin-bottom:6px}
+.lista i{font-style:normal;color:#ffc61a;letter-spacing:2px;display:block}
+.mesa{flex:1;min-height:0;display:flex;gap:26px;justify-content:center;align-items:center}
+.mesa .col{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0}
+.mesa canvas{display:block;border-radius:14px;background:var(--caja);box-shadow:0 6px 20px rgba(40,30,90,.16);touch-action:none}
+#tab{cursor:crosshair}
+.pal{display:grid;grid-template-columns:repeat(2,46px);gap:8px}
+.pal button{width:46px;height:46px;border-radius:12px;box-shadow:inset 0 0 0 2px rgba(36,32,74,.18)}
+.pal button.on{outline:4px solid var(--k);outline-offset:2px}
+.pal .goma{background:var(--caja);display:grid;place-items:center}.pal .goma svg{width:26px}
+.lado{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.fila{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.gal{position:relative}.gal .bor{position:absolute;right:4px;top:4px;width:30px;height:30px;padding:0;border-radius:50%;background:#fff;color:#c0325c;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.gal>button:first-child{width:100%}
+.cuadros{display:flex;gap:6px}.cuadros .b{padding:6px 13px}
+</style>
+<script>
+const COL = { k: '#24204a', w: '#ffffff', t: '#a7adc6', r: '#ef476f', o: '#ff8a3d', y: '#ffd23f', g: '#2fbf71', d: '#17805a', c: '#7fd3ff', b: '#3d8bfd', v: '#8b5cf6', p: '#ff9ecb', n: '#9a5b2e', s: '#ffd6a8' };
+const NOM = { k: 'negro', w: 'blanco', t: 'gris', r: 'rojo', o: 'naranja', y: 'amarillo', g: 'verde', d: 'verde oscuro', c: 'celeste', b: 'azul', v: 'violeta', p: 'rosa', n: 'marrón', s: 'piel' };
+const par = h => h.split(' ').map(r => r + [...r].reverse().join('')), imp = h => h.split(' ').map(r => r + [...r].reverse().slice(1).join(''));
+const DIB = [
+  ['Corazón', imp('.r. rrr rrr .rr ..r')], ['Flor', imp('..p .py ..p .gg ..g')], ['Carita', imp('.yy yky yyy ykk .yy')], ['Arbolito', imp('..g .gg ggg ..n ..n')],
+  ['Bit', par('...y vvvv vwww vwkw vwkw vwww vvvv ..k.')], ['Fantasma', par('..cc .ccc cwkc cwkc cccc cccc cccc c.cc')], ['Hongo', par('..rr .rwr rrrr rwrr rrrr ..sk ..ss ..ss')],
+  ['Gato', par('o... oo.. oooo okoo oooo oowp ooww .ooo')], ['Pez', '...oo... ..cccc.o .cccccoo ckcccooo cccccooo .cccccoo ..cccc.o ...oo...'.split(' ')],
+  ['Cohete', par('.....r ....rr ....ww ...www ...wcb ...wcb ...www ..rwww .rrwww .rrwww ....oo .....y')],
+  ['Rana', par('...... .gg... gwwg.. gwkggg gggggg gggggg gkgggg ggkkkk .ggppp ..gggg .ggwww gg.ggg')],
+  ['Casa', par('.....r ....rr ...rrr ..rrrr .rrrrr rrrrrr .yyyyy .yccyy .yccyn .yyyyn .yyyyn gggggg')],
+  ['Bit gigante', par('........ .......y .......k ..kkkkkk .kvvvvvv .kvvvvvv .kvwwwww ykvwwwww ykvwwkkw ykvwwkkw .kvwwwww .kvwwwwk .kvvvvvv ..kkkkkk ....kk.. ....kk..')],
+  ['Mariposa', par('........ .....k.. ......k. .vvv...k vvvvv..k vppvvv.n vpppvvvn vppppvvn vvpppvvn .vvvvvvn ..oooovn .ooyyoon .oyyyoon .ooyyo.n ..ooo..n ........')]
+];
+let G = Object.assign({ copia: {}, memo: {}, gal: [], ult: '' }, ls.get('pixelBit', {}));
+const guarda = () => ls.set('pixelBit', G);
+function pinta(cv, filas, tam, op = {}) {
+  const n = filas.length, d = Math.max(1, Math.floor(tam / n)); cv.width = cv.height = d * n; cv.style.width = cv.style.height = op.css || d * n + 'px';
+  const x = cv.getContext('2d'), est = getComputedStyle(document.documentElement);
+  if (!op.transp) { x.fillStyle = est.getPropertyValue('--celda').trim() || '#f1effb'; x.fillRect(0, 0, d * n, d * n); }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const c = COL[filas[j][i]]; if (c) { x.fillStyle = c; x.fillRect(i * d, j * d, d, d); } }
+  if (op.lineas) { x.strokeStyle = 'rgba(110,100,170,.28)'; x.beginPath(); for (let i = 1; i < n; i++) { x.moveTo(i * d + .5, 0); x.lineTo(i * d + .5, d * n); x.moveTo(0, i * d + .5); x.lineTo(d * n, i * d + .5); } x.stroke(); }
+  (op.marcas || []).forEach(([i, j]) => { x.strokeStyle = '#ef476f'; x.lineWidth = Math.max(3, d / 10); x.strokeRect(i * d + 3, j * d + 3, d - 6, d - 6); });
+}
+const vacio = n => Array.from({ length: n }, () => Array(n).fill('.'));
+const lado = () => Math.max(240, Math.min(innerHeight - 200, (innerWidth - 330) / 2, 620)), ladoSolo = () => Math.max(260, Math.min(innerHeight - 150, innerWidth - 420, 760));
+// Pinta con el mouse, también arrastrando (sin saltearse cuadraditos).
+function lienzo(cv, dato) {
+  let pin = false, ant = null;
+  const celda = e => { const r = cv.getBoundingClientRect(), n = dato().length; return [Math.floor((e.clientX - r.left) / r.width * n), Math.floor((e.clientY - r.top) / r.height * n)]; };
+  const pone = (i, j, e) => { const n = dato().length; if (i >= 0 && j >= 0 && i < n && j < n) cv.pone(i, j, e); };
+  cv.oncontextmenu = e => e.preventDefault();
+  cv.onpointerdown = e => { e.preventDefault(); pin = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { } cv.empieza && cv.empieza(); ant = celda(e); pone(...ant, e); };
+  cv.onpointermove = e => { if (!pin) return; const c = celda(e), p = Math.max(Math.abs(c[0] - ant[0]), Math.abs(c[1] - ant[1])); for (let k = 1; k <= p; k++) pone(Math.round(ant[0] + (c[0] - ant[0]) * k / p), Math.round(ant[1] + (c[1] - ant[1]) * k / p), e); ant = c; };
+  cv.onpointerup = cv.onpointercancel = () => { if (pin) { pin = false; cv.suelta && cv.suelta(); } };
+}
+const GOMA = '<button class="goma" data-c="." title="Goma" aria-label="Goma"><svg viewBox="0 0 24 24"><path d="M8 20l-5-5L14 4l7 7-9 9z" fill="#ff9ecb" stroke="#24204a" stroke-width="2" stroke-linejoin="round"/><path d="M8.500 9.500l7 7" stroke="#24204a" stroke-width="2"/></svg></button>';
+function paleta(cs, pone) {
+  $('.pal').innerHTML = cs.map(c => '<button data-c="' + c + '" style="background:' + COL[c] + '" title="' + NOM[c] + '" aria-label="' + NOM[c] + '"></button>').join('') + GOMA;
+  const elige = c => { pone(c); $$('.pal button').forEach(b => b.classList.toggle('on', b.dataset.c === c)); };
+  $$('.pal button').forEach(b => b.onclick = () => { S.nota(700, .06, .08); elige(b.dataset.c); }); elige(cs[0]);
+}
+const NOTAS = [523, 587, 659, 784, 880, 1047]; let tPint = 0;
+function tic(c) { const t = performance.now(); if (t - tPint > 45) { tPint = t; S.nota(c === '.' ? 260 : NOTAS[Object.keys(COL).indexOf(c) % 6], .09, .09); } }
+function inicio() {
+  const c = Object.keys(G.copia).length, m = Object.keys(G.memo).length;
+  menu('Las imágenes de la compu están hechas de cuadraditos.', [['Copiar', 'Repetí el dibujo', () => lista('copia')], ['De memoria', 'Mirá, se tapa y armalo', () => lista('memo')], ['Dibujo libre', 'Inventá y guardá el tuyo', galeria]], c + m ? c + ' de ' + DIB.length + ' copiados · ' + m + ' de 9 de memoria' : '');
+}
+function lista(modo) {
+  const L = modo === 'memo' ? DIB.slice(0, 9) : DIB;
+  pantalla(modo === 'memo' ? 'De memoria' : 'Copiar', '<div class="lista">' + L.map((d, i) => '<button><canvas></canvas>' + (modo === 'memo' && !G.memo[d[0]] ? 'Sorpresa ' + (i + 1) : d[0]) + '<i>' + '★'.repeat(G[modo][d[0]] || 0) + '&nbsp;</i></button>').join('') + '</div>', inicio);
+  $$('.lista button').forEach((b, i) => { const tapado = modo === 'memo' && !G.memo[L[i][0]]; pinta(b.firstChild, tapado ? vacio(L[i][1].length) : L[i][1], 160, { css: '100%', lineas: tapado }); b.onclick = () => jugar(modo, i); });
+}
+function jugar(modo, k) {
+  const [nom, mod] = DIB[k], n = mod.length, memo = modo === 'memo', L = memo ? 9 : DIB.length;
+  let D = vacio(n), color = 'k', ayudas = 0, visto = true, hecho = false, marcas = [], tm = 0, aciertos = 0;
+  pantalla(nom && memo ? 'De memoria' : nom, '<div class="mesa"><div class="col"><b id="rot">Modelo</b><canvas id="mod"></canvas><button class="b" id="ay"></button></div><div class="col"><b>Tu dibujo</b><canvas id="tab"></canvas><button class="b" id="bor">Borrar todo</button></div><div class="pal"></div></div>', () => lista(modo));
+  const cs = [...new Set(mod.join(''))].filter(c => c !== '.'); paleta(cs, c => color = c);
+  const cv = $('#tab');
+  function dib() { pinta($('#mod'), visto ? mod : vacio(n), lado(), { lineas: 1 }); pinta(cv, D, lado(), { lineas: 1, marcas }); }
+  function tapar(seg) {
+    visto = true; let s = seg; clearInterval(tm); const r = () => { $('#rot').textContent = s > 0 ? 'Miralo bien: ' + s : '¿Cómo era?'; }; r(); dib(); $('#ay').disabled = true;
+    tm = setInterval(() => { if (--s <= 0) { clearInterval(tm); visto = false; $('#ay').disabled = false; dib(); } r(); }, 1000);
+  }
+  $('#ay').textContent = memo ? 'Mirar otra vez' : 'Ver qué falta';
+  $('#ay').onclick = () => { ayudas++; if (memo) tapar(3); else { marcas = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (D[j][i] !== mod[j][i]) marcas.push([i, j]); dib(); setTimeout(() => { marcas = []; if (!hecho && cv.isConnected) dib(); }, 1600); } };
+  $('#bor').onclick = () => { D = vacio(n); dib(); };
+  cv.pone = (i, j, e) => { if (hecho || (memo && visto)) return; const c = e.buttons === 2 ? '.' : color; if (D[j][i] === c) return; D[j][i] = c; tic(c); dib(); };
+  cv.suelta = () => {
+    if (hecho || D.some((f, j) => f.join('') !== mod[j])) return;
+    hecho = true; visto = true; clearInterval(tm); dib(); S.gana();
+    const e = ayudas === 0 ? 3 : ayudas < 3 ? 2 : 1; G[modo][nom] = Math.max(G[modo][nom] || 0, e); guarda();
+    setTimeout(() => { if (!cv.isConnected) return; cartel('¡Quedó igual!', nom + ': ' + n * n + ' cuadraditos.', [['Elegir otro', () => lista(modo)]].concat(k + 1 < L ? [['Siguiente', () => jugar(modo, k + 1)]] : []), e); if (Object.keys(G[modo]).length === L) fin(); }, 700);
+  };
+  lienzo(cv, () => D);
+  const re = () => dib(); addEventListener('resize', re); alSalir = () => { clearInterval(tm); removeEventListener('resize', re); };
+  memo ? tapar(n === 5 ? 5 : 10) : dib();
+}
+function png(filas, tam) { const c = document.createElement('canvas'); pinta(c, filas, tam, { transp: 1 }); return c.toDataURL('image/png'); }
+function galeria() {
+  pantalla('Dibujo libre', '<div class="lista">' + [8, 12, 16].map(n => '<button class="nue"><canvas></canvas>Nuevo de ' + n + ' x ' + n + '</button>').join('') + G.gal.map((g, i) => '<div class="gal"><button class="abr"><canvas></canvas>Dibujo ' + (i + 1) + '</button><button class="bor" title="Borrar" aria-label="Borrar dibujo ' + (i + 1) + '">×</button></div>').join('') + '</div>', inicio);
+  $$('.nue').forEach((b, i) => { pinta(b.firstChild, vacio([8, 12, 16][i]), 160, { css: '100%', lineas: 1 }); b.onclick = () => libre(null, [8, 12, 16][i]); });
+  $$('.abr').forEach((b, i) => { pinta(b.firstChild, G.gal[i][0], 160, { css: '100%' }); b.onclick = () => libre(i); });
+  $$('.gal .bor').forEach((b, i) => b.onclick = () => cartel('¿Borrar el dibujo ' + (i + 1) + '?', 'No se puede recuperar.', [['Borrar', () => { G.gal.splice(i, 1); G.ult = G.gal.length ? png(G.gal[G.gal.length - 1][0], 64) : ''; guarda(); galeria(); }], ['Dejarlo', () => { }]]));
+}
+function libre(idx, n) {
+  let Q = idx == null ? [vacio(n)] : G.gal[idx].map(q => q.map(r => [...r])), q = 0, color = 'k', balde = false, hist = [], play = 0, sucio = false; n = Q[0].length;
+  const salir = () => sucio ? cartel('¿Guardás el dibujo?', 'Todavía no lo guardaste.', [['No guardar', galeria], ['Guardar', () => { if (guardar()) galeria(); }]]) : galeria();
+  pantalla('Dibujo libre', '<div class="mesa"><div class="pal"></div><canvas id="tab"></canvas><div class="lado"><div class="fila"><button class="b" id="bal">Balde</button><button class="b" id="des">Deshacer</button></div><button class="b" id="lim">Limpiar</button><b>Animación</b><div class="cuadros"></div><button class="b" id="pla">Ver animación</button><button class="b" id="baj">Bajar imagen</button><button class="b p" id="gua">Guardar</button></div></div>', salir);
+  paleta(Object.keys(COL), c => color = c); const cv = $('#tab');
+  const dib = () => pinta(cv, Q[q], ladoSolo(), { lineas: !play });
+  function cuadros() {
+    $('.cuadros').innerHTML = Q.map((_, i) => '<button class="b' + (i === q ? ' on' : '') + '">' + (i + 1) + '</button>').join('') + (Q.length < 4 ? '<button class="b mas" title="Agregar cuadro" aria-label="Agregar cuadro">+</button>' : '');
+    $$('.cuadros .b:not(.mas)').forEach((b, i) => b.onclick = () => { para(); q = i; cuadros(); dib(); });
+    const m = $('.mas'); if (m) m.onclick = () => { para(); Q.splice(q + 1, 0, Q[q].map(r => [...r])); q++; hist = []; sucio = true; cuadros(); dib(); };
+    $('#pla').disabled = Q.length < 2;
+  }
+  function para() { clearInterval(play); play = 0; if ($('#pla')) $('#pla').textContent = 'Ver animación'; }
+  const foto = () => { hist.push([q, Q[q].map(r => [...r])]); if (hist.length > 40) hist.shift(); sucio = true; };
+  cv.empieza = () => { para(); foto(); dib(); cuadros(); };
+  cv.pone = (i, j, e) => {
+    const c = e.buttons === 2 ? '.' : color, D = Q[q]; if (D[j][i] === c) return; tic(c);
+    if (balde) { const v = D[j][i], pila = [[i, j]]; while (pila.length) { const [a, b] = pila.pop(); if (a < 0 || b < 0 || a >= n || b >= n || D[b][a] !== v) continue; D[b][a] = c; pila.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); } } else D[j][i] = c;
+    dib();
+  };
+  lienzo(cv, () => Q[q]);
+  $('#bal').onclick = () => { balde = !balde; $('#bal').classList.toggle('on', balde); };
+  const des = () => { const h = hist.pop(); if (h && Q[h[0]]) { para(); q = h[0]; Q[q] = h[1]; cuadros(); dib(); } };
+  $('#des').onclick = des; $('#lim').onclick = () => { para(); foto(); Q[q] = vacio(n); dib(); };
+  $('#pla').onclick = () => { if (play) { para(); dib(); return; } $('#pla').textContent = 'Parar'; play = setInterval(() => { q = (q + 1) % Q.length; cuadros(); dib(); }, 280); };
+  $('#baj').onclick = () => { para(); const a = document.createElement('a'); a.href = png(Q[q], 640); a.download = 'mi-dibujo.png'; a.click(); };
+  function guardar() {
+    para(); const d = Q.map(x => x.map(r => r.join('')));
+    if (idx == null && G.gal.length >= 20) { cartel('Galería llena', 'Entran 20 dibujos. Borrá alguno para guardar este.', [['Entendido', () => { }]]); return false; }
+    if (idx == null) { G.gal.push(d); idx = G.gal.length - 1; } else G.gal[idx] = d;
+    G.ult = png(d[0], 64); guarda(); sucio = false; S.gana(); $('#gua').textContent = '¡Guardado!'; setTimeout(() => { const g = $('#gua'); if (g) g.textContent = 'Guardar'; }, 1500); return true;
+  }
+  $('#gua').onclick = () => { if (guardar()) fin(); };
+  const re = () => dib(), tec = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); des(); } };
+  addEventListener('resize', re); addEventListener('keydown', tec); alSalir = () => { clearInterval(play); removeEventListener('resize', re); removeEventListener('keydown', tec); };
+  cuadros(); dib();
+}
+inicio();
+window.__t = { DIB, jugar, libre, G };
+</script>
+
+<script src="/volver.js" data-pos="bl" data-dest="/#/"></script>
+<script src="/idea.js"></script>
+</body>
+</html>

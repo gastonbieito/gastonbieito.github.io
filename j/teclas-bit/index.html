@@ -405,6 +405,7 @@ function teclaLlu(e) {
 }
 function finLluvia() {
   modo = ''; cancelAnimationFrame(raf);
+  if (pts && window.portalTop) window.portalTop.enviar('lluvia', pts);
   var rec = pts > G.rec; if (rec) { G.rec = pts; guardar(); }
   sFin();
   $('rTit').textContent = rec ? '¡Nuevo récord!' : '¡Se terminó la lluvia!';
@@ -424,5 +425,8 @@ window.__teclas = { get txt() { return txt; }, get pos() { return pos; }, get mo
 </script>
 <script src="/volver.js" data-pos="bl" data-dest="/#/"></script>
 <script src="/idea.js"></script>
+<script src="/datos.js"></script>
+<script src="/config.js"></script>
+<script src="/top.js" data-juegos="lluvia" data-x="124"></script>
 </body>
 </html>

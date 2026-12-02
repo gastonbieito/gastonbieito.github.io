@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La memoria de Bit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#24204a;--dim:#6b6790;--f1:#eef1ff;--f2:#dcecff;--caja:#fff;--linea:#d9d3f3;--k:#2f86e8;--k2:#1a5fb0;--celda:#f1effb}
+html.oscuro{--ink:#eef0ff;--dim:#b3afdd;--f1:#17133a;--f2:#231c55;--caja:#2b2563;--linea:#443c86;--celda:#1d184a}
+*{box-sizing:border-box}
+html{height:100%;background:linear-gradient(160deg,var(--f1),var(--f2)) fixed}
+body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;font:600 18px/1.35 Nunito,"Segoe UI",Arial,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+header{flex:none;display:flex;align-items:center;gap:12px;padding:12px 18px;min-height:66px}
+header h1{margin:0;font-size:24px;font-weight:800}
+header .esp{flex:1}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px 66px}
+button{font:800 18px Nunito,"Segoe UI",Arial,sans-serif;color:inherit;border:0;border-radius:14px;cursor:pointer;background:none}
+.b{background:var(--caja);padding:9px 16px;box-shadow:0 4px 0 var(--linea)}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--linea)}
+.b:disabled{opacity:.45;cursor:default}
+.b.p{background:var(--k);color:#fff;box-shadow:0 4px 0 var(--k2)}
+.b.on{outline:3px solid var(--k);outline-offset:-3px}
+#redondos{position:fixed;left:68px;bottom:12px;display:flex;gap:10px;z-index:5}
+#redondos button{width:46px;height:46px;border-radius:50%;padding:0;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(20,16,60,.25);display:grid;place-items:center;transition:transform .18s}
+#redondos button:hover{transform:scale(1.1)}
+#redondos svg{width:24px;height:24px;fill:none;stroke:#24204a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sal,.llena .ent{display:none}.llena .sal{display:block}
+#son .x{display:none}#son.off .x{display:block;stroke:#ef476f}#son.off .onda{display:none}
+.menu{margin:auto;text-align:center;max-width:1000px}
+.menu .dib{width:130px;height:130px}
+.menu h2{margin:6px 0 2px;font-size:clamp(38px,6vw,64px);line-height:1.1;font-weight:800}
+.menu p{margin:0 0 22px;font-size:22px;color:var(--dim)}
+.menu .ops{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.menu .ops button{width:230px;padding:18px 14px;border-radius:22px;background:var(--caja);box-shadow:0 6px 0 var(--linea);transition:transform .16s}
+.menu .ops button:hover{transform:translateY(-4px)}
+.menu .ops b{display:block;font-size:23px;color:var(--k2)}
+html.oscuro .menu .ops b{color:#ffe08a}
+.menu .ops span{display:block;margin-top:4px;font-size:15px;font-weight:600;color:var(--dim)}
+.menu .pie{margin-top:20px;color:var(--dim)}
+#capa{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(20,14,60,.6)}
+#capa[hidden]{display:none}
+#capa>div{width:min(460px,90vw);padding:26px;border-radius:28px;background:var(--caja);text-align:center;animation:sube .3s cubic-bezier(.34,1.56,.64,1)}
+#capa h2{margin:0;font-size:34px}#capa p{margin:8px 0 18px;font-size:19px;color:var(--dim)}
+#capa .est{font-size:52px;letter-spacing:6px;color:#ffc61a;line-height:1.2}#capa .est i{font-style:normal;opacity:.25}
+#capa .bts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@keyframes sube{from{transform:translateY(24px) scale(.95);opacity:0}}
+@keyframes tiembla{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tiembla{animation:tiembla .15s 3}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><button class="b" id="atras">Volver</button><h1 id="tit"></h1><span class="esp"></span><span id="extra"></span></header>
+<main id="app"></main>
+<div id="redondos"><button id="pc" type="button"><svg class="ent" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="sal" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><button id="son" type="button"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div>
+<div id="capa" hidden></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+if (ls.get('portalOscuro', false)) document.documentElement.classList.add('oscuro');
+// Sonido
+const S = {
+  on: !ls.get('portalMute', false), ac: null,
+  ctx() { if (!this.ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; this.ac = new A(); this.out = this.ac.createGain(); this.out.gain.value = this.on ? .6 : 0; this.out.connect(this.ac.destination); } if (this.ac.state === 'suspended') this.ac.resume(); return this.ac; },
+  nota(f, d = .18, v = .2, tipo = 'triangle', t) { const a = this.ctx(); if (!a) return; t = t || a.currentTime; const o = a.createOscillator(), g = a.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + d + .03); },
+  serie(fs, p = .09, v = .16) { const a = this.ctx(); if (a) fs.forEach((f, i) => this.nota(f, .25, v, 'triangle', a.currentTime + i * p)); },
+  gana() { this.serie([523, 659, 784, 1047]); }, mal() { this.serie([220, 175], .12); }
+};
+// Estos botones no se quedan con el foco del mouse: así la barra espaciadora no los vuelve a apretar.
+document.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+const pc = $('#pc'), son = $('#son');
+function pintaRedondos() { const f = !!document.fullscreenElement; pc.className = f ? 'llena' : ''; pc.title = f ? 'Salir de pantalla completa' : 'Pantalla completa'; son.className = S.on ? '' : 'off'; son.title = S.on ? 'Silenciar' : 'Prender el sonido'; [pc, son].forEach(b => b.setAttribute('aria-label', b.title)); }
+if (!document.fullscreenEnabled) pc.style.display = 'none';
+pc.onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => { }); };
+son.onclick = () => { S.on = !S.on; if (S.ac) S.out.gain.value = S.on ? .6 : 0; pintaRedondos(); };
+document.addEventListener('fullscreenchange', pintaRedondos); pintaRedondos();
+const BIT = '<svg class="dib" viewBox="0 0 52 52"><path d="M26 12V4" stroke="#24204a" stroke-width="2.5"/><circle cx="26" cy="4" r="3.2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/><rect x="8" y="12" width="36" height="28" rx="11" fill="#2f86e8" stroke="#24204a" stroke-width="2.5"/><rect x="13" y="17" width="26" height="17" rx="7" fill="#fff"/><circle cx="20" cy="25.5" r="3.6" fill="#24204a"/><circle cx="32" cy="25.5" r="3.6" fill="#24204a"/><rect x="5" y="22" width="4" height="9" rx="2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/><rect x="43" y="22" width="4" height="9" rx="2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/><path d="M21 40v5M31 40v5" stroke="#24204a" stroke-width="2.5" stroke-linecap="round"/></svg>';
+// Pantallas
+let alSalir = null;
+function pantalla(tit, html, atras, extra) {
+  if (alSalir) { const f = alSalir; alSalir = null; f(); }
+  cierra(); $('#tit').textContent = tit; $('#app').innerHTML = html; $('#extra').innerHTML = extra || '';
+  $('#atras').style.display = atras ? '' : 'none'; $('#atras').onclick = atras || null;
+}
+function menu(sub, ops, pie) {
+  pantalla('', '<div class="menu">' + BIT + '<h2>La memoria de Bit</h2><p>' + sub + '</p><div class="ops">' + ops.map(o => '<button><b>' + o[0] + '</b><span>' + o[1] + '</span></button>').join('') + '</div><div class="pie">' + (pie || '') + '</div></div>');
+  $$('.ops button').forEach((b, i) => b.onclick = () => { S.ctx(); S.nota(880, .08, .12); ops[i][2](); });
+}
+function cierra() { $('#capa').hidden = true; }
+function cartel(tit, txt, bts, est) {
+  $('#capa').innerHTML = '<div role="dialog"><h2>' + tit + '</h2>' + (est == null ? '' : '<div class="est">' + [0, 1, 2].map(i => i < est ? '★' : '<i>★</i>').join('') + '</div>') + '<p>' + txt + '</p><div class="bts">' + bts.map((b, i) => '<button class="b' + (i === bts.length - 1 ? ' p' : '') + '">' + b[0] + '</button>').join('') + '</div></div>';
+  $$('#capa button').forEach((b, i) => b.onclick = () => { cierra(); bts[i][1](); }); $('#capa').hidden = false;
+}
+let avisado = false;
+function fin() { if (!avisado && window.portalIdea) { avisado = true; window.portalIdea('fin'); } }
+const abierto = () => !$('#capa').hidden;
+</script>
+<style>
+.mem{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+#luces{flex:1;min-height:0;display:grid;gap:14px;width:min(900px,100%);grid-template-columns:repeat(2,1fr)}
+#luces.seis{grid-template-columns:repeat(3,1fr)}
+#luces button{position:relative;border-radius:30px;background:color-mix(in srgb,var(--c) 45%,#1b1640);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--c) 70%,#1b1640);transition:background .12s,transform .12s}
+#luces button.luz{background:var(--c);box-shadow:0 0 34px var(--c),inset 0 0 0 6px rgba(255,255,255,.7);transform:scale(1.02)}
+#luces button span{position:absolute;right:16px;bottom:12px;width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.9);color:#24204a;display:grid;place-items:center;font-size:20px}
+#luces.mira button{cursor:default}
+.est2{display:flex;gap:26px;font-size:21px;align-items:center}
+#quien{font-size:24px;font-weight:800;min-width:230px;text-align:center}
+</style>
+<script>
+const LUZ = [['#ef476f', 392], ['#3d8bfd', 523.25], ['#22b583', 659.25], ['#ffc61a', 783.99], ['#a66bff', 880], ['#ff8a3d', 329.63]];
+const MOD = { luces: ['Luces', 'Repetí el orden de las luces', 4], reves: ['Al revés', 'Repetilo de atrás para adelante', 4], seis: ['Seis luces', 'Más luces y más rápido', 6] };
+let G = Object.assign({ luces: 0, reves: 0, seis: 0 }, ls.get('memoriaBit', {}));
+function inicio() { menu('Mirá, escuchá y repetí.', Object.keys(MOD).map(k => [MOD[k][0], MOD[k][1] + (G[k] ? '. Récord: ' + G[k] : ''), () => jugar(k)])); }
+function jugar(modo) {
+  const N = MOD[modo][2]; let sec = [], i = 0, turno = false, viva = true, ts = [];
+  pantalla(MOD[modo][0], '<div class="mem"><div class="est2"><span>Largo: <b id="lar">0</b></span><b id="quien"></b><span>Récord: <b id="rec">' + G[modo] + '</b></span></div><div id="luces" class="' + (N === 6 ? 'seis' : '') + '">' + LUZ.slice(0, N).map((l, k) => '<button style="--c:' + l[0] + '" aria-label="Luz ' + (k + 1) + '"><span>' + (k + 1) + '</span></button>').join('') + '</div></div>', inicio);
+  const bs = $$('#luces button'), luego = (f, t) => ts.push(setTimeout(() => { if (viva) f(); }, t)), dice = t => $('#quien').textContent = t;
+  function prende(k, ms) { const b = bs[k]; b.classList.add('luz'); S.nota(LUZ[k][1], ms / 1000 + .1, .22); luego(() => b.classList.remove('luz'), ms); }
+  function ronda() {
+    turno = false; i = 0; sec.push(Math.floor(Math.random() * N)); $('#lar').textContent = sec.length; dice('Mirá...'); $('#luces').classList.add('mira');
+    const paso = Math.max(modo === 'seis' ? 300 : 360, (modo === 'seis' ? 600 : 750) - sec.length * 25);
+    sec.forEach((k, n) => luego(() => prende(k, paso * .65), 700 + n * paso));
+    luego(() => { turno = true; $('#luces').classList.remove('mira'); dice(modo === 'reves' ? '¡Al revés!' : '¡Te toca!'); }, 700 + sec.length * paso);
+  }
+  function toca(k) {
+    if (!turno || abierto() || document.querySelector(".topM") || k >= N) return; const ok = modo === 'reves' ? sec[sec.length - 1 - i] : sec[i];
+    if (k !== ok) return pierde(ok);
+    prende(k, 200); if (++i < sec.length) return;
+    turno = false; dice('¡Muy bien!'); if (sec.length > G[modo]) { G[modo] = sec.length; ls.set('memoriaBit', G); $('#rec').textContent = G[modo]; } luego(ronda, 900);
+  }
+  let mandado = false; const manda = n => { if (!mandado && n > 0 && window.portalTop) { mandado = true; window.portalTop.enviar(modo, n); } };
+  function pierde(ok) {
+    turno = false; S.mal(); dice('Era esta'); $('#luces').classList.add('tiembla'); prende(ok, 900);
+    const n = sec.length - 1; manda(n); luego(() => { cartel(n >= 8 ? '¡Qué memoria!' : 'Llegaste a ' + n, (n >= 8 ? 'Llegaste a ' + n + '. ' : '') + (n && n === G[modo] ? '¡Es tu mejor marca!' : 'Tu récord es ' + G[modo] + '.'), [['Elegir modo', inicio], ['Otra vez', () => jugar(modo)]], n >= 10 ? 3 : n >= 6 ? 2 : n >= 3 ? 1 : 0); if (n >= 6) fin(); }, 1200);
+  }
+  bs.forEach((b, k) => b.onpointerdown = () => toca(k));
+  const tec = e => { const k = '123456'.indexOf(e.key); if (k >= 0 && !e.repeat) toca(k); else if ((e.key === 'Enter' || e.key === ' ') && bs.includes(document.activeElement)) { e.preventDefault(); if (!e.repeat) toca(bs.indexOf(document.activeElement)); } };
+  addEventListener('keydown', tec); alSalir = () => { manda(sec.length - 1); viva = false; ts.forEach(clearTimeout); removeEventListener('keydown', tec); };
+  window.__m = { get sec() { return sec; }, get turno() { return turno; } };
+  ronda();
+}
+inicio();
+</script>
+
+<script src="/volver.js" data-pos="bl" data-dest="/#/"></script>
+<script src="/idea.js"></script>
+<script src="/datos.js"></script>
+<script src="/config.js"></script>
+<script src="/top.js" data-juegos="luces,reves,seis" data-x="180"></script>
+</body>
+</html>

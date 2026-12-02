@@ -7,6 +7,34 @@ window.JUEGOS = {
    "desc": "Escribí sin mirar el teclado y superá tu récord.",
    "href": "j/teclas-bit/",
    "nuevo": "2026-11-24"
+  },
+  {
+   "slug": "pixel-bit",
+   "titulo": "El píxel de Bit",
+   "desc": "Copiá, recordá e inventá dibujos con cuadraditos.",
+   "href": "j/pixel-bit/",
+   "nuevo": "2026-12-02"
+  },
+  {
+   "slug": "orquesta-bit",
+   "titulo": "La orquesta de Bit",
+   "desc": "Pintá cuadraditos y armá tu canción.",
+   "href": "j/orquesta-bit/",
+   "nuevo": "2026-12-02"
+  },
+  {
+   "slug": "laberinto-bit",
+   "titulo": "El laberinto de Bit",
+   "desc": "Escribí el camino con flechas hasta la puerta.",
+   "href": "j/laberinto-bit/",
+   "nuevo": "2026-12-02"
+  },
+  {
+   "slug": "memoria-bit",
+   "titulo": "La memoria de Bit",
+   "desc": "Mirá las luces y repetilas en orden.",
+   "href": "j/memoria-bit/",
+   "nuevo": "2026-12-02"
   }
  ],
  "colegios": [
