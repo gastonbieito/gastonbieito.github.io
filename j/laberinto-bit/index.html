@@ -13,7 +13,9 @@ body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;fon
 header{flex:none;display:flex;align-items:center;gap:12px;padding:12px 18px;min-height:66px}
 header h1{margin:0;font-size:24px;font-weight:800}
 header .esp{flex:1}
-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px 66px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px calc(66px * var(--z,1))}
+/* Todo crece según la pantalla (--z). Los dibujos y tableros se miden aparte, en cada juego. */
+header,.menu,#capa>div{zoom:var(--z,1)}
 button{font:800 18px Nunito,"Segoe UI",Arial,sans-serif;color:inherit;border:0;border-radius:14px;cursor:pointer;background:none}
 .b{background:var(--caja);padding:9px 16px;box-shadow:0 4px 0 var(--linea)}
 .b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--linea)}
@@ -60,6 +62,11 @@ html.oscuro .menu .ops b{color:#ffe08a}
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 if (ls.get('portalOscuro', false)) document.documentElement.classList.add('oscuro');
+// Tamaño según la pantalla: 1 en las laptops chicas, más en los monitores grandes.
+let Z = 1;
+function mide() { Z = Math.max(1, Math.min(2.4, innerWidth / 1280, innerHeight / 640)); document.documentElement.style.setProperty('--z', Z); }
+mide(); addEventListener('resize', mide);
+const hueco = () => { const m = $('#app'), e = getComputedStyle(m); return [m.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight), m.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom)]; };
 // Sonido
 const S = {
   on: !ls.get('portalMute', false), ac: null,
@@ -103,7 +110,7 @@ const abierto = () => !$('#capa').hidden;
 .lab{flex:1;min-height:0;display:flex;gap:22px;justify-content:center;align-items:stretch}
 .lab .ver{flex:1;min-width:0;display:grid;place-items:center}
 #mapa{display:block;border-radius:18px;background:var(--caja);box-shadow:0 6px 20px rgba(20,60,50,.18)}
-.prog{width:330px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.prog{zoom:var(--z,1);width:330px;display:flex;flex-direction:column;gap:10px;min-height:0}
 #ord{flex:1;min-height:90px;overflow:auto;display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;padding:12px;border-radius:18px;background:var(--caja);box-shadow:inset 0 0 0 2px var(--linea)}
 #ord button{min-width:52px;height:44px;padding:0 10px;border-radius:12px;background:var(--k);color:#fff;font-size:20px}
 #ord button small{font-size:15px;margin-left:3px}
@@ -144,7 +151,7 @@ function jugar(modo) {
   ['u', 'l', 'd', 'r'].forEach(k => $('.flechas [data-k=' + k + ']').setAttribute('aria-label', { u: 'Arriba', l: 'Izquierda', d: 'Abajo', r: 'Derecha' }[k]));
   const cv = $('#mapa'), msj = t => $('#msj').textContent = t || '';
   function pinta() {
-    const caja = $('.ver'), s = Math.floor(Math.max(30, Math.min((caja.clientWidth - 24) / w, (caja.clientHeight - 24) / h, 96))), m = 10, dpr = window.devicePixelRatio || 1, W = s * w + m * 2, H = s * h + m * 2;
+    const caja = $('.ver'), s = Math.floor(Math.max(30, Math.min((caja.clientWidth - 24) / w, (caja.clientHeight - 24) / h, 170 * Z))), m = 10, dpr = window.devicePixelRatio || 1, W = s * w + m * 2, H = s * h + m * 2;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
     const x = cv.getContext('2d'), os = document.documentElement.classList.contains('oscuro'); x.scale(dpr, dpr); x.translate(m, m);
     for (let c = 0; c < w * h; c++) { x.fillStyle = (c % w + Math.floor(c / w)) % 2 ? (os ? '#322b70' : '#f0fbf5') : (os ? '#2b2563' : '#e4f6ec'); x.fillRect(c % w * s, Math.floor(c / w) * s, s, s); }

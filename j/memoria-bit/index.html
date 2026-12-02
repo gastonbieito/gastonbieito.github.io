@@ -13,7 +13,9 @@ body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;fon
 header{flex:none;display:flex;align-items:center;gap:12px;padding:12px 18px;min-height:66px}
 header h1{margin:0;font-size:24px;font-weight:800}
 header .esp{flex:1}
-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px 66px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px calc(66px * var(--z,1))}
+/* Todo crece según la pantalla (--z). Los dibujos y tableros se miden aparte, en cada juego. */
+header,.menu,#capa>div{zoom:var(--z,1)}
 button{font:800 18px Nunito,"Segoe UI",Arial,sans-serif;color:inherit;border:0;border-radius:14px;cursor:pointer;background:none}
 .b{background:var(--caja);padding:9px 16px;box-shadow:0 4px 0 var(--linea)}
 .b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--linea)}
@@ -60,6 +62,11 @@ html.oscuro .menu .ops b{color:#ffe08a}
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 if (ls.get('portalOscuro', false)) document.documentElement.classList.add('oscuro');
+// Tamaño según la pantalla: 1 en las laptops chicas, más en los monitores grandes.
+let Z = 1;
+function mide() { Z = Math.max(1, Math.min(2.4, innerWidth / 1280, innerHeight / 640)); document.documentElement.style.setProperty('--z', Z); }
+mide(); addEventListener('resize', mide);
+const hueco = () => { const m = $('#app'), e = getComputedStyle(m); return [m.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight), m.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom)]; };
 // Sonido
 const S = {
   on: !ls.get('portalMute', false), ac: null,
@@ -101,10 +108,11 @@ const abierto = () => !$('#capa').hidden;
 </script>
 <style>
 .mem{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:12px}
-#luces{flex:1;min-height:0;display:grid;gap:14px;width:min(900px,100%);grid-template-columns:repeat(2,1fr)}
+#luces{flex:1;min-height:0;display:grid;gap:14px;width:min(1000px * var(--z,1),100%);grid-template-columns:repeat(2,1fr)}
 #luces.seis{grid-template-columns:repeat(3,1fr)}
 #luces button{position:relative;border-radius:30px;background:color-mix(in srgb,var(--c) 45%,#1b1640);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--c) 70%,#1b1640);transition:background .12s,transform .12s}
 #luces button.luz{background:var(--c);box-shadow:0 0 34px var(--c),inset 0 0 0 6px rgba(255,255,255,.7);transform:scale(1.02)}
+#luces button span,.est2{zoom:var(--z,1)}
 #luces button span{position:absolute;right:16px;bottom:12px;width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.9);color:#24204a;display:grid;place-items:center;font-size:20px}
 #luces.mira button{cursor:default}
 .est2{display:flex;gap:26px;font-size:21px;align-items:center}

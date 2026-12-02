@@ -107,9 +107,9 @@ for (const [w, h] of [[1366, 768], [1024, 600], [390, 844]]) {
   let body = null;
   await p.route('https://docs.google.com/**', async r => { body = r.request().postData() || ''; await r.fulfill({ status: 200, body: 'ok' }); });
   await p.goto(base.split('#')[0]); await p.waitForTimeout(21500); // la invitación sale a los 20 s, después del saludo de Bit
-  if (!(await p.isVisible('#ideaToast'))) fail('ideas: no aparece la invitación');
+  if (await p.locator('#ideaToast').count()) fail('ideas: apareció la invitación, que se sacó');
   await p.screenshot({ path: path.join(out, 'ideas-invitacion.png') });
-  await p.click('#ideaToast [data-open]'); await p.waitForTimeout(400);
+  await p.click('#ideaBtn'); await p.waitForTimeout(400);
   // Primero tipo y clase: hasta ahí no se puede escribir ni mandar.
   if (!(await p.$eval('#fIdea textarea', t => t.disabled)) || !(await p.$eval('#fIdea .send', t => t.disabled))) fail('ideas: se puede escribir o mandar sin elegir tipo y clase');
   if (!(await p.isChecked('#fIdea input[name=col][value=scjm]'))) fail('ideas: no viene elegido el colegio');

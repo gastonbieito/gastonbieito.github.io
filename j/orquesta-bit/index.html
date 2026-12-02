@@ -13,7 +13,9 @@ body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;fon
 header{flex:none;display:flex;align-items:center;gap:12px;padding:12px 18px;min-height:66px}
 header h1{margin:0;font-size:24px;font-weight:800}
 header .esp{flex:1}
-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px 66px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px calc(66px * var(--z,1))}
+/* Todo crece según la pantalla (--z). Los dibujos y tableros se miden aparte, en cada juego. */
+header,.menu,#capa>div{zoom:var(--z,1)}
 button{font:800 18px Nunito,"Segoe UI",Arial,sans-serif;color:inherit;border:0;border-radius:14px;cursor:pointer;background:none}
 .b{background:var(--caja);padding:9px 16px;box-shadow:0 4px 0 var(--linea)}
 .b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--linea)}
@@ -60,6 +62,11 @@ html.oscuro .menu .ops b{color:#ffe08a}
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 if (ls.get('portalOscuro', false)) document.documentElement.classList.add('oscuro');
+// Tamaño según la pantalla: 1 en las laptops chicas, más en los monitores grandes.
+let Z = 1;
+function mide() { Z = Math.max(1, Math.min(2.4, innerWidth / 1280, innerHeight / 640)); document.documentElement.style.setProperty('--z', Z); }
+mide(); addEventListener('resize', mide);
+const hueco = () => { const m = $('#app'), e = getComputedStyle(m); return [m.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight), m.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom)]; };
 // Sonido
 const S = {
   on: !ls.get('portalMute', false), ac: null,
@@ -100,12 +107,12 @@ function fin() { if (!avisado && window.portalIdea) { avisado = true; window.por
 const abierto = () => !$('#capa').hidden;
 </script>
 <style>
-.orq{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;max-width:1300px;width:100%;margin:0 auto}
+.orq{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;width:100%;margin:0 auto}
 .inst{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .inst .b{display:flex;gap:8px;align-items:center}.inst .b i{width:14px;height:14px;border-radius:50%}
 .inst .b.on{outline-color:var(--c)}
-#reja{flex:1;min-height:0;display:grid;grid-template-columns:92px repeat(16,1fr);grid-template-rows:repeat(8,1fr) 6px repeat(3,1fr);gap:4px}
-#reja .n{display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:15px;color:var(--dim)}
+#reja{flex:1;min-height:0;display:grid;grid-template-columns:calc(92px * var(--z,1)) repeat(16,1fr);grid-template-rows:repeat(8,1fr) 6px repeat(3,1fr);gap:4px}
+#reja .n{display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:calc(15px * var(--z,1));color:var(--dim)}
 #reja button{padding:0;border-radius:8px;background:var(--caja);min-height:0;opacity:.95}
 #reja button.t{background:var(--celda);box-shadow:inset 0 0 0 1px var(--linea)}
 #reja button:hover{box-shadow:inset 0 0 0 2px var(--k)}
@@ -115,6 +122,7 @@ const abierto = () => !$('#capa').hidden;
 .mandos>*{pointer-events:auto}
 .mandos{padding-left:190px}
 input[type=range]{accent-color:var(--k);width:120px}
+.inst,.mandos>*{zoom:var(--z,1)}
 .reto{padding:9px 16px;border-radius:14px;background:var(--caja)}
 .reto b{color:var(--k2)}html.oscuro .reto b{color:#ffe08a}
 </style>

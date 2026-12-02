@@ -13,7 +13,9 @@ body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;fon
 header{flex:none;display:flex;align-items:center;gap:12px;padding:12px 18px;min-height:66px}
 header h1{margin:0;font-size:24px;font-weight:800}
 header .esp{flex:1}
-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px 66px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px calc(66px * var(--z,1))}
+/* Todo crece según la pantalla (--z). Los dibujos y tableros se miden aparte, en cada juego. */
+header,.menu,#capa>div{zoom:var(--z,1)}
 button{font:800 18px Nunito,"Segoe UI",Arial,sans-serif;color:inherit;border:0;border-radius:14px;cursor:pointer;background:none}
 .b{background:var(--caja);padding:9px 16px;box-shadow:0 4px 0 var(--linea)}
 .b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--linea)}
@@ -60,6 +62,11 @@ html.oscuro .menu .ops b{color:#ffe08a}
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 if (ls.get('portalOscuro', false)) document.documentElement.classList.add('oscuro');
+// Tamaño según la pantalla: 1 en las laptops chicas, más en los monitores grandes.
+let Z = 1;
+function mide() { Z = Math.max(1, Math.min(2.4, innerWidth / 1280, innerHeight / 640)); document.documentElement.style.setProperty('--z', Z); }
+mide(); addEventListener('resize', mide);
+const hueco = () => { const m = $('#app'), e = getComputedStyle(m); return [m.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight), m.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom)]; };
 // Sonido
 const S = {
   on: !ls.get('portalMute', false), ac: null,
@@ -100,8 +107,9 @@ function fin() { if (!avisado && window.portalIdea) { avisado = true; window.por
 const abierto = () => !$('#capa').hidden;
 </script>
 <style>
-.lista{flex:1;min-height:0;overflow:auto;grid-auto-rows:max-content;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px;align-content:start;padding:4px}
-.lista button{padding:10px;border-radius:20px;background:var(--caja);box-shadow:0 5px 0 var(--linea);font-size:15px}
+.lista{flex:1;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;gap:var(--g,14px);justify-content:center;align-content:safe center;padding-block:8px}
+.lista>*{flex:none;width:var(--s,150px)}
+.lista button{padding:calc(var(--s,150px)*.07);border-radius:calc(var(--s,150px)*.13);background:var(--caja);box-shadow:0 5px 0 var(--linea);font-size:clamp(15px,calc(var(--s,150px)*.095),30px);line-height:1.25}
 .lista button:hover{transform:translateY(-3px)}
 .lista canvas{display:block;width:100%!important;height:auto!important;aspect-ratio:1;border-radius:10px;margin-bottom:6px}
 .lista i{font-style:normal;color:#ffc61a;letter-spacing:2px;display:block}
@@ -117,6 +125,7 @@ const abierto = () => !$('#capa').hidden;
 .fila{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .gal{position:relative}.gal .bor{position:absolute;right:4px;top:4px;width:30px;height:30px;padding:0;border-radius:50%;background:#fff;color:#c0325c;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .gal>button:first-child{width:100%}
+.mesa .pal,.mesa .lado,.mesa .col>b,.mesa .col>.b{zoom:var(--z,1)}
 .cuadros{display:flex;gap:6px}.cuadros .b{padding:6px 13px}
 </style>
 <script>
@@ -140,11 +149,21 @@ function pinta(cv, filas, tam, op = {}) {
   const x = cv.getContext('2d'), est = getComputedStyle(document.documentElement);
   if (!op.transp) { x.fillStyle = est.getPropertyValue('--celda').trim() || '#f1effb'; x.fillRect(0, 0, d * n, d * n); }
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const c = COL[filas[j][i]]; if (c) { x.fillStyle = c; x.fillRect(i * d, j * d, d, d); } }
-  if (op.lineas) { x.strokeStyle = 'rgba(110,100,170,.28)'; x.beginPath(); for (let i = 1; i < n; i++) { x.moveTo(i * d + .5, 0); x.lineTo(i * d + .5, d * n); x.moveTo(0, i * d + .5); x.lineTo(d * n, i * d + .5); } x.stroke(); }
+  if (op.lineas) { x.strokeStyle = 'rgba(110,100,170,.28)'; x.lineWidth = op.css ? 4 : 1; x.beginPath(); for (let i = 1; i < n; i++) { x.moveTo(i * d + .5, 0); x.lineTo(i * d + .5, d * n); x.moveTo(0, i * d + .5); x.lineTo(d * n, i * d + .5); } x.stroke(); }
   (op.marcas || []).forEach(([i, j]) => { x.strokeStyle = '#ef476f'; x.lineWidth = Math.max(3, d / 10); x.strokeRect(i * d + 3, j * d + 3, d - 6, d - 6); });
 }
 const vacio = n => Array.from({ length: n }, () => Array(n).fill('.'));
-const lado = () => Math.max(240, Math.min(innerHeight - 200, (innerWidth - 330) / 2, 620)), ladoSolo = () => Math.max(260, Math.min(innerHeight - 150, innerWidth - 420, 760));
+const lado = () => { const [W, H] = hueco(); return Math.max(240, Math.min(H - 100 * Z - 18, (W - 102 * Z - 60) / 2)); }, ladoSolo = () => { const [W, H] = hueco(); return Math.max(260, Math.min(H - 12, W - 390 * Z - 60)); };
+// Elige cuántas tarjetas por fila para que entren todas lo más grandes posible, centradas.
+function acomoda(rengl) {
+  const el = $('.lista'), f = () => {
+    const [W, H] = hueco(), n = el.children.length, g = Math.round(14 * Z), alto = s => s + 6 + rengl * 1.25 * Math.max(15, Math.min(30, s * .095)) + 5; let mejor = [0, 1];
+    for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c); let s = Math.min(340 * Z, (W - 12 - g * (c - 1)) / c); while (s > 60 && r * alto(s) + (r - 1) * g + 20 > H) s -= 2; if (s > mejor[0]) mejor = [s, c]; }
+    if (mejor[0] < 120) { const c = Math.max(1, Math.floor((W - 12) / (130 + g))); mejor = [130, Math.min(c, n)]; }
+    const s = Math.floor(mejor[0]), c = mejor[1]; el.style.setProperty('--s', s + 'px'); el.style.setProperty('--g', g + 'px'); el.style.paddingInline = Math.max(0, Math.floor((W - s * c - g * (c - 1)) / 2) - 8) + 'px';
+  };
+  f(); addEventListener('resize', f); alSalir = () => removeEventListener('resize', f);
+}
 // Pinta con el mouse, también arrastrando (sin saltearse cuadraditos).
 function lienzo(cv, dato) {
   let pin = false, ant = null;
@@ -170,7 +189,8 @@ function inicio() {
 function lista(modo) {
   const L = modo === 'memo' ? DIB.slice(0, 9) : DIB;
   pantalla(modo === 'memo' ? 'De memoria' : 'Copiar', '<div class="lista">' + L.map((d, i) => '<button><canvas></canvas>' + (modo === 'memo' && !G.memo[d[0]] ? 'Sorpresa ' + (i + 1) : d[0]) + '<i>' + '★'.repeat(G[modo][d[0]] || 0) + '&nbsp;</i></button>').join('') + '</div>', inicio);
-  $$('.lista button').forEach((b, i) => { const tapado = modo === 'memo' && !G.memo[L[i][0]]; pinta(b.firstChild, tapado ? vacio(L[i][1].length) : L[i][1], 160, { css: '100%', lineas: tapado }); b.onclick = () => jugar(modo, i); });
+  $$('.lista button').forEach((b, i) => { const tapado = modo === 'memo' && !G.memo[L[i][0]]; pinta(b.firstChild, tapado ? vacio(L[i][1].length) : L[i][1], 480, { css: '100%', lineas: tapado }); b.onclick = () => jugar(modo, i); });
+  acomoda(2);
 }
 function jugar(modo, k) {
   const [nom, mod] = DIB[k], n = mod.length, memo = modo === 'memo', L = memo ? 9 : DIB.length;
@@ -199,9 +219,10 @@ function jugar(modo, k) {
 }
 function png(filas, tam) { const c = document.createElement('canvas'); pinta(c, filas, tam, { transp: 1 }); return c.toDataURL('image/png'); }
 function galeria() {
-  pantalla('Dibujo libre', '<div class="lista">' + [8, 12, 16].map(n => '<button class="nue"><canvas></canvas>Nuevo de ' + n + ' x ' + n + '</button>').join('') + G.gal.map((g, i) => '<div class="gal"><button class="abr"><canvas></canvas>Dibujo ' + (i + 1) + '</button><button class="bor" title="Borrar" aria-label="Borrar dibujo ' + (i + 1) + '">×</button></div>').join('') + '</div>', inicio);
-  $$('.nue').forEach((b, i) => { pinta(b.firstChild, vacio([8, 12, 16][i]), 160, { css: '100%', lineas: 1 }); b.onclick = () => libre(null, [8, 12, 16][i]); });
-  $$('.abr').forEach((b, i) => { pinta(b.firstChild, G.gal[i][0], 160, { css: '100%' }); b.onclick = () => libre(i); });
+  pantalla('Dibujo libre', '<div class="lista">' + [8, 12, 16].map(n => '<button class="nue"><canvas></canvas>' + n + ' x ' + n + '</button>').join('') + G.gal.map((g, i) => '<div class="gal"><button class="abr"><canvas></canvas>Dibujo ' + (i + 1) + '</button><button class="bor" title="Borrar" aria-label="Borrar dibujo ' + (i + 1) + '">×</button></div>').join('') + '</div>', inicio);
+  $$('.nue').forEach((b, i) => { pinta(b.firstChild, vacio([8, 12, 16][i]), 480, { css: '100%', lineas: 1 }); b.onclick = () => libre(null, [8, 12, 16][i]); });
+  $$('.abr').forEach((b, i) => { pinta(b.firstChild, G.gal[i][0], 480, { css: '100%' }); b.onclick = () => libre(i); });
+  acomoda(1);
   $$('.gal .bor').forEach((b, i) => b.onclick = () => cartel('¿Borrar el dibujo ' + (i + 1) + '?', 'No se puede recuperar.', [['Borrar', () => { G.gal.splice(i, 1); G.ult = G.gal.length ? png(G.gal[G.gal.length - 1][0], 64) : ''; guarda(); galeria(); }], ['Dejarlo', () => { }]]));
 }
 function libre(idx, n) {

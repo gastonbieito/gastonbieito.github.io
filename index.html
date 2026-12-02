@@ -870,7 +870,6 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
     });
     var wrap = document.createElement('div');
     wrap.innerHTML = '<button class="ideaBtn" id="ideaBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" fill="#ffd23f" stroke="#24204a" stroke-width="1.8" stroke-linejoin="round"/></svg><span>¿Tenés una idea?</span></button>' +
-      '<div class="toast" id="ideaToast" hidden><b>¿Se te ocurre un juego nuevo o algo que te gustaría aprender?</b><div class="row"><button class="send" type="button" data-open>Contar mi idea</button><button class="ghost" type="button" data-close>Ahora no</button></div></div>' +
       '<div class="modal" id="ideaModal" hidden><form class="box" id="fIdea" novalidate><button class="x" type="button" data-close aria-label="Cerrar">×</button><h3>Tengo una idea</h3>' +
       '<div class="seg"><label><input type="radio" name="tipo" value="Juego nuevo"><span>Un juego nuevo</span></label><label><input type="radio" name="tipo" value="Algo para aprender"><span>Algo para aprender</span></label></div>' +
       '<div class="cls"><b>¿De qué colegio y clase sos?</b><div class="seg">' + D.colegios.map(function (c) { return '<label><input type="radio" name="col" value="' + c.id + '"><span>' + escudo(c, 'ce') + esc(c.nombre) + '</span></label>'; }).join('') + '</div><div class="seg grados"></div></div>' +
@@ -883,7 +882,7 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
       '<b>Mandando tu idea…</b><div class="track"><div class="fill"></div></div></div>' +
       '<div class="done" hidden><div class="bulb"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" fill="#ffd23f" stroke="#24204a" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="chk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2fbf8f"/><path d="M7 12.5l3.2 3.2L17.5 8.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>¡Idea enviada!</b><span>Le llegó al profe. ¡Gracias por pensar!</span></div></form></div>';
     document.body.appendChild(wrap);
-    var btn = document.getElementById('ideaBtn'), toast = document.getElementById('ideaToast'), modal = document.getElementById('ideaModal'), form = document.getElementById('fIdea');
+    var btn = document.getElementById('ideaBtn'), modal = document.getElementById('ideaModal'), form = document.getElementById('fIdea');
     var done = form.querySelector('.done'), viaje = form.querySelector('.viaje');
     var path = viaje.querySelector('#ruta'), plane = viaje.querySelector('#vuela'), bar = viaje.querySelector('.fill'), profe = viaje.querySelector('#boca2');
     // Avanza hasta ~85 % mientras espera la respuesta; al llegar la respuesta completa el viaje.
@@ -955,8 +954,8 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
       return ok;
     };
     form.addEventListener('change', function () { var antes = form.idea.disabled; if (habilitar() && antes && !CELU()) form.idea.focus(); });
-    var open = function () { [].forEach.call(form.querySelectorAll('input[name=tipo]'), function (r) { r.checked = false; }); prepClase(); habilitar(); toast.hidden = true; done.hidden = true; modal.hidden = false; Snd.open(); };
-    var close = function () { if (!modal.hidden) Snd.close(); modal.hidden = true; toast.hidden = true; };
+    var open = function () { [].forEach.call(form.querySelectorAll('input[name=tipo]'), function (r) { r.checked = false; }); prepClase(); habilitar(); done.hidden = true; modal.hidden = false; Snd.open(); };
+    var close = function () { if (!modal.hidden) Snd.close(); modal.hidden = true; };
     btn.addEventListener('click', open);
     wrap.addEventListener('click', function (e) { if (e.target.closest('[data-open]')) open(); else if (e.target.closest('[data-close]') || e.target === modal) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) { e.stopImmediatePropagation(); close(); } }, true);
@@ -995,21 +994,12 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
         setTimeout(function () { send.disabled = false; close(); }, 2800);
       }, function () { trip.parar(); viaje.hidden = true; send.disabled = false; Snd.no(); out.className = 'thanks warn'; out.textContent = 'No se pudo mandar. Probá de nuevo.'; });
     });
-    ideaUI = { btn: btn, toast: toast, modal: modal };
+    ideaUI = { btn: btn, modal: modal };
   }
   function showIdeas(onHome) {
     ideas(); if (!ideaUI) return;
     ideaUI.btn.hidden = !onHome;
-    if (!onHome) { ideaUI.toast.hidden = true; ideaUI.modal.hidden = true; return; }
-    // La invitación aparece sola una vez por día en cada compu.
-    var today = new Date().toDateString();
-    // Sale a los 20 segundos, después del saludo de Bit; si el globo de Bit sigue abierto, espera a que se cierre.
-    var intentos = 0;
-    if (ls.get('portalInvitacion', '') !== today) setTimeout(function invitar() {
-      if (location.hash.replace(/^#\/?/, '') || document.querySelector('.modal:not([hidden])')) return;
-      if (document.querySelector('.globo')) { if (++intentos < 10) setTimeout(invitar, 4000); return; }
-      ideaUI.toast.hidden = false; Snd.ding(); ls.set('portalInvitacion', today);
-    }, 20000);
+    if (!onHome) { ideaUI.modal.hidden = true; return; }
   }
 
   function render() {
