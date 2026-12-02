@@ -132,7 +132,8 @@
   function cerrar() { abierto = false; tarjeta = false; capa(''); }
 
   // Los juegos llaman a esto cuando se termina la partida.
-  window.portalIdea = function () { setTimeout(function () { avisar('¡Terminaste!'); }, 1500); };
+  // Ya no sale ningún cartel al terminar (pedido de Gastón); queda solo la lamparita.
+  window.portalIdea = function () { };
 
   if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
 })();

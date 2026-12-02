@@ -27,6 +27,7 @@ h1{margin:0}
 #menu .bts{position:absolute;left:0;right:0;top:420px;text-align:center}
 #menu .bts button{margin:0 12px;width:330px}
 #menu .bts .lluvia{background:#22b583;box-shadow:0 6px 0 #178a62}
+#menu .bts{display:flex;justify-content:center;align-items:stretch}.sumaTop{display:none;font-size:16px;margin-top:2px}.conTop .sumaTop{display:block}
 #menu .rec{position:absolute;left:0;right:0;top:530px;text-align:center;font-size:20px;color:#6b6790}
 #bitMenu{position:absolute;left:575px;top:70px;width:130px;height:130px}
 /* mapa */
@@ -95,7 +96,7 @@ h1{margin:0}
     <svg id="bitMenu" viewBox="0 0 52 52"></svg>
     <h1>Las teclas de Bit</h1>
     <div class="sub">Escribí sin mirar el teclado.</div>
-    <div class="bts"><button class="btn" id="bLec">Lecciones</button><button class="btn lluvia" id="bLlu">Lluvia de palabras</button></div>
+    <div class="bts"><button class="btn" id="bLec">Lecciones</button><button class="btn lluvia" id="bLlu">Lluvia de palabras<small class="sumaTop">🏆 Suma para el top</small></button></div>
     <div class="rec" id="mRec"></div>
   </div>
 
@@ -254,6 +255,7 @@ function pintarMenu() {
 }
 pintarMenu();
 $('bLec').onclick = function () { tono(600, .08, 'triangle', .05); mapa(); };
+addEventListener('load', function () { if (window.portalTop) $('menu').classList.add('conTop'); });
 $('bLlu').onclick = function () { tono(600, .08, 'triangle', .05); lluvia(); };
 $('bMapaVolver').onclick = function () { ver('menu'); pintarMenu(); };
 function mapa() {
@@ -428,5 +430,6 @@ window.__teclas = { get txt() { return txt; }, get pos() { return pos; }, get mo
 <script src="/datos.js"></script>
 <script src="/config.js"></script>
 <script src="/top.js" data-juegos="lluvia" data-x="124"></script>
+<script src="/solopc.js"></script>
 </body>
 </html>

@@ -6,6 +6,8 @@
   if (!URL_T) return;
   var ls = { get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   var N = { lluvia: 'Lluvia de palabras', luces: 'Memoria: luces', reves: 'Memoria: al revés', seis: 'Memoria: seis luces', laberinto: 'Laberinto de hoy' };
+  // Qué hay que hacer para entrar en cada top.
+  var COMO = { lluvia: ['Las teclas de Bit', 'Jugá a Lluvia de palabras y sumá puntos.'], luces: ['La memoria de Bit', 'Jugá a Luces y repetí la fila más larga.'], reves: ['La memoria de Bit', 'Jugá a Al revés y repetí la fila más larga.'], seis: ['La memoria de Bit', 'Jugá a Seis luces y repetí la fila más larga.'], laberinto: ['El laberinto de Bit', 'Jugá al Laberinto de hoy: juntá las 3 pilas con pocas flechas. Empieza de cero cada día.'] };
   var JUEGOS = yo.dataset.juegos ? yo.dataset.juegos.split(',') : Object.keys(N), actual = JUEGOS[0];
   var id = ls.get('portalTopId', ''); if (!id) { while (id.length < 14) id += Math.random().toString(36).slice(2); id = id.slice(0, 14); ls.set('portalTopId', id); }
   var esc = function (s) { return String(s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
@@ -82,17 +84,18 @@
     Object.keys(a.o || {}).forEach(function (k) { var v = a.o[k], en = pr[k] && pr[k].items && pr[k].items.enum; if (pr[k] && (en ? en.indexOf(v) >= 0 : /^([0-9a-f]{6}|transparent)$/i.test(v))) op[k] = [v]; });
     return window.DiceBear.createAvatar(lib, op).toDataUri();
   }
-  function caras(l, mio) {
+  function caras(l, mio) { ponCaras(l, function () { return mio === pedido && M; }); }
+  function ponCaras(l, donde) {
     if (!l.some(function (x) { return x.a; })) return;
     libreria().then(function () {
-      if (mio !== pedido || !M) return;
-      [].forEach.call(M.querySelectorAll('.ci[data-i]'), function (el) { var x = l[+el.dataset.i], s = ''; try { s = x.a ? cara(x.a) : ''; } catch (e) { } if (s) { var im = new Image(); im.alt = ''; im.src = s; el.textContent = ''; el.style.backgroundImage = 'linear-gradient(160deg,' + (FONDOS[x.a.f] || FONDOS.cielo) + ')'; el.appendChild(im); } });
+      var caja = donde(); if (!caja) return;
+      [].forEach.call(caja.querySelectorAll('.ci[data-i]'), function (el) { var x = l[+el.dataset.i], s = ''; try { s = x.a ? cara(x.a) : ''; } catch (e) { } if (s) { var im = new Image(); im.alt = ''; im.src = s; el.textContent = ''; el.style.backgroundImage = 'linear-gradient(160deg,' + (FONDOS[x.a.f] || FONDOS.cielo) + ')'; el.appendChild(im); } });
     }).catch(function () { });
   }
   function puntos(j, p) { if (j !== 'laberinto') return p; var n = Math.floor(p / 1000); return n + (n === 1 ? ' pila' : ' pilas') + ' · ' + (500 - p % 1000) + ' flechas'; }
   function tabla() {
     var c = colegio(), g = grupo(), f = perfil(), mio = ++pedido;
-    marco('<h2>Top de ' + esc(c.nombre) + '</h2>' + (JUEGOS.length > 1 ? '<div class="tb">' + JUEGOS.map(function (j) { return '<button data-j="' + j + '"' + (j === actual ? ' class="on"' : '') + '>' + N[j] + '</button>'; }).join('') + '</div>' : '<div class="cl"><b>' + N[actual] + '</b></div>') + '<div class="cuerpo"><div class="info">Cargando...</div></div>');
+    marco('<h2>Top de ' + esc(c.nombre) + '</h2>' + (JUEGOS.length > 1 ? '<div class="tb">' + JUEGOS.map(function (j) { return '<button data-j="' + j + '"' + (j === actual ? ' class="on"' : '') + '>' + N[j] + '</button>'; }).join('') + '</div>' : '<div class="cl"><b>' + N[actual] + '</b></div>') + '<div class="cl">' + COMO[actual][1] + '</div>' + '<div class="cuerpo"><div class="info">Cargando...</div></div>');
     [].forEach.call(M.querySelectorAll('[data-j]'), function (b) { b.onclick = function () { actual = b.dataset.j; tabla(); }; });
     var j = actual;
     mandar().then(function () { return pedir({ top: 'ver', juego: j, grupo: g, id: id, n: f.n }); }).then(function (r) {
@@ -101,6 +104,30 @@
       M.querySelector('.cuerpo').innerHTML = r.l.length ? '<ol>' + r.l.slice(0, 10).map(fila).join('') + (pos >= 10 ? fila(r.l[pos], pos) : '') + '</ol>' : '<div class="info">Todavía no jugó nadie. ¡Podés ser el primer nombre!</div>'; caras(r.l, mio);
     }).catch(function () { if (mio === pedido && M) M.querySelector('.cuerpo').innerHTML = '<div class="info">No se pudo cargar. Fijate si hay internet y probá de nuevo.</div>'; });
   }
-  window.portalTop = { enviar: enviar, abrir: abrir };
+  // Inicio: los campeones de cada juego, con su cara y su nombre. Se recuerdan un minuto para no pedirlos a cada rato.
+  var IC = { lluvia: '#7b5cff', luces: '#2f86e8', reves: '#2f86e8', seis: '#2f86e8', laberinto: '#1fa774' };
+  function pintaCamp(el, tops) {
+    var l = [];
+    el.innerHTML = Object.keys(N).map(function (j) {
+      var t = (tops && tops[j]) || [], u = t[0], i = l.push(u || {}) - 1;
+      return '<button type="button" class="camp' + (u ? '' : ' vacia') + '" data-top="' + j + '" style="--c:' + IC[j] + '" title="' + esc(COMO[j][1]) + '"><span class="cj">' + N[j] + '</span>' +
+        (u ? '<span class="cf"><svg class="cor" viewBox="0 0 40 24" aria-hidden="true"><path d="M4 21 2 6l9 6 9-10 9 10 9-6-2 15z" fill="#ffc61a" stroke="#b97a00" stroke-width="2" stroke-linejoin="round"/></svg><span class="ci" data-i="' + i + '" style="background:' + (/^#[0-9a-f]{6}$/i.test(u.c) ? u.c : '#9b7bff') + '">' + esc(Array.from(u.n)[0] || '?').toUpperCase() + '</span></span><span class="cn">' + esc(u.n) + '</span><span class="cp">' + esc(j === 'laberinto' ? puntos(j, u.p) : u.p + (j === 'lluvia' ? ' puntos' : u.p === 1 ? ' luz' : ' luces')) + '</span>' + (t.length > 1 ? '<span class="cs">' + t.slice(1).map(function (x, k) { return '<span>' + (k + 2) + '. ' + esc(x.n) + '</span>'; }).join('') + '</span>' : '')
+          : '<span class="cf"><span class="ci">?</span></span><span class="cn">' + (tops ? '¡Tu nombre acá!' : '...') + '</span><span class="cp">' + COMO[j][0] + '</span>') + '</button>';
+    }).join('');
+    ponCaras(l, function () { return document.body.contains(el) && el; });
+  }
+  function campeones() {
+    var el = document.querySelector('[data-campeones]'), g = grupo(); if (!el || !g) return;
+    var m = ls.get('portalCamp', null); if (!m || m.g !== g || m.d !== hoy()) m = null;
+    pintaCamp(el, m && m.l);
+    if (m && Math.abs(Date.now() - m.t) < 60000 && !pend().length) return;
+    mandar().then(function () { return pedir({ top: 'campeones', grupo: g }); }).then(function (r) {
+      if (!r.tops) throw 0;
+      ls.set('portalCamp', { g: g, d: hoy(), t: Date.now(), l: r.tops });
+      if (g === grupo() && document.body.contains(el)) pintaCamp(el, r.tops);
+    }).catch(function () { if (!m && document.body.contains(el)) el.hidden = true; });
+  }
+  window.portalTop = { enviar: enviar, abrir: abrir, campeones: campeones };
+  campeones();
   mandar();
 })();

@@ -36,6 +36,7 @@ button{font:800 18px Nunito,"Segoe UI",Arial,sans-serif;color:inherit;border:0;b
 .menu .ops b{display:block;font-size:23px;color:var(--k2)}
 html.oscuro .menu .ops b{color:#ffe08a}
 .menu .ops span{display:block;margin-top:4px;font-size:15px;font-weight:600;color:var(--dim)}
+.menu .ops em{display:inline-block;margin-top:9px;padding:3px 12px;border-radius:999px;background:#ffe27a;color:#5a3d00;font-style:normal;font-size:14px}
 .menu .pie{margin-top:20px;color:var(--dim)}
 #capa{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(20,14,60,.6)}
 #capa[hidden]{display:none}
@@ -84,9 +85,11 @@ function pantalla(tit, html, atras, extra) {
   $('#atras').style.display = atras ? '' : 'none'; $('#atras').onclick = atras || null;
 }
 function menu(sub, ops, pie) {
-  pantalla('', '<div class="menu">' + BIT + '<h2>La memoria de Bit</h2><p>' + sub + '</p><div class="ops">' + ops.map(o => '<button><b>' + o[0] + '</b><span>' + o[1] + '</span></button>').join('') + '</div><div class="pie">' + (pie || '') + '</div></div>');
+  pantalla('', '<div class="menu">' + BIT + '<h2>La memoria de Bit</h2><p>' + sub + '</p><div class="ops">' + ops.map(o => '<button><b>' + o[0] + '</b><span>' + o[1] + '</span>' + (o[3] && window.portalTop ? '<em>🏆 Suma para el top</em>' : '') + '</button>').join('') + '</div><div class="pie">' + (pie || '') + '</div></div>');
   $$('.ops button').forEach((b, i) => b.onclick = () => { S.ctx(); S.nota(880, .08, .12); ops[i][2](); });
 }
+// top.js carga después del juego: cuando está, se repinta el menú con los carteles del top.
+addEventListener('load', () => { if (window.portalTop && $('.menu') && typeof inicio === 'function') inicio(); });
 function cierra() { $('#capa').hidden = true; }
 function cartel(tit, txt, bts, est) {
   $('#capa').innerHTML = '<div role="dialog"><h2>' + tit + '</h2>' + (est == null ? '' : '<div class="est">' + [0, 1, 2].map(i => i < est ? '★' : '<i>★</i>').join('') + '</div>') + '<p>' + txt + '</p><div class="bts">' + bts.map((b, i) => '<button class="b' + (i === bts.length - 1 ? ' p' : '') + '">' + b[0] + '</button>').join('') + '</div></div>';
@@ -111,7 +114,7 @@ const abierto = () => !$('#capa').hidden;
 const LUZ = [['#ef476f', 392], ['#3d8bfd', 523.25], ['#22b583', 659.25], ['#ffc61a', 783.99], ['#a66bff', 880], ['#ff8a3d', 329.63]];
 const MOD = { luces: ['Luces', 'Repetí el orden de las luces', 4], reves: ['Al revés', 'Repetilo de atrás para adelante', 4], seis: ['Seis luces', 'Más luces y más rápido', 6] };
 let G = Object.assign({ luces: 0, reves: 0, seis: 0 }, ls.get('memoriaBit', {}));
-function inicio() { menu('Mirá, escuchá y repetí.', Object.keys(MOD).map(k => [MOD[k][0], MOD[k][1] + (G[k] ? '. Récord: ' + G[k] : ''), () => jugar(k)])); }
+function inicio() { menu('Mirá, escuchá y repetí.', Object.keys(MOD).map(k => [MOD[k][0], MOD[k][1] + (G[k] ? '. Récord: ' + G[k] : ''), () => jugar(k), k])); }
 function jugar(modo) {
   const N = MOD[modo][2]; let sec = [], i = 0, turno = false, viva = true, ts = [];
   pantalla(MOD[modo][0], '<div class="mem"><div class="est2"><span>Largo: <b id="lar">0</b></span><b id="quien"></b><span>Récord: <b id="rec">' + G[modo] + '</b></span></div><div id="luces" class="' + (N === 6 ? 'seis' : '') + '">' + LUZ.slice(0, N).map((l, k) => '<button style="--c:' + l[0] + '" aria-label="Luz ' + (k + 1) + '"><span>' + (k + 1) + '</span></button>').join('') + '</div></div>', inicio);
@@ -148,5 +151,6 @@ inicio();
 <script src="/datos.js"></script>
 <script src="/config.js"></script>
 <script src="/top.js" data-juegos="luces,reves,seis" data-x="180"></script>
+<script src="/solopc.js"></script>
 </body>
 </html>

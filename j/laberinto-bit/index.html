@@ -36,6 +36,7 @@ button{font:800 18px Nunito,"Segoe UI",Arial,sans-serif;color:inherit;border:0;b
 .menu .ops b{display:block;font-size:23px;color:var(--k2)}
 html.oscuro .menu .ops b{color:#ffe08a}
 .menu .ops span{display:block;margin-top:4px;font-size:15px;font-weight:600;color:var(--dim)}
+.menu .ops em{display:inline-block;margin-top:9px;padding:3px 12px;border-radius:999px;background:#ffe27a;color:#5a3d00;font-style:normal;font-size:14px}
 .menu .pie{margin-top:20px;color:var(--dim)}
 #capa{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(20,14,60,.6)}
 #capa[hidden]{display:none}
@@ -84,9 +85,11 @@ function pantalla(tit, html, atras, extra) {
   $('#atras').style.display = atras ? '' : 'none'; $('#atras').onclick = atras || null;
 }
 function menu(sub, ops, pie) {
-  pantalla('', '<div class="menu">' + BIT + '<h2>El laberinto de Bit</h2><p>' + sub + '</p><div class="ops">' + ops.map(o => '<button><b>' + o[0] + '</b><span>' + o[1] + '</span></button>').join('') + '</div><div class="pie">' + (pie || '') + '</div></div>');
+  pantalla('', '<div class="menu">' + BIT + '<h2>El laberinto de Bit</h2><p>' + sub + '</p><div class="ops">' + ops.map(o => '<button><b>' + o[0] + '</b><span>' + o[1] + '</span>' + (o[3] && window.portalTop ? '<em>🏆 Suma para el top</em>' : '') + '</button>').join('') + '</div><div class="pie">' + (pie || '') + '</div></div>');
   $$('.ops button').forEach((b, i) => b.onclick = () => { S.ctx(); S.nota(880, .08, .12); ops[i][2](); });
 }
+// top.js carga después del juego: cuando está, se repinta el menú con los carteles del top.
+addEventListener('load', () => { if (window.portalTop && $('.menu') && typeof inicio === 'function') inicio(); });
 function cierra() { $('#capa').hidden = true; }
 function cartel(tit, txt, bts, est) {
   $('#capa').innerHTML = '<div role="dialog"><h2>' + tit + '</h2>' + (est == null ? '' : '<div class="est">' + [0, 1, 2].map(i => i < est ? '★' : '<i>★</i>').join('') + '</div>') + '<p>' + txt + '</p><div class="bts">' + bts.map((b, i) => '<button class="b' + (i === bts.length - 1 ? ' p' : '') + '">' + b[0] + '</button>').join('') + '</div></div>';
@@ -119,11 +122,12 @@ const guarda = () => ls.set('laberintoBit', G);
 const azarDe = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const hoy = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 function crear(w, h, semilla) {
-  const R = azarDe(semilla), P = Array.from({ length: w * h }, () => ({})), vis = new Set([0]), pila = [0];
+  // La puerta siempre es un final: si fuera de paso, Bit terminaría antes de llegar a lo que hay detrás.
+  const sal = w * h - 1, R = azarDe(semilla), P = Array.from({ length: w * h }, () => ({})), vis = new Set([0]), pila = [0];
   const vec = c => Object.keys(FL).map(k => { const x = c % w + FL[k][1], y = Math.floor(c / w) + FL[k][2]; return x >= 0 && y >= 0 && x < w && y < h ? [k, y * w + x] : null; }).filter(Boolean);
   const abre = (c, k, n) => { P[c][k] = 1; P[n][OP[k]] = 1; };
-  while (pila.length) { const c = pila[pila.length - 1], l = vec(c).filter(v => !vis.has(v[1])); if (!l.length) { pila.pop(); continue; } const [k, n] = l[Math.floor(R() * l.length)]; abre(c, k, n); vis.add(n); pila.push(n); }
-  for (let i = 0; i < Math.floor(w * h / 12); i++) { const c = Math.floor(R() * w * h), l = vec(c).filter(v => !P[c][v[0]]); if (l.length) { const [k, n] = l[Math.floor(R() * l.length)]; abre(c, k, n); } }
+  while (pila.length) { const c = pila[pila.length - 1], l = c === sal ? [] : vec(c).filter(v => !vis.has(v[1])); if (!l.length) { pila.pop(); continue; } const [k, n] = l[Math.floor(R() * l.length)]; abre(c, k, n); vis.add(n); pila.push(n); }
+  for (let i = 0; i < Math.floor(w * h / 12); i++) { const c = Math.floor(R() * w * h), l = c === sal ? [] : vec(c).filter(v => v[1] !== sal && !P[c][v[0]]); if (l.length) { const [k, n] = l[Math.floor(R() * l.length)]; abre(c, k, n); } }
   // Pilas: en rincones si hay, si no en cualquier lado.
   const libres = [...Array(w * h).keys()].filter(c => c && c !== w * h - 1), punt = c => (Object.keys(P[c]).length === 1 ? 0 : 1) + R(); const pu = new Map(libres.map(c => [c, punt(c)]));
   return { w, h, P, pilas: libres.sort((a, b) => pu.get(a) - pu.get(b)).slice(0, 3) };
@@ -131,7 +135,7 @@ function crear(w, h, semilla) {
 const medida = n => { const w = Math.min(11, 4 + Math.floor((n + 1) / 2)); return [w, Math.min(7, Math.max(3, w - 1))]; };
 function inicio() {
   const d = G.dias[hoy()];
-  menu('Escribí el camino con flechas y mandá a Bit a la puerta.', [['Laberinto de hoy', d == null ? 'El mismo para todos. Juntá las 3 pilas con pocas flechas' : 'Hecho: ' + '★'.repeat(d), () => jugar('dia')], ['Seguir', 'Nivel ' + G.niv, () => jugar('niv')]], G.est ? G.est + ' pilas juntadas' : '');
+  menu('Escribí el camino con flechas y mandá a Bit a la puerta.', [['Laberinto de hoy', d == null ? 'El mismo para todos. Juntá las 3 pilas con pocas flechas' : 'Hecho: ' + '★'.repeat(d), () => jugar('dia'), 'laberinto'], ['Seguir', 'Nivel ' + G.niv, () => jugar('niv')]], G.est ? G.est + ' pilas juntadas' : '');
 }
 function jugar(modo) {
   const niv = G.niv, dia = hoy(), [w, h] = modo === 'dia' ? [9, 6] : medida(niv), L = crear(w, h, modo === 'dia' ? dia : 7919 * niv + 13);
@@ -163,7 +167,7 @@ function jugar(modo) {
   function agrega(k) { if (cor || abierto()) return; mal = -1; msj(); const u = pr[pr.length - 1]; if (u && u[0] === k) u[1]++; else pr.push([k, 1]); S.nota({ u: 784, d: 523, l: 587, r: 659 }[k], .09, .12); ordenes(); }
   const espera = t => new Promise(r => setTimeout(r, t));
   // Cada paso dura lo mismo aunque la laptop vaya lenta.
-  function anda(a, b, ms) { return new Promise(r => { const t0 = performance.now(), id = ++mov, f = t => { if (!viva || id !== mov) return r(); const p = Math.min(1, (t - t0) / ms); dib = [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p]; pinta(); p < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); }); }
+  function anda(a, b, ms) { return new Promise(r => { const t0 = performance.now(), id = ++mov, f = t => { if (!viva || id !== mov) return r(); const p = Math.max(0, Math.min(1, (t - t0) / ms)); dib = [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p]; pinta(); p < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); }); }
   const xy = c => [c % w, Math.floor(c / w)];
   async function ir() {
     if (cor || !pr.length || abierto()) return; cor = true; pos = 0; junt = new Set(); mal = -1; msj(); dib = [0, 0];
@@ -173,7 +177,7 @@ function jugar(modo) {
       for (let k = 0; k < pr[i][1]; k++) {
         const o = pr[i][0], a = xy(pos);
         if (!L.P[pos][o]) {
-          const c = [a[0] + FL[o][1] * .18, a[1] + FL[o][2] * .18]; await anda(a, c, 80); await anda(c, a, 80); if (!viva) return;
+          const c = [a[0] + FL[o][1] * .12, a[1] + FL[o][2] * .05]; await anda(a, c, 80); await anda(c, a, 80); if (!viva) return;
           S.mal(); va = -1; mal = i; ordenes(); cv.classList.add('tiembla'); msj('La flecha roja choca con una pared.'); await espera(1100); if (!viva) return; cv.classList.remove('tiembla'); return vuelve();
         }
         pos += FL[o][1] + FL[o][2] * w; await anda(a, xy(pos), ms); if (!viva) return;
@@ -208,5 +212,6 @@ window.__t = { crear, medida, G };
 <script src="/datos.js"></script>
 <script src="/config.js"></script>
 <script src="/top.js" data-juegos="laberinto" data-x="180"></script>
+<script src="/solopc.js"></script>
 </body>
 </html>

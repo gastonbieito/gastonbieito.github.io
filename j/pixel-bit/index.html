@@ -36,6 +36,7 @@ button{font:800 18px Nunito,"Segoe UI",Arial,sans-serif;color:inherit;border:0;b
 .menu .ops b{display:block;font-size:23px;color:var(--k2)}
 html.oscuro .menu .ops b{color:#ffe08a}
 .menu .ops span{display:block;margin-top:4px;font-size:15px;font-weight:600;color:var(--dim)}
+.menu .ops em{display:inline-block;margin-top:9px;padding:3px 12px;border-radius:999px;background:#ffe27a;color:#5a3d00;font-style:normal;font-size:14px}
 .menu .pie{margin-top:20px;color:var(--dim)}
 #capa{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(20,14,60,.6)}
 #capa[hidden]{display:none}
@@ -84,9 +85,11 @@ function pantalla(tit, html, atras, extra) {
   $('#atras').style.display = atras ? '' : 'none'; $('#atras').onclick = atras || null;
 }
 function menu(sub, ops, pie) {
-  pantalla('', '<div class="menu">' + BIT + '<h2>El píxel de Bit</h2><p>' + sub + '</p><div class="ops">' + ops.map(o => '<button><b>' + o[0] + '</b><span>' + o[1] + '</span></button>').join('') + '</div><div class="pie">' + (pie || '') + '</div></div>');
+  pantalla('', '<div class="menu">' + BIT + '<h2>El píxel de Bit</h2><p>' + sub + '</p><div class="ops">' + ops.map(o => '<button><b>' + o[0] + '</b><span>' + o[1] + '</span>' + (o[3] && window.portalTop ? '<em>🏆 Suma para el top</em>' : '') + '</button>').join('') + '</div><div class="pie">' + (pie || '') + '</div></div>');
   $$('.ops button').forEach((b, i) => b.onclick = () => { S.ctx(); S.nota(880, .08, .12); ops[i][2](); });
 }
+// top.js carga después del juego: cuando está, se repinta el menú con los carteles del top.
+addEventListener('load', () => { if (window.portalTop && $('.menu') && typeof inicio === 'function') inicio(); });
 function cierra() { $('#capa').hidden = true; }
 function cartel(tit, txt, bts, est) {
   $('#capa').innerHTML = '<div role="dialog"><h2>' + tit + '</h2>' + (est == null ? '' : '<div class="est">' + [0, 1, 2].map(i => i < est ? '★' : '<i>★</i>').join('') + '</div>') + '<p>' + txt + '</p><div class="bts">' + bts.map((b, i) => '<button class="b' + (i === bts.length - 1 ? ' p' : '') + '">' + b[0] + '</button>').join('') + '</div></div>';
@@ -244,5 +247,6 @@ window.__t = { DIB, jugar, libre, G };
 
 <script src="/volver.js" data-pos="bl" data-dest="/#/"></script>
 <script src="/idea.js"></script>
+<script src="/solopc.js"></script>
 </body>
 </html>

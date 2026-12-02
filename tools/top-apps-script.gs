@@ -36,7 +36,18 @@ function topLimpia(props) {
   Object.keys(t).forEach(function (q) { if (q.indexOf('a_') === 0 && !usa[q]) props.deleteProperty(q); });
 }
 
+// Los tres primeros de cada juego, en un solo pedido (para el inicio del portal).
+function topCampeones(d) {
+  if (!/^[a-z]{2,10}\/[a-z0-9-]{1,12}$/.test(d.grupo || '')) return salida({ ok: false });
+  var props = PropertiesService.getScriptProperties(), t = props.getProperties(), o = {};
+  Object.keys(TOP_MAX).forEach(function (j) {
+    o[j] = topLee({ getProperty: function (k) { return t[k]; } }, 't_' + j + '_' + d.grupo).slice(0, 3).map(function (x) { var a = null; try { a = JSON.parse(t['a_' + x.i + '_' + x.n] || 'null'); } catch (e) { } return { n: x.n, p: x.p, c: x.c, a: a }; });
+  });
+  return salida({ ok: true, tops: o });
+}
+
 function topPublico(d) {
+  if (d.top === 'campeones') return topCampeones(d);
   var k = topClave(d), props = PropertiesService.getScriptProperties(), id = /^[a-z0-9]{8,20}$/.test(d.id || '') ? d.id : '', n = topNombre(d.n);
   if (!k) return salida({ ok: false });
   var p = Math.floor(Number(d.p)), guarda = d.top === 'enviar', motivo = '';
