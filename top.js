@@ -24,6 +24,7 @@
   }
   // Lo que no se pudo mandar (sin internet) queda anotado con el apodo de quien jugó.
   function pend() { return ls.get('portalTopPend', []).filter(function (x) { return x.juego !== 'laberinto' || x.dia === hoy(); }); }
+  function firma(f) { return JSON.stringify([f.n, f.c, f.a]); }
   var mandando = null, perfilFallo = false;
   function mandar() {
     if (mandando) return mandando;
@@ -31,7 +32,7 @@
     // Primero, el cambio de avatar o apodo que haya quedado pendiente. Si falla, los puntajes salen igual.
     if (f && !perfilFallo) {
       mandando = pedir({ top: 'perfil', grupo: g, id: id, n: f.n, de: f.de, c: f.c, a: f.a }).then(function () {
-        var y = ls.get('portalTopPerf', null);
+        ls.set('portalTopSig', firma(f)); var y = ls.get('portalTopPerf', null);
         if (y && y.v === f.v) ls.set('portalTopPerf', null); else if (y && f.de && y.de === f.de) { y.de = f.n; ls.set('portalTopPerf', y); }
       }, function () { perfilFallo = true; }).then(function () { mandando = null; return mandar(); });
       return mandando;
@@ -162,6 +163,7 @@
     ls.set('portalCamp', null); campeones(); mandar();
   }
   window.portalTop = { enviar: enviar, abrir: abrir, campeones: campeones, cambio: cambio };
-  campeones();
-  mandar();
+  // Al entrar al portal: si el perfil no es el último que se mandó (o nunca se mandó), se manda solo.
+  if (yo.dataset.modo === 'portal' && perfil().n && !ls.get('portalTopPerf', null) && ls.get('portalTopSig', '') !== firma(perfil())) actualizar(perfil(), '');
+  else { campeones(); mandar(); }
 })();
