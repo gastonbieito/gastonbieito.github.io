@@ -1,5 +1,5 @@
 // Detalles de decoración del portal (no cambian cómo funciona nada; si molestan, se saca este archivo).
-// Fijos: tarjetas que se inclinan con brillo, fondo que acompaña al mouse, robotito que mira el cursor.
+// Fijos: tarjetas que se inclinan con brillo, robotito que mira el cursor.
 // Al azar: dato curioso del día (lo dice el robot), sorpresas según la fecha, bichito que a veces cruza.
 // Para probar una fecha: ?fecha=2026-12-20
 (function () {
@@ -19,27 +19,22 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '.glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .25s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.45),rgba(255,255,255,0) 55%);mix-blend-mode:soft-light;z-index:2}' +
+    '.glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .25s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.2),rgba(255,255,255,0) 55%);z-index:2}' +
     '.tile:hover .glare{opacity:1}' +
-    '.blobs{inset:-60px!important;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}' +
-    '@keyframes drift2{0%{transform:translate(0,0) scale(1)}50%{transform:translate(70px,-50px) scale(1.12)}100%{transform:translate(-40px,40px) scale(.95)}}' +
-    '.blobs i{animation:drift2 26s ease-in-out infinite alternate}.blobs i:nth-child(2){animation-duration:31s;animation-delay:-8s}.blobs i:nth-child(3){animation-duration:36s;animation-delay:-15s}.blobs i:nth-child(4){animation-duration:22s;animation-delay:-4s}' +
     '.robo{position:relative;flex:none;margin-left:auto;width:52px;height:52px;border:0;padding:0;background:none;cursor:pointer}' +
     '.robo + .me{margin-left:0}' +
     '.robo svg{width:100%;height:100%;overflow:visible;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}' +
     '.robo:hover svg{transform:rotate(-6deg)}.robo.salta svg{animation:roboSalta .6s cubic-bezier(.34,1.56,.64,1)}' +
     '@keyframes roboSalta{40%{transform:translateY(-14px) rotate(8deg)}}' +
-    '.robo .ant{animation:ant 2.4s ease-in-out infinite;transform-origin:26px 12px}@keyframes ant{50%{transform:rotate(12deg)}}' +
-    '.robo .ojos{animation:parpadeo 4.6s infinite;transform-box:fill-box;transform-origin:center}@keyframes parpadeo{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}' +
+    '.robo:hover .ant{animation:ant 1.2s ease-in-out infinite}.robo .ant{transform-origin:26px 12px}@keyframes ant{50%{transform:rotate(12deg)}}' +
+    '.robo .ojos.guino{animation:parpadeo .3s}.robo .ojos{transform-box:fill-box;transform-origin:center}@keyframes parpadeo{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.12)}}' +
     '.robo .cuerpo{transition:fill .4s}' +
     '.globo{position:absolute;top:60px;right:-10px;width:290px;padding:14px 18px 15px;border-radius:18px;background:#fff;color:#24204a;font:700 15px/1.45 Nunito,"Segoe UI",sans-serif;text-wrap:pretty;text-align:left;box-shadow:0 10px 30px rgba(36,32,74,.2);cursor:default;animation:globo .35s cubic-bezier(.34,1.56,.64,1);z-index:6}' +
     '.globo::before{content:"";position:absolute;top:-7px;right:30px;width:14px;height:14px;background:#fff;transform:rotate(45deg)}' +
     '.globo b{display:block;color:#7b5cff;font-size:15px;font-weight:800;margin-bottom:5px}' +
-    '.globo .pa{display:inline-block;white-space:nowrap}.globo .le{display:inline-block;animation:tiembla 1.8s ease-in-out infinite}' +
-    '@keyframes tiembla{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(.2px,-.25px) rotate(.4deg)}50%{transform:translate(-.15px,.15px) rotate(-.35deg)}75%{transform:translate(.1px,.2px) rotate(.3deg)}}' +
     '@keyframes globo{from{opacity:0;transform:translateY(-8px) scale(.9)}}' +
     '.estrellas{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}' +
-    '.estrellas i{position:absolute;top:-30px;font-style:normal;animation:cae linear infinite;opacity:.8}' +
+    '.estrellas i{will-change:transform;position:absolute;top:-30px;font-style:normal;animation:cae linear infinite;opacity:.8}' +
     '@keyframes cae{to{transform:translateY(110vh) rotate(360deg)}}' +
     '.banderines{position:fixed;left:0;right:0;height:40px;pointer-events:none;z-index:4}' +
     '.bicho{position:fixed;bottom:6px;left:-60px;width:44px;height:36px;z-index:4;cursor:pointer;animation:camina 11s linear forwards}' +
@@ -48,10 +43,13 @@
     '@keyframes camina{to{left:calc(100vw + 60px)}}';
   document.head.appendChild(css);
 
+  // El mouse avisa muchas veces por cuadro: se atiende solo el último aviso (para compus lentas).
+  function porCuadro(fn) { var ult = null; return function (e) { if (!ult) requestAnimationFrame(function () { var x = ult; ult = null; fn(x); }); ult = e; }; }
+
   /* ---------- Tarjetas que se inclinan hacia el cursor, con un reflejo ---------- */
   if (!QUIETO) {
     var actual = null;
-    document.addEventListener('mousemove', function (e) {
+    document.addEventListener('mousemove', porCuadro(function (e) {
       var t = e.target.closest && e.target.closest('.tile');
       if (actual && actual !== t) { actual.style.transform = ''; actual = null; }
       if (!t) return;
@@ -60,13 +58,8 @@
       var r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       t.style.setProperty('--gx', x * 100 + '%'); t.style.setProperty('--gy', y * 100 + '%');
       t.style.transform = 'translateY(-4px) perspective(800px) rotateX(' + ((.5 - y) * 7).toFixed(2) + 'deg) rotateY(' + ((x - .5) * 9).toFixed(2) + 'deg)';
-    });
+    }));
     document.addEventListener('mousedown', function (e) { var t = e.target.closest && e.target.closest('.tile'); if (t) t.style.transform = 'translateY(2px) scale(.98)'; });
-    // El fondo acompaña un poquito al mouse.
-    var blobs = document.querySelector('.blobs');
-    if (blobs) document.addEventListener('mousemove', function (e) {
-      blobs.style.transform = 'translate(' + ((e.clientX / innerWidth - .5) * -30).toFixed(1) + 'px,' + ((e.clientY / innerHeight - .5) * -24).toFixed(1) + 'px)';
-    });
   }
 
   /* ---------- Robotito que mira el mouse y cuenta un dato curioso ---------- */
@@ -112,11 +105,15 @@
   var me = document.querySelector('header .me'), header = document.querySelector('header');
   if (header) header.insertBefore(robo, me || null);
   var ojos = robo.querySelectorAll('.ojo');
-  document.addEventListener('mousemove', function (e) {
+  document.addEventListener('mousemove', porCuadro(function (e) {
     var r = robo.getBoundingClientRect(); if (!r.width) return;
     var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(1, d / 120);
     for (var i = 0; i < ojos.length; i++) ojos[i].setAttribute('transform', 'translate(' + (dx / d * 2.4 * k).toFixed(2) + ',' + (dy / d * 2.4 * k).toFixed(2) + ')');
-  });
+  }));
+  // Bit parpadea cada tanto.
+  var caraBit = robo.querySelector('.ojos');
+  caraBit.addEventListener('animationend', function () { caraBit.classList.remove('guino'); });
+  if (!QUIETO) setInterval(function () { if (!document.hidden) caraBit.classList.add('guino'); }, 4600);
   var globo = null, tGlobo = 0, recientes = [];
   // Elige un dato al azar sin repetir los últimos; a veces uno de la ciudad del colegio de la compu.
   function unDato() {
@@ -128,16 +125,9 @@
     recientes.push(d); if (recientes.length > 40) recientes.shift();
     return d;
   }
-  // Cada letra tiembla apenas, con su propio ritmo (las palabras no se cortan).
-  function temblar(t) {
-    if (QUIETO) return t;
-    return t.split(' ').map(function (p) {
-      return '<span class="pa">' + Array.from(p).map(function (c) { return '<span class="le" style="animation-delay:-' + (Math.random() * 1.1).toFixed(2) + 's">' + c + '</span>'; }).join('') + '</span>';
-    }).join(' ');
-  }
   function decir(titulo, texto, ms) {
     cerrarGlobo();
-    globo = document.createElement('div'); globo.className = 'globo'; globo.innerHTML = '<b>' + temblar(titulo) + '</b>' + temblar(texto);
+    globo = document.createElement('div'); globo.className = 'globo'; globo.innerHTML = '<b>' + titulo + '</b>' + texto;
     globo.addEventListener('click', function (e) { e.stopPropagation(); cerrarGlobo(); });
     robo.appendChild(globo);
     clearTimeout(tGlobo); tGlobo = setTimeout(cerrarGlobo, ms || 9000);
@@ -183,7 +173,7 @@
   if (DIC && !QUIETO) {
     var est = document.createElement('div'); est.className = 'estrellas'; est.setAttribute('aria-hidden', 'true');
     var h = '';
-    for (var i = 0; i < 16; i++) h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;font-size:' + (13 + Math.random() * 15).toFixed(0) + 'px;animation-duration:' + (12 + Math.random() * 14).toFixed(1) + 's;animation-delay:-' + (Math.random() * 20).toFixed(1) + 's;color:' + ['#ffc61a', '#9b7bff', '#ff8a65', '#4fc3f7'][i % 4] + '">★</i>';
+    for (var i = 0; i < 8; i++) h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;font-size:' + (13 + Math.random() * 15).toFixed(0) + 'px;animation-duration:' + (12 + Math.random() * 14).toFixed(1) + 's;animation-delay:-' + (Math.random() * 20).toFixed(1) + 's;color:' + ['#ffc61a', '#9b7bff', '#ff8a65', '#4fc3f7'][i % 4] + '">★</i>';
     est.innerHTML = h; document.body.insertBefore(est, document.body.firstChild.nextSibling);
   }
   if (PATRIA) {

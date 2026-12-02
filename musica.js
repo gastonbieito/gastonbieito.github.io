@@ -151,7 +151,7 @@
     while (M.t < M.a.currentTime + .3) { pasoMusica(M.t); M.t += CORCHEA; }
   }
   // Volumen de la música y de los sonidos (0 a 100), se guardan en esta compu.
-  var vol = { mus: ls.get('portalVolMus', 60), sfx: ls.get('portalVolSfx', 80) };
+  var vol = { mus: ls.get('portalVolMus', 20), sfx: ls.get('portalVolSfx', 80) };
   var curva = function (v) { return Math.pow(v / 100, 1.6); }; // el oído escucha "en curva": así la mitad suena a la mitad
   var nivelMus = function () { return .9 * curva(vol.mus); };
   function aplicarVol() {
