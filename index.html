@@ -300,6 +300,20 @@ html.oscuro .mini .rec{background:rgba(255,255,255,.08)}
 html.oscuro .mini .teclas i{box-shadow:0 3px 0 rgba(0,0,0,.15),inset 0 0 0 99px rgba(16,12,44,.16)}
 
 .luna svg{width:22px;height:22px}
+.solLuna{overflow:visible;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.solLuna circle,.solLuna .rayos{transform-origin:12px 12px;transition:transform .5s cubic-bezier(.3,1.3,.5,1),fill .4s,opacity .3s}
+.solLuna .astro{fill:#24204a}
+.solLuna .rayos{stroke:#ffd23f;stroke-width:2.2;stroke-linecap:round;opacity:0;transform:scale(.4) rotate(-60deg)}
+html.oscuro .solLuna .astro{fill:#ffd23f;transform:scale(.56)}
+html.oscuro .solLuna .sombra{transform:translate(12px,-12px)}
+html.oscuro .solLuna .rayos{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.solLuna *{transition:none!important}}
+/* Fundido entre claro y oscuro; el dibujito va aparte para que se vea transformarse */
+html.cambiaModo .solLuna{view-transition-name:solluna}
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:ease-in-out}
+::view-transition-old(solluna){display:none}
+::view-transition-new(solluna){animation:none}
 
 /* ---------- Celular: el portal se puede mirar en el celu (los juegos son para la compu) ---------- */
 @media (max-width:560px){
@@ -979,13 +993,22 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
 (function () {
   var b = document.createElement('button'), mute = document.querySelector('header .mute');
   b.type = 'button'; b.className = 'luna';
-  var LUNA = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#24204a"/></svg>';
-  var SOL = '<svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" fill="#ffd23f" stroke="#ffd23f" stroke-width="2" stroke-linecap="round"/></svg>';
-  function pintar() { var o = document.documentElement.classList.contains('oscuro'); b.innerHTML = o ? SOL : LUNA; b.setAttribute('aria-label', o ? 'Modo claro' : 'Modo oscuro'); b.title = o ? 'Modo claro' : 'Modo oscuro'; }
-  b.addEventListener('click', function () {
-    var o = document.documentElement.classList.toggle('oscuro');
+  // Un solo dibujo: la luna se transforma en sol (el círculo se achica, la sombra se corre y salen los rayos).
+  var rayos = ''; for (var n = 0; n < 8; n++) rayos += '<line x1="12" y1="1.6" x2="12" y2="4" transform="rotate(' + n * 45 + ' 12 12)"/>';
+  b.innerHTML = '<svg class="solLuna" viewBox="0 0 24 24" aria-hidden="true"><mask id="sombraLuna"><rect width="24" height="24" fill="#fff"/><circle class="sombra" cx="17" cy="7.5" r="7.2" fill="#000"/></mask><g mask="url(#sombraLuna)"><circle class="astro" cx="12" cy="12" r="9"/></g><g class="rayos">' + rayos + '</g></svg>';
+  var html = document.documentElement, quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  function pintar() { var t = html.classList.contains('oscuro') ? 'Modo claro' : 'Modo oscuro'; b.setAttribute('aria-label', t); b.title = t; }
+  function cambiar() {
+    var o = html.classList.toggle('oscuro');
     try { localStorage.setItem('portalOscuro', JSON.stringify(o)); } catch (e) { }
     pintar();
+  }
+  // La página entera se funde de un modo al otro: el navegador mezcla dos "fotos", que es liviano.
+  b.addEventListener('click', function () {
+    if (!document.startViewTransition || quieto.matches) { cambiar(); return; }
+    html.classList.add('cambiaModo');
+    var v = document.startViewTransition(cambiar), ult = b.vt = v, fin = function () { if (b.vt === ult) html.classList.remove('cambiaModo'); };
+    v.ready.catch(function () { }); v.finished.then(fin, fin);
   });
   pintar();
   if (mute) mute.parentNode.insertBefore(b, mute); else document.querySelector('header').appendChild(b);
