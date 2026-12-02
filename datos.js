@@ -144,6 +144,13 @@ window.JUEGOS = {
      "color": "#9b7bff",
      "juegos": [
       {
+       "slug": "fabrica-juegos",
+       "titulo": "Fábrica de juegos",
+       "desc": "Creá tu juego y que lo jueguen los demás.",
+       "href": "j/fabrica-juegos/",
+       "nuevo": "2026-12-03"
+      },
+      {
        "slug": "cartero-chismoso",
        "titulo": "El cartero chismoso",
        "desc": "Sala de escape: descifrá los códigos de Polilla.",
