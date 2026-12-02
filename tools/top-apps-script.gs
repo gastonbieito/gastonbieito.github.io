@@ -46,8 +46,35 @@ function topCampeones(d) {
   return salida({ ok: true, tops: o });
 }
 
+// Cambió el avatar o el apodo: se actualiza en todos los tops de su colegio. "de" es el apodo viejo.
+// Solo toca récords hechos desde esa misma compu (mismo código).
+function topPerfil(d) {
+  var id = /^[a-z0-9]{8,20}$/.test(d.id || '') ? d.id : '', n = topNombre(d.n), de = topNombre(d.de);
+  if (!id || !/^[a-z]{2,10}\/[a-z0-9-]{1,12}$/.test(d.grupo || '')) return salida({ ok: false });
+  if (!n) return salida({ ok: true, motivo: 'apodo' });
+  var props = PropertiesService.getScriptProperties(), esta = false, c = LockService.getScriptLock();
+  if (!c.tryLock(8000)) return salida({ ok: false, ocupado: true });
+  try {
+    Object.keys(TOP_MAX).forEach(function (j) {
+      var k = 't_' + j + '_' + d.grupo, l = topLee(props, k), antes = JSON.stringify(l), mejor = null;
+      l.forEach(function (x) { if (x.i === id && (x.n === n || (de && x.n === de)) && (!mejor || x.p > mejor.p)) mejor = x; });
+      if (!mejor) return;
+      esta = true;
+      l = l.filter(function (x) { return x === mejor || !(x.i === id && (x.n === n || (de && x.n === de))); });
+      mejor.n = n; if (/^#[0-9a-f]{6}$/i.test(d.c || '')) mejor.c = d.c;
+      if (JSON.stringify(l) !== antes) props.setProperty(k, JSON.stringify(l));
+    });
+    if (esta) {
+      var av = topAvatar(d.a); if (av) props.setProperty('a_' + id + '_' + n, av);
+      if (de && de !== n) topLimpia(props);
+    }
+  } finally { c.releaseLock(); }
+  return salida({ ok: true });
+}
+
 function topPublico(d) {
   if (d.top === 'campeones') return topCampeones(d);
+  if (d.top === 'perfil') return topPerfil(d);
   var k = topClave(d), props = PropertiesService.getScriptProperties(), id = /^[a-z0-9]{8,20}$/.test(d.id || '') ? d.id : '', n = topNombre(d.n);
   if (!k) return salida({ ok: false });
   var p = Math.floor(Number(d.p)), guarda = d.top === 'enviar', motivo = '';

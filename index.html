@@ -848,7 +848,9 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
     borr.n = nombre; drawPrev();
     // Solo se guardan los ajustes del estilo elegido.
     var o = {}; o[borr.e] = borr.o[borr.e]; borr.o = o;
+    var viejo = PERFIL ? PERFIL.n : '';
     PERFIL = borr; ls.set('portalPerfil', PERFIL); drawMe();
+    if (window.portalTop) window.portalTop.cambio(viejo);
     pf.done.querySelector('.pfbig').innerHTML = avHTML(PERFIL);
     pf.done.querySelector('.pfd>b').textContent = '¡Hola, ' + nombre + '!';
     pf.done.hidden = false; Snd.ok(); confetti(pf.done.querySelector('.pfbig'));

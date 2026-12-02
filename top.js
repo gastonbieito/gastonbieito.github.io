@@ -24,10 +24,19 @@
   }
   // Lo que no se pudo mandar (sin internet) queda anotado con el apodo de quien jugó.
   function pend() { return ls.get('portalTopPend', []).filter(function (x) { return x.juego !== 'laberinto' || x.dia === hoy(); }); }
-  var mandando = null;
+  var mandando = null, perfilFallo = false;
   function mandar() {
     if (mandando) return mandando;
-    var g = grupo(), l = pend(); if (!g || !l.length) return Promise.resolve();
+    var g = grupo(), l = pend(), f = ls.get('portalTopPerf', null); if (!g) return Promise.resolve();
+    // Primero, el cambio de avatar o apodo que haya quedado pendiente. Si falla, los puntajes salen igual.
+    if (f && !perfilFallo) {
+      mandando = pedir({ top: 'perfil', grupo: g, id: id, n: f.n, de: f.de, c: f.c, a: f.a }).then(function () {
+        var y = ls.get('portalTopPerf', null);
+        if (y && y.v === f.v) ls.set('portalTopPerf', null); else if (y && f.de && y.de === f.de) { y.de = f.n; ls.set('portalTopPerf', y); }
+      }, function () { perfilFallo = true; }).then(function () { mandando = null; return mandar(); });
+      return mandando;
+    }
+    if (!l.length) return Promise.resolve();
     var x = l[0];
     mandando = pedir({ top: 'enviar', juego: x.juego, grupo: g, id: id, n: x.n, c: x.c, a: x.a, p: x.p, dia: x.dia }).then(function (r) {
       ls.set('portalTopPend', pend().filter(function (y) { return !(y.juego === x.juego && y.n === x.n && y.p === x.p); }));
@@ -37,6 +46,7 @@
   }
   function enviar(juego, p) {
     var f = perfil(); if (!N[juego] || !(p > 0) || !f.n) return;
+    var nom = ls.get('portalTopNom', []); if (nom.indexOf(f.n) < 0) ls.set('portalTopNom', nom.concat(f.n).slice(-20));
     var l = pend().filter(function (y) { return !(y.juego === juego && y.n === f.n && y.p <= p); });
     if (!l.some(function (y) { return y.juego === juego && y.n === f.n; })) l.push({ juego: juego, n: f.n, c: f.c, a: f.a, p: Math.floor(p), dia: hoy() });
     ls.set('portalTopPend', l.slice(-12));
@@ -127,7 +137,31 @@
       if (g === grupo() && document.body.contains(el)) pintaCamp(el, r.tops);
     }).catch(function () { if (!m && document.body.contains(el)) el.hidden = true; });
   }
-  window.portalTop = { enviar: enviar, abrir: abrir, campeones: campeones };
+  // El portal avisa cuando alguien guarda su perfil. Si cambió el apodo, se pregunta si es la misma persona (la compu puede ser compartida).
+  function cambio(viejo) {
+    viejo = String(viejo || '').trim().slice(0, 16); var f = perfil(); if (!f.n) return;
+    if (!viejo || viejo === f.n) return actualizar(f, '');
+    if (ls.get('portalTopNom', []).indexOf(viejo) < 0 && !ls.get('memoriaBit', null) && !ls.get('laberintoBit', null) && !(ls.get('teclasBit', null) || {}).rec) return actualizar(f, '');
+    setTimeout(function () {
+      if (M) return; foco = document.activeElement;
+      M = document.createElement('div'); M.className = 'topM'; M.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Cambio de apodo"></div>'; document.body.appendChild(M); document.addEventListener('keydown', tec, true);
+      marco('<h2>¿Seguís siendo ' + esc(viejo) + '?</h2><div class="cl">Si sos la misma persona, tus récords pasan a llamarse ' + esc(f.n) + '.</div><div class="op"><button class="si" data-si>Sí, cambié mi apodo</button><button data-no>No, soy otra persona</button></div>');
+      M.querySelector('[data-si]').onclick = function () { cerrar(); actualizar(f, viejo); };
+      M.querySelector('[data-no]').onclick = function () { cerrar(); actualizar(f, ''); };
+      M.querySelector('[data-si]').focus();
+    }, 2300);
+  }
+  function actualizar(f, de) {
+    var y = ls.get('portalTopPerf', null);
+    if (y && y.de && y.n === (de || f.n)) de = y.de;
+    if (de) {
+      ls.set('portalTopPend', pend().map(function (x) { if (x.n === de || (y && x.n === y.n)) { x.n = f.n; x.a = f.a; x.c = f.c; } return x; }));
+      ls.set('portalTopNom', ls.get('portalTopNom', []).filter(function (x) { return x !== de; }).concat(f.n).slice(-20));
+    }
+    ls.set('portalTopPerf', { n: f.n, de: de, c: f.c, a: f.a, v: Date.now() + Math.random() }); perfilFallo = false;
+    ls.set('portalCamp', null); campeones(); mandar();
+  }
+  window.portalTop = { enviar: enviar, abrir: abrir, campeones: campeones, cambio: cambio };
   campeones();
   mandar();
 })();
