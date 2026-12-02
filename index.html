@@ -188,7 +188,7 @@ header{background:rgba(233,238,252,.35);backdrop-filter:blur(22px) saturate(180%
 .hola .yo{flex:none;width:clamp(66px,9vw,96px);border:0;padding:0;background:none;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
 .hola .yo:hover{transform:translateY(-3px)}
 @keyframes bob{50%{translate:0 -5px}}
-.hola .yo:hover,.mini:hover .ico{animation:bob 1.6s ease-in-out infinite}
+.hola .yo:hover{animation:bob 1.6s ease-in-out infinite}
 .hola mark{color:inherit;background:linear-gradient(transparent 58%,color-mix(in srgb,var(--fav) 45%,transparent) 58%);border-radius:4px;padding:0 2px}
 .modal .box.pfb{width:min(980px,100%);height:min(660px,calc(100dvh - 32px));padding:0;gap:0;display:grid;grid-template-columns:310px 1fr;overflow:hidden}
 .pfl{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 22px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.2));border-right:1px solid rgba(255,255,255,.7);overflow:auto}
@@ -273,7 +273,19 @@ html.oscuro .pfload{background:rgba(17,14,40,.75)}
 /* ---------- Minijuegos (inicio, debajo de las clases) ---------- */
 .minis{display:grid;gap:16px;margin-top:22px}
 .mini{position:relative;display:flex;align-items:center;gap:22px;padding:18px 24px;border-radius:26px;text-decoration:none;color:var(--ink);border:2px solid transparent;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(246,243,255,.86)) padding-box,linear-gradient(100deg,#9b7bff,#4fc3f7,#22b583,#ffc61a) border-box;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--soft);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s}
-.mini:hover,.mini:focus-visible{transform:translateY(-3px);box-shadow:0 18px 40px rgba(123,92,255,.25);outline:none}
+.mini:hover,.mini:focus-visible{transform:translateY(-5px);box-shadow:0 0 0 3px rgba(155,123,255,.45),0 20px 44px rgba(123,92,255,.35)!important;outline:none}
+.mini .ico,.mini .jugar{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.mini .jugar::after{content:'→';display:inline-block;width:0;opacity:0;transition:width .2s,opacity .2s}
+.mini:active{transform:translateY(0) scale(.99)}
+@media (prefers-reduced-motion:no-preference){
+  .mini:hover .ico,.mini:focus-visible .ico{animation:bitSalta .9s cubic-bezier(.34,1.4,.64,1) infinite}
+  .mini:hover .teclas i,.mini:focus-visible .teclas i{animation:teclaBit 1.2s ease-in-out infinite}
+  .mini .teclas i:nth-child(2){animation-delay:.12s!important}.mini .teclas i:nth-child(3){animation-delay:.24s!important}.mini .teclas i:nth-child(4){animation-delay:.36s!important}
+}
+.mini:hover .jugar,.mini:focus-visible .jugar{transform:scale(1.07)}
+.mini:hover .jugar::after,.mini:focus-visible .jugar::after{width:1.2em;opacity:1;text-align:right}
+@keyframes bitSalta{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px) rotate(-5deg)}70%{transform:translateY(0) rotate(3deg)}}
+@keyframes teclaBit{0%,30%,100%{transform:translateY(0)}12%{transform:translateY(4px)}}
 .mini .ico{flex:none;width:70px;height:70px}
 .mini .tx{flex:1;min-width:0}
 .mini .et{font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#7b5cff}
@@ -360,7 +372,7 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
 /* En el celu, cada juego muestra un candadito "Solo en la compu" */
 .solopc .game .info::before{content:'💻 Solo en la compu';display:inline-block;margin-bottom:5px;padding:2px 9px;border-radius:999px;background:rgba(36,32,74,.08);color:var(--dim);font:800 11px Nunito,'Segoe UI',sans-serif}
 .solopc .game .play,.solopc .mini .rec{display:none}
-.solopc .mini .jugar{font-size:0}.solopc .mini .jugar::after{content:'💻 Solo en la compu';font-size:15px}
+.solopc .mini .jugar{font-size:0}.solopc .mini .jugar::after{content:'💻 Solo en la compu';font-size:15px;width:auto!important;opacity:1}
 @media (max-width:560px){
   .crumbs{display:none} /* en el celu no entran con todos los botones: el título ya dice colegio y clase, y el logo vuelve al inicio */
   header .logo{margin-right:auto}
@@ -580,7 +592,7 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
   muteBtn.addEventListener('click', function () { Snd.off = !Snd.off; ls.set('portalMute', Snd.off); drawMute(); Snd.pop(); });
   document.querySelector('header').appendChild(muteBtn);
   // Cada tarjeta o botón del portal hace "pop" al tocarlo.
-  document.addEventListener('click', function (e) { var el = e.target.closest && e.target.closest('a.tile,a.chip,a.crumb,a.logo'); if (el) (Snd.sel ? Snd.sel(el) : Snd.pop()); });
+  document.addEventListener('click', function (e) { var el = e.target.closest && e.target.closest('a.tile,a.mini,a.chip,a.crumb,a.logo'); if (el) (Snd.sel ? Snd.sel(el) : Snd.pop()); });
   // Papelitos de festejo que salen desde un elemento.
   function confetti(from) {
     var r = from.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, cols = ['#ff7a59', '#ffd23f', '#4fc3f7', '#9b7bff', '#2fbf8f', '#ef476f'];

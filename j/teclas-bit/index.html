@@ -5,8 +5,9 @@
 <title>Las teclas de Bit</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-html,body{margin:0;height:100%;background:#1a1640;overflow:hidden;font-family:"Segoe UI",Nunito,Arial,sans-serif;color:#24204a;-webkit-user-select:none;user-select:none}
-#st{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:linear-gradient(160deg,#eef1ff,#e6e0ff 55%,#dff3ff)}
+html{background:linear-gradient(160deg,#eef1ff,#e6e0ff 55%,#dff3ff) fixed}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",Nunito,Arial,sans-serif;color:#24204a;-webkit-user-select:none;user-select:none}
+#st{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;}
 .pant{position:absolute;left:0;top:0;width:1280px;height:720px;display:none}
 .pant.on{display:block}
 button{font-family:inherit;cursor:pointer;border:0;border-radius:16px;font-weight:800}
@@ -14,6 +15,11 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:16px;font-weigh
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #5639d6}
 .btn2{background:#fff;color:#24204a;font-size:20px;padding:10px 20px;box-shadow:0 4px 0 #c9c2ee}
 .btn2:active{transform:translateY(3px);box-shadow:0 1px 0 #c9c2ee}
+html.noche{background:linear-gradient(180deg,#2b2160,#4a3aa8 70%,#6f5ae0) fixed}
+#pc{position:fixed;left:68px;bottom:12px;width:46px;height:46px;border-radius:50%;padding:0;background:rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(20,16,60,.25);z-index:5;display:grid;place-items:center;transition:transform .18s}
+#pc:hover{transform:scale(1.1)}
+#pc svg{width:24px;height:24px;fill:none;stroke:#24204a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#pc .sal,#pc.llena .ent{display:none}#pc.llena .sal{display:block}
 h1{margin:0}
 /* menú */
 #menu h1{position:absolute;left:0;right:0;top:250px;text-align:center;font-size:74px;color:#2b2160}
@@ -60,7 +66,7 @@ h1{margin:0}
 @keyframes err{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #bitL{position:absolute;right:46px;top:300px;width:60px;height:60px}
 /* resultado */
-.capa{position:absolute;left:0;top:0;width:1280px;height:720px;background:rgba(30,20,80,.55);display:none}
+.capa{position:absolute;left:0;top:0;width:1280px;height:720px;background:rgba(30,20,80,.55);box-shadow:0 0 0 3000px rgba(30,20,80,.55);display:none}
 .capa.on{display:block}
 .tarj{position:absolute;left:350px;top:130px;width:580px;padding:26px 0 30px;background:#fff;border-radius:30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .tarj h2{font-size:42px;margin:8px 0}
@@ -70,13 +76,12 @@ h1{margin:0}
 .tarj .bts{margin-top:22px}
 .tarj .bts button{margin:0 8px}
 /* lluvia */
-#lluvia{background:linear-gradient(180deg,#2b2160,#4a3aa8 70%,#6f5ae0)}
 #cielo{position:absolute;left:0;top:0;width:1280px;height:640px;overflow:hidden}
 .gota{position:absolute;padding:8px 16px;border-radius:16px;background:#fff;color:#24204a;font:800 30px Consolas,"Courier New",monospace;box-shadow:0 6px 16px rgba(0,0,0,.25);white-space:nowrap}
 .gota u{text-decoration:none;color:#22b583}
 .gota.pop{animation:pop .3s forwards}
 @keyframes pop{to{transform:scale(1.6);opacity:0}}
-#suelo{position:absolute;left:0;top:640px;width:1280px;height:80px;background:#22b583}
+#suelo{position:absolute;left:-3000px;top:640px;width:7280px;height:3000px;background:#22b583}
 #buffer{position:absolute;left:0;right:0;top:655px;text-align:center;font:800 34px Consolas,"Courier New",monospace;color:#fff;letter-spacing:2px}
 #llHud{position:absolute;left:30px;top:20px;font-size:24px;color:#fff;font-weight:800}
 #llHud span{margin-right:28px}
@@ -119,6 +124,7 @@ h1{margin:0}
   </div></div>
 
 </div>
+<button id="pc" type="button" tabindex="-1"><svg class="ent" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="sal" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
 <script>
 (function () {
 'use strict';
@@ -129,7 +135,16 @@ function escalar() {
 }
 addEventListener('resize', escalar); escalar();
 function $(id) { return document.getElementById(id); }
-function ver(id) { ['menu', 'mapa', 'leccion', 'lluvia'].forEach(function (p) { $(p).className = 'pant' + (p === id ? ' on' : ''); }); }
+function ver(id) { ['menu', 'mapa', 'leccion', 'lluvia'].forEach(function (p) { $(p).className = 'pant' + (p === id ? ' on' : ''); }); document.documentElement.className = id === 'lluvia' ? 'noche' : ''; }
+/* ---------- pantalla completa ---------- */
+(function () {
+  var pc = $('pc');
+  function pintar() { var f = !!document.fullscreenElement; pc.className = f ? 'llena' : ''; pc.title = f ? 'Salir de pantalla completa' : 'Pantalla completa'; pc.setAttribute('aria-label', pc.title); }
+  if (!document.fullscreenEnabled) pc.style.display = 'none';
+  pc.addEventListener('mousedown', function (e) { e.preventDefault(); }); // así el espacio no lo vuelve a apretar
+  pc.addEventListener('click', function () { var p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () { }); });
+  document.addEventListener('fullscreenchange', pintar); pintar();
+})();
 
 /* ---------- sonido ---------- */
 var AC = null;

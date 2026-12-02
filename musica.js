@@ -27,6 +27,7 @@
     ultimo = el; tUlt = now;
     var grid = el.parentElement, i = grid ? Array.prototype.indexOf.call(grid.children, el) : 0;
     if (el.matches('a.tile, .game, a.game')) { tic(hz(84 + PENTA[i % PENTA.length]), .05); Snd.air(0, .02, 6000, 4000, .05, 3); }
+    else if (el.matches('a.mini')) [0, 2, 4, 7].forEach(function (p, n) { setTimeout(function () { tic(hz(84 + p), .05); }, n * 110); }); // cuatro teclas seguidas
     else if (el.matches('a.crumb, a.logo')) tic(hz(91), .04);
     else if (el.matches('a.chip')) tic(hz(88 + PENTA[i % 5]), .04);
     else tic(hz(93), .035);
@@ -38,7 +39,7 @@
     if (atras) { Snd.glide(1320, 880, 0, .08, .07); Snd.bell(1318.5, .05, .25, .03); }
     else { Snd.glide(880, 1320, 0, .06, .07); Snd.bell(1760, .045, .35, .04); Snd.bell(2637, .09, .3, .02); }
   };
-  var SEL_H = 'a.tile, a.game, .game, a.chip, a.crumb, a.logo, button, .me, [role=button], label';
+  var SEL_H = 'a.tile, a.mini, a.game, .game, a.chip, a.crumb, a.logo, button, .me, [role=button], label';
   document.addEventListener('pointerover', function (e) {
     if (e.pointerType && e.pointerType !== 'mouse') return;
     var el = e.target.closest && e.target.closest(SEL_H); if (!el) { ultimo = null; return; }
