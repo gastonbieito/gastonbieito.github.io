@@ -101,6 +101,14 @@ window.JUEGOS = {
      "color": "#4fc3f7",
      "juegos": [
       {
+       "slug": "cazafotos",
+       "titulo": "Cazafotos",
+       "desc": "Salí a cazar fotos con el celu y dales vida.",
+       "href": "j/cazafotos/",
+       "nuevo": "2026-12-03",
+       "celu": true
+      },
+      {
        "slug": "cartero-chismoso-345",
        "titulo": "El cartero chismoso",
        "desc": "Sala de escape: descifrá los códigos de Polilla.",
@@ -171,6 +179,14 @@ window.JUEGOS = {
      "detalle": "Lunes y jueves",
      "color": "#9b7bff",
      "juegos": [
+      {
+       "slug": "cuarto-oscuro",
+       "titulo": "Cuarto oscuro",
+       "desc": "Retos de fotografía, revelado e historias.",
+       "href": "j/cuarto-oscuro/",
+       "nuevo": "2026-12-03",
+       "celu": true
+      },
       {
        "slug": "fabrica-juegos",
        "titulo": "Fábrica de juegos",

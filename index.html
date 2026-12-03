@@ -393,8 +393,9 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
 .compu .acc a,.compu .acc button{border:0;cursor:pointer;font:800 17px Nunito,'Segoe UI',sans-serif;padding:11px 20px;border-radius:999px;text-decoration:none}
 .compu .acc button{background:linear-gradient(135deg,#9b7bff,#7b5cf0);color:#fff}
 /* En el celu, cada juego muestra un candadito "Solo en la compu" */
-.solopc .game .info::before{content:'💻 Solo en la compu';display:inline-block;margin-bottom:5px;padding:2px 9px;border-radius:999px;background:rgba(36,32,74,.08);color:var(--dim);font:800 11px Nunito,'Segoe UI',sans-serif}
-.solopc .game .play{display:none}
+html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';display:inline-block;margin-bottom:5px;padding:2px 9px;border-radius:999px;background:rgba(36,32,74,.08);color:var(--dim);font:800 11px Nunito,'Segoe UI',sans-serif}
+.solopc .game:not([data-celu]) .info::before{content:'💻 Solo en la compu';display:inline-block;margin-bottom:5px;padding:2px 9px;border-radius:999px;background:rgba(36,32,74,.08);color:var(--dim);font:800 11px Nunito,'Segoe UI',sans-serif}
+.solopc .game:not([data-celu]) .play{display:none}
 .solopc .mini .av2{font-size:0}.solopc .mini .av2::after{content:'💻 Solo en la compu';font-size:12px}
 @media (max-width:560px){
   .crumbs{display:none} /* en el celu no entran con todos los botones: el título ya dice colegio y clase, y el logo vuelve al inicio */
@@ -436,7 +437,7 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
   function card(x, o) {
     o = o || {};
     var j = x.j, nv = j.nuevo === true || (typeof j.nuevo === 'string' && Date.now() < Date.parse(j.nuevo + 'T00:00:00') + 7 * 864e5);
-    return '<a class="tile game" href="' + esc(j.href) + '" data-slug="' + esc(j.slug) + '" data-where="' + x.c.id + '/' + x.k.id + '">' + cover(j) +
+    return '<a class="tile game" href="' + esc(j.href) + '" data-slug="' + esc(j.slug) + '" data-where="' + x.c.id + '/' + x.k.id + '"' + (j.celu ? ' data-celu' : '') + '>' + cover(j) +
       '<span class="play"><svg viewBox="0 0 20 20"><path d="M4 2 L18 10 L4 18Z" fill="#24204a"/></svg></span>' +
       '<div class="info"><div class="d">' + esc(j.desc) + '</div>' +
       ((nv && !o.go) || o.where ? '<div class="tags">' + (o.go ? '' : nv ? '<span class="badge">NUEVO</span>' : '') +
@@ -472,7 +473,7 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
   var compu = document.createElement('div'); compu.className = 'modal compu'; compu.hidden = true; document.body.appendChild(compu);
   compu.addEventListener('click', function (e) { if (e.target === compu || e.target.closest('[data-close]')) compu.hidden = true; });
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a.game,a.mini'); if (!a || !CELU()) return;
+    var a = e.target.closest && e.target.closest('a.game,a.mini'); if (!a || !CELU() || a.hasAttribute('data-celu')) return;
     e.preventDefault(); e.stopPropagation();
     compu.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="Juego para la compu"><button class="x" type="button" data-close aria-label="Cerrar">×</button>' +
       '<div class="ico" aria-hidden="true">💻</div><h3>Este juego es solo para la compu</h3><p>Se juega con teclado y mouse. Abrilo desde una compu, en la clase o en casa.</p>' +
