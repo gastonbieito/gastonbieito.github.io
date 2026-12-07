@@ -142,9 +142,10 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, dist = (a, b) => Math.hypo
 /* ================= GUARDADO ================= */
 const KEY = 'zombisRecreo';
 const nuevoGrado = () => ({ m: 0, dia: 1, mej: {}, tengo: { gorra_nada: 1, rem_roja: 1, pelo_marron: 1, piel_1: 1 }, ropa: { gorra: 'nada', rem: 'roja', pelo: 'marron', piel: '1' }, pet: '', total: 0, visto: {} });
-let G = { grado: '', g: {}, musica: true, son: true, voz: true };
+let G = { grado: '', g: {}, musica: true, son: true, voz: false };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.g) G = Object.assign(G, o); } catch (e) { }
 const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) { } };
+if (G.vozV !== 2) { G.voz = false; G.vozV = 2; } // el narrador arranca apagado
 const P = () => G.g[G.grado];
 
 /* ================= CONFIG POR GRADO ================= */
