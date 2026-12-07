@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi casillero · Rincón Digital</title>
+<style>
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(../fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2')}
+:root{--ink:#24204a;--dim:#6b6790;--acero:#3c4a6e;--acero2:#5b6b94}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(160deg,#dfe6f5,#c9d3ea);color:var(--ink);font:600 16px/1.35 Nunito,'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:16px;padding:16px 24px 6px;flex-wrap:wrap}
+.puerta{width:58px;height:70px;border-radius:10px;background:linear-gradient(180deg,var(--acero2),var(--acero));box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 5px 0 #26304d;position:relative;flex:none}
+.puerta::before{content:'';position:absolute;left:10px;right:10px;top:10px;height:3px;background:rgba(0,0,0,.25);box-shadow:0 7px 0 rgba(0,0,0,.25),0 14px 0 rgba(0,0,0,.25)}
+.puerta::after{content:'';position:absolute;right:9px;top:38px;width:7px;height:14px;border-radius:3px;background:#ffd34d}
+h1{margin:0;font-size:32px;font-weight:800}
+.sub{margin:2px 0 0;color:var(--dim);font-size:16px}
+.quien{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;padding:8px 10px 8px 16px;border-radius:999px;box-shadow:0 4px 0 #b9c3dc;font-weight:800}
+.quien input{font:800 16px Nunito,sans-serif;border:2px solid #d6def5;border-radius:999px;padding:6px 12px;width:150px;color:var(--ink);outline:none}
+.quien input:focus{border-color:#7b5cff}
+main{flex:1;display:grid;grid-template-columns:1.4fr 1fr;gap:18px;padding:12px 24px 24px;min-height:0}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.panel{background:#fff;border-radius:20px;box-shadow:0 5px 0 #b9c3dc;padding:14px 16px}
+#zona{display:block;border:3px dashed #7b8bb8;border-radius:20px;background:rgba(255,255,255,.55);padding:18px;text-align:center;cursor:pointer;font-weight:800;font-size:18px;transition:background .15s,border-color .15s}
+#zona:hover,#zona.sobre{background:#fff;border-color:#7b5cff}
+#zona small{display:block;font-weight:600;font-size:14px;color:var(--dim);margin-top:4px}
+#zona .ic{font-size:34px;display:block}
+#archivos{flex:1;overflow:auto;padding:6px 8px}
+.arch{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:2px solid #eef1fa}
+.arch:last-child{border-bottom:0}
+.ico{width:40px;height:48px;border-radius:6px;display:grid;place-items:end center;padding-bottom:5px;font:800 11px Nunito,sans-serif;color:#fff;flex:none;position:relative;clip-path:polygon(0 0,70% 0,100% 22%,100% 100%,0 100%)}
+.nom{flex:1;min-width:0}
+.nom b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nom small{color:var(--dim)}
+.bt{font:800 14px Nunito,sans-serif;border:0;border-radius:999px;padding:8px 13px;cursor:pointer;color:#fff;background:#4a6fe0;box-shadow:0 3px 0 #2d4aa8}
+.bt.v{background:#2fae4a;box-shadow:0 3px 0 #1d7a31}.bt.r{background:#e8434f;box-shadow:0 3px 0 #a52430}.bt.g{background:#6b6790;box-shadow:0 3px 0 #4a4670}
+.bt:active{transform:translateY(2px);box-shadow:none}
+.vacio{text-align:center;color:var(--dim);padding:40px 10px;font-size:17px;line-height:1.5}
+.vacio .ic{font-size:44px;display:block}
+h2{margin:0 0 6px;font-size:19px}
+.barra{height:16px;border-radius:999px;background:#e6ebf7;overflow:hidden;margin:6px 0 4px}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,#2fae4a,#7be38a);border-radius:999px}
+.comp{display:grid;grid-template-columns:130px 1fr 72px;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.comp .b{height:10px;border-radius:999px;background:#eef1fa;overflow:hidden}.comp .b i{display:block;height:100%;border-radius:999px;min-width:3px}
+.comp span:last-child{text-align:right;font-weight:800}
+.nota{font-size:15px;line-height:1.45}
+.nota b{color:#5a3ed6}
+.tag{display:inline-block;font:800 12px Nunito,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#8a5a00;background:#fff2c4;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+#visor{position:fixed;inset:0;background:rgba(20,16,50,.75);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+#visor.on{display:flex}
+#marco{background:#fff;width:min(96vw,1100px);height:calc(100vh - 110px);border-radius:16px;overflow:auto;display:flex;align-items:center;justify-content:center}
+#marco iframe{width:100%;height:100%;border:0}
+#marco pre{white-space:pre-wrap;padding:20px;margin:0;width:100%;height:100%;overflow:auto;font-size:15px}
+#marco img,#marco video{max-width:100%;max-height:100%}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;padding:12px 20px;border-radius:999px;z-index:60;animation:tin 2.6s forwards;pointer-events:none}
+@keyframes tin{0%{opacity:0;transform:translate(-50%,16px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="puerta"></div>
+  <div><h1>Mi casillero</h1><p class="sub">💡 Idea de los chicos de 6.º: guardar acá los archivos de otras clases</p></div>
+  <label class="quien">Casillero de <input id="quien" maxlength="16" placeholder="tu nombre"></label>
+</header>
+<main>
+  <div class="col">
+    <label id="zona"><span class="ic">📂</span>Arrastrá tus archivos acá o hacé clic para elegirlos<small>Por ejemplo tu Diario del Futuro (la carta para 2032), tu juego de la Fábrica o una foto. Hasta 15 MB cada uno.</small><input type="file" id="subir" multiple hidden></label>
+    <div class="panel" id="archivos" style="flex:1"></div>
+  </div>
+  <div class="col" style="overflow:auto">
+    <div class="panel" id="medidor"></div>
+    <div class="panel nota"><span class="tag">¿Dónde se guarda?</span><br>En el <b>navegador de esta compu</b>. No ocupa lugar en tu carpeta Descargas ni en internet, pero sigue estando en el disco de esta máquina: <b>en otra compu no lo vas a ver</b>.<br>La <b>nube</b> (Google Drive, por ejemplo) es distinta: tus archivos quedan en compus de una empresa y entrás desde cualquier lado con tu <b>usuario y contraseña</b>. Este casillero no tiene contraseña, así que no guardes nada secreto.<br><b>Consejo:</b> antes de borrar el original, abrilo acá y fijate que ande.</div>
+    <div class="panel nota"><span class="tag">¿Esto saca el lag del Minecraft?</span><br>Casi nada. Tus archivos pesan unos pocos KB. El Minecraft se traba por la <b>memoria RAM</b>, el <b>procesador</b> y la <b>placa de video</b>, sobre todo con muchas cosas abiertas. Lo que más ayuda: cerrar pestañas y programas, bajar la <b>distancia de renderizado</b> y no llenar el disco hasta el tope.</div>
+  </div>
+</main>
+<div id="visor"><div id="marco"></div><div style="display:flex;gap:10px"><button class="bt" id="vBajar">Bajar a la compu</button><button class="bt g" id="vCerrar">Cerrar</button></div></div>
+
+<script>
+'use strict';
+// Solo en la compu: en el celu o la tablet sale un aviso propio del casillero (distinto al de los juegos).
+if (matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches) {
+  document.body.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center"><div style="max-width:420px;background:#fff;border-radius:26px;padding:28px 22px;box-shadow:0 6px 0 #b9c3dc"><div class="puerta" style="margin:0 auto 12px"></div><h2 style="font-size:24px;margin:0 0 8px">El casillero se abre en la compu</h2><p style="color:#6b6790;font-size:17px;margin:0 0 18px">Tus archivos quedan guardados en el navegador de cada compu de la escuela, no en el celu. Entrá desde la compu donde los guardaste.</p><a href="/" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#3c4a6e;color:#fff;font-weight:800;text-decoration:none">Volver al Rincón</a></div></div>';
+  throw new Error('casillero: solo compu');
+}
+const $ = s => document.querySelector(s);
+const LIMITE = 60 * 1024 * 1024, MAX_ARCH = 15 * 1024 * 1024;
+// Las compus son compartidas: cada uno ve los archivos que guardó con su nombre.
+let quien = '';
+try { quien = localStorage.getItem('casilleroNombre') || (JSON.parse(localStorage.getItem('portalPerfil') || 'null') || {}).n || ''; } catch (e) { }
+$('#quien').value = quien;
+const dueno = () => quien.trim().toLowerCase();
+$('#quien').addEventListener('change', () => { quien = $('#quien').value.trim(); try { localStorage.setItem('casilleroNombre', quien); } catch (e) { } pintar(); });
+
+let DB = null;
+const abrir = () => new Promise((ok, mal) => { if (DB) return ok(DB); const r = indexedDB.open('rinconCasillero', 1); r.onupgradeneeded = () => r.result.createObjectStore('archivos', { keyPath: 'id' }); r.onsuccess = () => ok(DB = r.result); r.onerror = () => mal(r.error); });
+const tx = (modo, fn) => abrir().then(db => new Promise((ok, mal) => { const t = db.transaction('archivos', modo), r = fn(t.objectStore('archivos')); t.oncomplete = () => ok(r && r.result); t.onerror = () => mal(t.error); }));
+const todos = () => tx('readonly', st => st.getAll());
+const mios = async () => (await todos()).filter(a => a.dueno === dueno());
+const tam = n => n < 1024 ? n + ' bytes' : n < 1048576 ? (n / 1024).toFixed(n < 10240 ? 1 : 0).replace('.', ',') + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : (n / 1073741824).toFixed(1).replace('.', ',') + ' GB';
+function tipoDe(a) {
+  const n = a.nombre.toLowerCase(), t = a.tipo || '';
+  if (/\.html?$/.test(n) || t.includes('html')) return ['WEB', '#4a6fe0'];
+  if (t.startsWith('image/')) return ['IMG', '#e0568a'];
+  if (t.startsWith('audio/') || /\.(mp3|wav|ogg|m4a)$/.test(n)) return ['AUDIO', '#e0a000'];
+  if (t.startsWith('video/')) return ['VIDEO', '#8a5ce0'];
+  if (t.startsWith('text/') || /\.(txt|csv|json|md)$/.test(n)) return ['TXT', '#6b6790'];
+  if (/\.pdf$/.test(n)) return ['PDF', '#d9412f'];
+  if (/\.(docx?|odt)$/.test(n)) return ['DOC', '#2b5fb8'];
+  if (/\.(pptx?|odp)$/.test(n)) return ['PPT', '#d0642a'];
+  if (/\.(zip|rar|7z)$/.test(n)) return ['ZIP', '#9a7a20'];
+  if (/\.(sb3|sb2)$/.test(n)) return ['SCRATCH', '#f0a030'];
+  return ['ARCH', '#8a93ad'];
+}
+async function pintar() {
+  const cont = $('#archivos');
+  if (!dueno()) { cont.innerHTML = '<div class="vacio"><span class="ic">👋</span>Escribí tu nombre arriba a la derecha para abrir tu casillero.</div>'; medidor(0, 0); return; }
+  let lista; try { lista = await mios(); } catch (e) { cont.innerHTML = '<div class="vacio">Este navegador no deja guardar archivos acá.</div>'; return; }
+  lista.sort((a, c) => c.fecha - a.fecha); cont.innerHTML = '';
+  if (!lista.length) cont.innerHTML = '<div class="vacio"><span class="ic">🗄️</span>Tu casillero está vacío.<br>Subí tu Diario del Futuro, el juego que hiciste en la Fábrica, una foto o un audio.</div>';
+  for (const a of lista) {
+    const [et, col] = tipoDe(a), f = new Date(a.fecha), d = document.createElement('div'); d.className = 'arch';
+    d.innerHTML = `<span class="ico" style="background:${col}">${et}</span><div class="nom"><b></b><small>${tam(a.tam)} · ${f.toLocaleDateString('es-UY')} ${f.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })}</small></div>`;
+    d.querySelector('b').textContent = a.nombre;
+    for (const [n, cl, fn] of [['Abrir', 'v', () => ver(a)], ['Bajar', '', () => bajar(a)], ['Borrar', 'r', () => borrar(a)]]) { const bt = document.createElement('button'); bt.className = 'bt ' + cl; bt.textContent = n; bt.onclick = fn; d.append(bt); }
+    cont.append(d);
+  }
+  medidor(lista.reduce((s, a) => s + a.tam, 0), lista.length);
+}
+function medidor(usado, n) {
+  const MC = 1073741824, filas = [['Tus archivos', usado, '#2fae4a'], ['Una foto de celu', 3 * 1048576, '#e0568a'], ['Una canción MP3', 4 * 1048576, '#e0a000'], ['1 min de video', 100 * 1048576, '#8a5ce0'], ['Minecraft (aprox.)', MC, '#4a6fe0']];
+  const lg = v => Math.max(0, Math.log10(Math.max(1, v)) - 2) / (Math.log10(MC) - 2);
+  let h = `<h2>Espacio de tu casillero</h2><div class="barra"><i style="width:${Math.min(100, usado / LIMITE * 100)}%"></i></div><small style="color:var(--dim)">${n} archivo${n === 1 ? '' : 's'} · ${tam(usado)} de ${tam(LIMITE)}</small><h2 style="margin-top:14px">¿Cuánto pesa cada cosa?</h2><small style="color:var(--dim)">Cada rayita de la barra es 10 veces más.</small>`;
+  for (const [nom, v, col] of filas) h += `<div class="comp"><span>${nom}</span><div class="b"><i style="width:${lg(v) * 100}%;background:${col}"></i></div><span>${tam(v)}</span></div>`;
+  h += '<p class="nota" style="margin:10px 0 0">1 KB ≈ 1000 bytes · 1 MB ≈ 1000 KB · 1 GB ≈ 1000 MB</p>';
+  if (usado > 0) h += `<p class="nota" style="margin:6px 0 0">El Minecraft pesa como <b>${Math.round(MC / usado).toLocaleString('es-UY')}</b> veces todo tu casillero junto.</p>`;
+  $('#medidor').innerHTML = h;
+}
+async function guardar(files) {
+  if (!dueno()) { $('#quien').focus(); toast('Primero escribí tu nombre'); return; }
+  let ok = 0, usado = 0; try { usado = (await mios()).reduce((s, a) => s + a.tam, 0); } catch (e) { }
+  for (const f of files) {
+    if (f.size > MAX_ARCH) { toast('«' + f.name + '» pesa ' + tam(f.size) + ': el máximo es 15 MB'); continue; }
+    if (usado + f.size > LIMITE) { toast('No entra: tu casillero se llenó'); break; }
+    const datos = await f.arrayBuffer();
+    await tx('readwrite', st => st.put({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), dueno: dueno(), nombre: f.name, tipo: f.type, tam: f.size, fecha: Date.now(), datos }));
+    usado += f.size; ok++;
+  }
+  if (ok) toast(ok === 1 ? '¡Guardado en tu casillero!' : '¡' + ok + ' archivos guardados!');
+  pintar();
+}
+$('#subir').onchange = e => { guardar([...e.target.files]); e.target.value = ''; };
+const zona = $('#zona');
+zona.addEventListener('dragover', e => { e.preventDefault(); zona.classList.add('sobre'); });
+zona.addEventListener('dragleave', () => zona.classList.remove('sobre'));
+zona.addEventListener('drop', e => { e.preventDefault(); zona.classList.remove('sobre'); guardar([...e.dataTransfer.files]); });
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => e.preventDefault());
+let abierto = null;
+function ver(a) {
+  abierto = a; const m = $('#marco'); m.innerHTML = '';
+  const blob = new Blob([a.datos], { type: a.tipo || 'application/octet-stream' }), [et] = tipoDe(a);
+  if (et === 'WEB') {
+    // Se abre en una caja aislada (sandbox): el archivo no puede tocar nada del portal.
+    const fr = document.createElement('iframe'); fr.setAttribute('sandbox', 'allow-scripts allow-modals allow-forms allow-popups'); fr.srcdoc = new TextDecoder().decode(a.datos); m.append(fr);
+  } else if (et === 'IMG') { const i = new Image(); i.src = URL.createObjectURL(blob); m.append(i); }
+  else if (et === 'AUDIO') { const i = document.createElement('audio'); i.controls = true; i.src = URL.createObjectURL(blob); m.append(i); }
+  else if (et === 'VIDEO') { const i = document.createElement('video'); i.controls = true; i.src = URL.createObjectURL(blob); m.append(i); }
+  else if (et === 'TXT') { const i = document.createElement('pre'); i.textContent = new TextDecoder().decode(a.datos); m.append(i); }
+  else m.innerHTML = '<div class="vacio">Este tipo de archivo no se puede mirar acá.<br>Bajalo a la compu y abrilo con su programa.</div>';
+  $('#visor').classList.add('on');
+}
+function bajar(a) { const u = URL.createObjectURL(new Blob([a.datos], { type: a.tipo || 'application/octet-stream' })), l = document.createElement('a'); l.href = u; l.download = a.nombre; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); toast('Bajado a Descargas'); }
+async function borrar(a) { if (!confirm('¿Borrar «' + a.nombre + '» de tu casillero? No se puede deshacer.')) return; await tx('readwrite', st => st.delete(a.id)); pintar(); }
+$('#vCerrar').onclick = () => { $('#visor').classList.remove('on'); $('#marco').innerHTML = ''; };
+$('#vBajar').onclick = () => abierto && bajar(abierto);
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2700); }
+pintar();
+</script>
+<script src="/volver.js" data-pos="bl"></script>
+</body>
+</html>

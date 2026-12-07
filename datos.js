@@ -187,6 +187,13 @@ window.JUEGOS = {
      "color": "#9b7bff",
      "juegos": [
       {
+       "slug": "futbol-byte",
+       "titulo": "Fútbol Byte",
+       "desc": "Fútbol con poderes y preguntas de informática.",
+       "href": "j/futbol-byte/",
+       "nuevo": "2026-12-07"
+      },
+      {
        "slug": "cuarto-oscuro",
        "titulo": "Cuarto oscuro",
        "desc": "Retos de fotografía, revelado e historias.",
