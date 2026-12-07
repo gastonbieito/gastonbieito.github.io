@@ -73,7 +73,7 @@ h2{margin:0 0 6px;font-size:19px}
   <div class="col" style="overflow:auto">
     <div class="panel" id="medidor"></div>
     <div class="panel nota"><span class="tag">¿Dónde se guarda?</span><br>En el <b>navegador de esta compu</b>. No ocupa lugar en tu carpeta Descargas ni en internet, pero sigue estando en el disco de esta máquina: <b>en otra compu no lo vas a ver</b>.<br>La <b>nube</b> (Google Drive, por ejemplo) es distinta: tus archivos quedan en compus de una empresa y entrás desde cualquier lado con tu <b>usuario y contraseña</b>. Este casillero no tiene contraseña, así que no guardes nada secreto.<br><b>Consejo:</b> antes de borrar el original, abrilo acá y fijate que ande.</div>
-    <div class="panel nota"><span class="tag">¿Esto saca el lag del Minecraft?</span><br>Casi nada. Tus archivos pesan unos pocos KB. El Minecraft se traba por la <b>memoria RAM</b>, el <b>procesador</b> y la <b>placa de video</b>, sobre todo con muchas cosas abiertas. Lo que más ayuda: cerrar pestañas y programas, bajar la <b>distancia de renderizado</b> y no llenar el disco hasta el tope.</div>
+    <div class="panel nota"><span class="tag">¿Guardar acá hace que la compu ande más rápida?</span><br>No. El casillero sigue ocupando lugar en el <b>disco</b> de esta compu, y además tus archivos pesan muy poco. Que una compu se trabe (el famoso <b>lag</b>) casi nunca es por el disco: depende de la <b>memoria RAM</b> (lo que la compu tiene abierto en ese momento), del <b>procesador</b> (lo que piensa) y de la <b>placa de video</b> (lo que dibuja en la pantalla). Lo que más ayuda: cerrar pestañas y programas que no usás, bajar la calidad de los gráficos en los juegos y no llenar el disco hasta el tope.</div>
   </div>
 </main>
 <div id="visor"><div id="marco"></div><div style="display:flex;gap:10px"><button class="bt" id="vBajar">Bajar a la compu</button><button class="bt g" id="vCerrar">Cerrar</button></div></div>
@@ -130,12 +130,12 @@ async function pintar() {
   medidor(lista.reduce((s, a) => s + a.tam, 0), lista.length);
 }
 function medidor(usado, n) {
-  const MC = 1073741824, filas = [['Tus archivos', usado, '#2fae4a'], ['Una foto de celu', 3 * 1048576, '#e0568a'], ['Una canción MP3', 4 * 1048576, '#e0a000'], ['1 min de video', 100 * 1048576, '#8a5ce0'], ['Minecraft (aprox.)', MC, '#4a6fe0']];
+  const MC = 1073741824, filas = [['Tus archivos', usado, '#2fae4a'], ['Una foto de celu', 3 * 1048576, '#e0568a'], ['Una canción MP3', 4 * 1048576, '#e0a000'], ['1 min de video', 100 * 1048576, '#8a5ce0'], ['Un juego de compu', MC, '#4a6fe0']];
   const lg = v => Math.max(0, Math.log10(Math.max(1, v)) - 2) / (Math.log10(MC) - 2);
   let h = `<h2>Espacio de tu casillero</h2><div class="barra"><i style="width:${Math.min(100, usado / LIMITE * 100)}%"></i></div><small style="color:var(--dim)">${n} archivo${n === 1 ? '' : 's'} · ${tam(usado)} de ${tam(LIMITE)}</small><h2 style="margin-top:14px">¿Cuánto pesa cada cosa?</h2><small style="color:var(--dim)">Cada rayita de la barra es 10 veces más.</small>`;
   for (const [nom, v, col] of filas) h += `<div class="comp"><span>${nom}</span><div class="b"><i style="width:${lg(v) * 100}%;background:${col}"></i></div><span>${tam(v)}</span></div>`;
   h += '<p class="nota" style="margin:10px 0 0">1 KB ≈ 1000 bytes · 1 MB ≈ 1000 KB · 1 GB ≈ 1000 MB</p>';
-  if (usado > 0) h += `<p class="nota" style="margin:6px 0 0">El Minecraft pesa como <b>${Math.round(MC / usado).toLocaleString('es-UY')}</b> veces todo tu casillero junto.</p>`;
+  if (usado > 0) h += `<p class="nota" style="margin:6px 0 0">Un juego de compu pesa como <b>${Math.round(MC / usado).toLocaleString('es-UY')}</b> veces todo tu casillero junto.</p>`;
   $('#medidor').innerHTML = h;
 }
 async function guardar(files) {
