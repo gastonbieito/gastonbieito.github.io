@@ -5,6 +5,10 @@
 (function () {
   'use strict';
   if (window.top !== window || document.getElementById('idea-portal')) return;
+  // Quién manda la idea: apodo y avatar del perfil, pegados al final del texto (la página del profe los lee y los muestra)
+  function quienSoy() { try { var p = JSON.parse(localStorage.getItem('portalPerfil') || 'null') || {}, n = String(p.n || '').trim().slice(0, 16); if (!n) return ''; var po = (p.o || {})[p.e] || {}, o = {}; Object.keys(po).forEach(function (k) { if (po[k]) o[k] = String(po[k]); }); return ' ⟦de:' + JSON.stringify({ n: n, a: p.e ? { e: p.e, f: p.fondo || 'cielo', o: o } : null }) + '⟧'; } catch (e) { return ''; } }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function miApodo() { try { return String((JSON.parse(localStorage.getItem('portalPerfil') || 'null') || {}).n || '').trim(); } catch (e) { return ''; } }
   var ls = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
@@ -97,6 +101,7 @@
       (juego ? '<label><input type="radio" name="tipo" value="Opinión"><span>Qué me pareció este juego</span></label>' : '') + '</div>' +
       (g.length > 1 ? '<div class="lbl">¿En qué grado estás?</div><div class="pills">' + g.map(function (x) { return '<label><input type="radio" name="grado" value="' + x + '"' + (x === gSel ? ' checked' : '') + '><span>' + x + '</span></label>'; }).join('') + '</div>' : '') +
       '<div class="lbl">Tu idea</div><textarea name="idea" maxlength="500" placeholder="Escribí acá..."></textarea>' +
+      '<div class="lbl" style="font-weight:700;opacity:.75">' + (miApodo() ? 'Le llega al profe con tu nombre: ' + esc(miApodo()) : 'Le llega sin nombre: armá tu perfil en el Rincón para que el profe sepa que es tuya') + '</div>' +
       '<div class="pie"><span class="msg"></span><button type="button" class="s" data-a="no">Cerrar</button><button class="p" type="submit">Mandar</button></div></form></div>';
     capa(html);
     var f = root.querySelector('form');
@@ -117,7 +122,7 @@
     var q = ls.get('portalEnvios', { d: HOY, n: 0 }); if (q.d !== HOY) q = { d: HOY, n: 0 };
     if (q.n >= 5) { msg.textContent = 'Por hoy ya está. ¡Gracias!'; return; }
     if (clase && grado) ls.set('ideaGrado', { d: HOY, c: clase.id, g: grado });
-    var val = { tipo: tipo, clase: colegio ? colegio.nombre + (grado ? ' ' + grado : '') : 'Sin clase', idea: tipo === 'Opinión' && juego ? '[' + juego + '] ' + idea : idea };
+    var val = { tipo: tipo, clase: colegio ? colegio.nombre + (grado ? ' ' + grado : '') : 'Sin clase', idea: (tipo === 'Opinión' && juego ? '[' + juego + '] ' + idea : idea) + quienSoy() };
     var fd = new FormData();
     Object.keys(R.campos).forEach(function (k) { if (R.campos[k]) fd.append('entry.' + R.campos[k], val[k] || ''); });
     f.querySelector('button[type=submit]').disabled = true; msg.textContent = '';

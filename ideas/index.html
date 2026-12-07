@@ -70,6 +70,11 @@ input[type=text],input[type=password],input[type=search],select{width:100%;box-s
 #vacio{display:none;text-align:center;padding:50px 0;color:var(--dim);font-size:18px}
 #tops{margin:18px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}#tops[hidden]{display:none}
 .tp{padding:16px 18px}.tp h3{margin:0 0 8px;font-size:18px;display:flex;gap:8px;align-items:center}.tp h3 span{flex:1}.tp li{margin:4px 0}.tp button{padding:3px 10px;font-size:14px;background:#ffe1e7;color:#a3203f}
+.quien{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.quien .av{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(255,255,255,.8),0 3px 8px rgba(36,32,74,.18)}
+.quien .av img{width:100%;height:100%;display:block}
+.quien b{font-size:19px}
+.quien.anon .av{background:rgba(36,32,74,.12);color:rgba(36,32,74,.45)}.quien.anon b{opacity:.55;font-size:16px}
 </style>
 </head>
 <body>
@@ -126,7 +131,9 @@ input[type=text],input[type=password],input[type=search],select{width:100%;box-s
     var tipo = campo(o.r, /tipo/i, 0), clase = campo(o.r, /clase|grupo/i, 1), idea = campo(o.r, /idea/i, 2);
     var t = /opini/i.test(tipo) ? 'opinion' : /juego/i.test(tipo) ? 'juego' : 'aprender', de = '', m = t === 'opinion' && /^\[([^\]]+)\]\s*/.exec(idea);
     if (m) { de = m[1]; idea = idea.slice(m[0].length); }
-    return { id: o.id, estado: o.estado || '', complejo: !!o.complejo, tipo: t, de: de, clase: clase || 'Sin clase', idea: idea, fecha: new Date(o.fecha) };
+    var quien = null, mq = /\s*⟦de:(\{[\s\S]*\})⟧\s*$/.exec(idea); // quién la mandó (apodo y avatar del perfil del Rincón)
+    if (mq) { try { quien = JSON.parse(mq[1]); } catch (e) { } idea = idea.slice(0, mq.index); }
+    return { id: o.id, estado: o.estado || '', complejo: !!o.complejo, tipo: t, de: de, quien: quien, clase: clase || 'Sin clase', idea: idea, fecha: new Date(o.fecha) };
   }
 
   function pedir(cred, ok, mal, extra) {
@@ -161,10 +168,35 @@ input[type=text],input[type=password],input[type=search],select{width:100%;box-s
   }
 
   var TACHO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d6365a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+  // ---- Quién mandó cada idea: avatar (DiceBear, mismo dibujo que en el Rincón) y apodo
+  var FONDOS = { cielo: '#e0f3ff,#8fd0ff', durazno: '#ffe6da,#ffab8f', lila: '#efe8ff,#b9a2ff', menta: '#e2fbef,#8fe3c0', sol: '#fff6c9,#ffd23f', chicle: '#ffe3ef,#ff94bf', atardecer: '#ffe27a,#ff8a65 55%,#b392ff', arcoiris: '#ffb3b3,#ffe08a,#b8f0c8,#a8d8ff,#d3bfff', noche: '#2b2766,#6a52e0', puntos: '#a8dcff,#6fb8ff', rayas: '#ffe9dd,#ffd3bf', nube: '#ffffff,#e4e9f7' };
+  var AVS = [], cargando = null;
+  function quienHTML(x) {
+    var q = x.quien;
+    if (!q || !q.n) return '<div class="quien anon"><span class="av">?</span><b>Sin nombre</b></div>';
+    var i = -1; if (q.a) { AVS.push(q.a); i = AVS.length - 1; }
+    var fondo = 'linear-gradient(135deg,' + (FONDOS[q.a && q.a.f] || FONDOS.cielo) + ')';
+    return '<div class="quien"><span class="av" style="background:' + fondo + '"' + (i >= 0 ? ' data-av="' + i + '"' : '') + '>' + esc(String(q.n).charAt(0).toUpperCase()) + '</span><b>' + esc(q.n) + '</b></div>';
+  }
+  function libreria() { return window.DiceBear ? Promise.resolve() : cargando || (cargando = new Promise(function (ok, mal) { var sc = document.createElement('script'); sc.src = '../avatar/dicebear.js'; sc.onload = ok; sc.onerror = function () { cargando = null; mal(); }; document.head.appendChild(sc); })); }
+  function cara(a) {
+    var lib = window.DiceBear.estilos[a.e], pr = lib && lib.schema.properties; if (!lib) return '';
+    var op = { seed: 'portal' }; if (a.e === 'bigSmile') { op.scale = 90; op.translateX = -4; }
+    Object.keys(pr).forEach(function (k) { var m = /^(.+)Probability$/.exec(k); if (m) op[k] = a.o && a.o[m[1]] ? 100 : 0; });
+    Object.keys(a.o || {}).forEach(function (k) { var v = a.o[k], en = pr[k] && pr[k].items && pr[k].items.enum; if (pr[k] && (en ? en.indexOf(v) >= 0 : /^([0-9a-f]{6}|transparent)$/i.test(v))) op[k] = [v]; });
+    return window.DiceBear.createAvatar(lib, op).toDataUri();
+  }
+  function ponerCaras() {
+    if (!document.querySelector('[data-av]')) return;
+    libreria().then(function () {
+      [].forEach.call(document.querySelectorAll('[data-av]'), function (el) { var a = AVS[+el.getAttribute('data-av')]; try { var u = a && cara(a); if (u) el.innerHTML = '<img alt="" src="' + u + '">'; } catch (e) { } el.removeAttribute('data-av'); });
+    }).catch(function () { });
+  }
   function pintar() {
+    AVS = [];
     var cl = $('fClase').value, fe = $('fEst').value, q = $('fTxt').value.trim().toLowerCase();
     var base = IDEAS.filter(function (x) {
-      return (!cl || x.clase === cl) && (!q || x.idea.toLowerCase().indexOf(q) >= 0) &&
+      return (!cl || x.clase === cl) && (!q || x.idea.toLowerCase().indexOf(q) >= 0 || (x.quien && String(x.quien.n).toLowerCase().indexOf(q) >= 0)) &&
         (!fe || (fe === 'nueva' ? !x.estado : fe === 'complejo' ? x.complejo : x.estado === fe) || x.estado === 'papelera');
     });
     var n = { todas: 0, juego: 0, aprender: 0, opinion: 0, papelera: 0 };
@@ -183,7 +215,7 @@ input[type=text],input[type=password],input[type=search],select{width:100%;box-s
         '<button class="hecha' + (e === 'hecha' ? ' on' : '') + '" data-a="hecha">' + (e === 'hecha' ? '✓ Hecha' : 'Hecha') + '</button>' +
         '<button class="complejo' + (x.complejo ? ' on' : '') + '" data-a="complejo">Complejo</button>' +
         '<button class="tacho" data-a="papelera" title="Mandar a la papelera">' + TACHO + '</button>';
-      return '<div class="idea vidrio ' + x.tipo + ' ' + e + '" data-id="' + esc(x.id) + '"><div class="t">' + esc(x.idea) + '</div><div class="m">' +
+      return '<div class="idea vidrio ' + x.tipo + ' ' + e + '" data-id="' + esc(x.id) + '">' + quienHTML(x) + '<div class="t">' + esc(x.idea) + '</div><div class="m">' +
         '<span class="chip ' + x.tipo + '">' + (x.tipo === 'juego' ? 'Juego' : x.tipo === 'opinion' ? 'Opinión' : 'Aprender') + '</span>' +
         (x.de ? '<span class="clase">' + esc(x.de) + '</span>' : '') +
         (e === 'proceso' ? '<span class="est proceso">En proceso</span>' : e === 'hecha' ? '<span class="est hecha">Hecha</span>' : '') +
@@ -192,6 +224,7 @@ input[type=text],input[type=password],input[type=search],select{width:100%;box-s
         '<span class="fecha">' + x.fecha.toLocaleDateString('es-UY', { day: 'numeric', month: 'short' }) + '</span></div>' +
         '<div class="acc">' + acc + '</div></div>';
     }).join('');
+    ponerCaras();
     var enPap = IDEAS.filter(function (x) { return x.estado === 'papelera'; }).length;
     $('barraPap').style.display = TAB === 'papelera' && enPap ? 'block' : 'none';
     $('vacio').textContent = TAB === 'papelera' ? 'La papelera está vacía.' : 'No hay ideas con estos filtros.';

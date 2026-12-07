@@ -448,6 +448,9 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
   var D = window.JUEGOS, R = window.RINCON || {}, app = document.getElementById('app'), crumbs = document.getElementById('crumbs');
   var esc = function (s) { return String(s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
   var plural = function (n) { return n + (n === 1 ? ' juego' : ' juegos'); };
+  // Quién manda la idea: apodo y avatar del perfil, pegados al final del texto (la página del profe los lee y los muestra)
+  function quienSoy() { try { var p = JSON.parse(localStorage.getItem('portalPerfil') || 'null') || {}, n = String(p.n || '').trim().slice(0, 16); if (!n) return ''; var po = (p.o || {})[p.e] || {}, o = {}; Object.keys(po).forEach(function (k) { if (po[k]) o[k] = String(po[k]); }); return ' ⟦de:' + JSON.stringify({ n: n, a: p.e ? { e: p.e, f: p.fondo || 'cielo', o: o } : null }) + '⟧'; } catch (e) { return ''; } }
+  function miApodo() { try { return String((JSON.parse(localStorage.getItem('portalPerfil') || 'null') || {}).n || '').trim(); } catch (e) { return ''; } }
   var ls = { get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   // Índice de todos los juegos con su colegio y clase.
   var ALL = [];
@@ -900,7 +903,7 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
       '<div class="seg"><label><input type="radio" name="tipo" value="Juego nuevo"><span>Un juego nuevo</span></label><label><input type="radio" name="tipo" value="Algo para aprender"><span>Algo para aprender</span></label></div>' +
       '<div class="cls"><b>¿De qué colegio y clase sos?</b><div class="seg">' + D.colegios.map(function (c) { return '<label><input type="radio" name="col" value="' + c.id + '"><span>' + escudo(c, 'ce') + esc(c.nombre) + '</span></label>'; }).join('') + '</div><div class="seg grados"></div></div>' +
       '<textarea name="idea" maxlength="500" required placeholder="Contá tu idea: de qué se trata, qué habría que hacer…"></textarea>' +
-      '<div class="row"><button class="send" type="submit">Mandar idea</button><span class="thanks" aria-live="polite"></span></div><p class="note">La lee el profe. No hace falta que pongas tu nombre.</p>' +
+      '<div class="row"><button class="send" type="submit">Mandar idea</button><span class="thanks" aria-live="polite"></span></div><p class="note" id="ideaQuien">La lee el profe.</p>' +
 '<div class="viaje" hidden><svg viewBox="0 0 360 150" aria-hidden="true"><path id="ruta" d="M58 66 Q180 -16 302 66" fill="none" stroke="#c9bdf5" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>' +
       '<g id="chico"><circle cx="50" cy="106" r="30" fill="#ffd8bf"/><path d="M21 101 a29 29 0 0 1 58 -4 q-15 -11 -31 -7 q-15 3 -27 11z" fill="#6b4a3a"/><circle cx="41" cy="106" r="3.2" fill="#24204a"/><circle cx="59" cy="106" r="3.2" fill="#24204a"/><path d="M42 116 q8 7 16 0" stroke="#24204a" stroke-width="2.6" fill="none" stroke-linecap="round"/></g><g id="chicoAv"></g>' +
       '<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e3820" stop-opacity=".75"/><stop offset="1" stop-color="#5e3820" stop-opacity="0"/></linearGradient></defs><g id="profeDib"><rect x="303" y="128" width="14" height="18" rx="5" fill="#e6b28d"/><ellipse cx="286.5" cy="107" rx="4.5" ry="6.5" fill="#eebd98"/><ellipse cx="333.5" cy="107" rx="4.5" ry="6.5" fill="#eebd98"/><path d="M288 92 Q288 79 310 78 Q332 79 332 92 L333 111 Q333 121 327 127 L318 135 Q310 139 302 135 L293 127 Q287 121 287 111 Z" fill="#f3c7a4"/><path d="M287.5 104 L287.5 90 Q289 82 296 79 L299 86 Q293 90 292.5 104 Z M332.5 104 L332.5 90 Q331 82 324 79 L321 86 Q327 90 327.5 104 Z" fill="url(#fade)"/><path d="M292 119 q3 7 9 11 M328 119 q-3 7 -9 11" stroke="#dca480" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="299" cy="79" r="6" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="305" cy="76" r="5.8" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="312" cy="74.5" r="6" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="319" cy="76.5" r="5.8" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="323" cy="80" r="5.5" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="310" cy="79" r="5" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="296" cy="74" r="4.5" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="325" cy="74" r="4.5" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="293" cy="81" r="5" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="327" cy="81" r="5" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="294.5" cy="87" r="4.3" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="325.5" cy="87" r="4.3" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="299" cy="84" r="4.6" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="321" cy="84" r="4.6" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="291.5" cy="76" r="4" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><circle cx="328.5" cy="76" r="4" fill="#7a4a2a" stroke="#5e3820" stroke-width="1.2"/><path d="M303 75 q3 -3 6 0 M313 73 q3 -3 6 0" stroke="#a06a44" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="299.5" cy="104" r="2.3" fill="#24204a"/><circle cx="320.5" cy="104" r="2.3" fill="#24204a"/><rect x="292" y="98" width="15" height="11" rx="2.5" fill="rgba(255,255,255,.25)" stroke="#1d1a33" stroke-width="1.9"/><rect x="313" y="98" width="15" height="11" rx="2.5" fill="rgba(255,255,255,.25)" stroke="#1d1a33" stroke-width="1.9"/><path d="M307 102 h6 M292 101 l-4 -1 M328 101 l4 -1" stroke="#1d1a33" stroke-width="1.7" stroke-linecap="round"/><path d="M307 113 q3 2 6 0" stroke="#dca480" stroke-width="1.8" fill="none" stroke-linecap="round"/><path id="boca2" d="M304 123 h12" stroke="#24204a" stroke-width="2.6" fill="none" stroke-linecap="round"/></g><g id="profeAv"></g>' +
@@ -980,7 +983,7 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
       return ok;
     };
     form.addEventListener('change', function () { var antes = form.idea.disabled; if (habilitar() && antes && !CELU()) form.idea.focus(); });
-    var open = function () { [].forEach.call(form.querySelectorAll('input[name=tipo]'), function (r) { r.checked = false; }); prepClase(); habilitar(); done.hidden = true; modal.hidden = false; Snd.open(); };
+    var open = function () { [].forEach.call(form.querySelectorAll('input[name=tipo]'), function (r) { r.checked = false; }); prepClase(); habilitar(); done.hidden = true; var qn = miApodo(), nq = document.getElementById('ideaQuien'); if (nq) nq.textContent = qn ? 'Le llega al profe con tu nombre y tu avatar: ' + qn + '.' : 'Le llega sin nombre. Armá tu perfil (tocá la carita de arriba) para que el profe sepa que es tuya.'; modal.hidden = false; Snd.open(); };
     var close = function () { if (!modal.hidden) Snd.close(); modal.hidden = true; };
     btn.addEventListener('click', open);
     wrap.addEventListener('click', function (e) { if (e.target.closest('[data-open]')) open(); else if (e.target.closest('[data-close]') || e.target === modal) close(); });
@@ -994,6 +997,7 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
       var fd = new FormData(), col = form.querySelector('input[name=col]:checked'), gr = form.querySelector('input[name=grado]:checked');
       var colegio = col && D.colegios.filter(function (c) { return c.id === col.value; })[0];
       var val = { tipo: form.querySelector('input[name=tipo]:checked').value, clase: colegio && gr ? colegio.nombre + ' ' + gr.value : '', idea: form.idea.value.trim() };
+      var quien = quienSoy();
       if (!val.idea) {
         out.textContent = 'Escribí tu idea antes de mandarla.'; out.className = 'thanks warn'; Snd.no();
         form.idea.classList.remove('shake'); void form.idea.offsetWidth; form.idea.classList.add('shake'); form.idea.focus();
@@ -1006,7 +1010,7 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
       }
       ls.set('portalColegio', colegio.id);
       out.className = 'thanks';
-      Object.keys(R.campos).forEach(function (k) { if (R.campos[k]) fd.append('entry.' + R.campos[k], val[k] || ''); });
+      Object.keys(R.campos).forEach(function (k) { if (R.campos[k]) fd.append('entry.' + R.campos[k], (val[k] || '') + (k === 'idea' ? quien : '')); });
       send.disabled = true; out.textContent = '';
       // Viaje de la idea: la lamparita sale de la cabeza del chico y llega a la del profe.
       var trip = flyIdea();
