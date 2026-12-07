@@ -51,6 +51,13 @@ window.JUEGOS = {
      "color": "#ffc93c",
      "juegos": [
       {
+       "slug": "zombis-recreo",
+       "titulo": "Zombis en el recreo",
+       "desc": "Corré, juntá monedas y zafate de los zombis.",
+       "href": "j/zombis-recreo/",
+       "nuevo": "2026-12-07"
+      },
+      {
        "slug": "pesca-teclas",
        "titulo": "Pesca de teclas",
        "desc": "Tirá la caña y pescá letras, números y palabras.",
