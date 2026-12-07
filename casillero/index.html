@@ -20,6 +20,21 @@ h1{margin:0;font-size:32px;font-weight:800}
 .quien{margin-left:auto;display:flex;align-items:center;gap:10px;background:#fff;padding:8px 8px 8px 18px;line-height:1;border-radius:999px;box-shadow:0 4px 0 #b9c3dc;font-weight:800}
 .quien #quien{display:inline-block;font:800 16px Nunito,sans-serif;background:#efeaff;color:#5b3fd6;border-radius:999px;padding:9px 16px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .musBtn{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#5b3fd6;box-shadow:0 4px 0 #b9c3dc;cursor:pointer;display:grid;place-items:center;transition:transform .15s}.musBtn:hover{transform:translateY(-2px)}.musBtn.off{color:#b3aed0}.musBtn.off svg{opacity:.6}.musBtn.off::after{content:"";position:absolute;width:26px;height:3px;border-radius:2px;background:#b3aed0;transform:rotate(-45deg)}.musBtn{position:relative}
+.mzI{font-size:15px;font-weight:900}
+.mezcla{position:fixed;z-index:60;width:290px;padding:14px 16px 14px;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(255,255,255,.78));backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 #fff,0 14px 40px rgba(36,32,74,.28);font-family:Nunito,"Segoe UI",sans-serif;color:var(--ink,#24204a);animation:mzIn .22s cubic-bezier(.34,1.56,.64,1)}
+@keyframes mzIn{from{opacity:0;transform:translateY(-8px) scale(.96)}}
+.mzT{font-weight:900;font-size:17px;margin-bottom:6px}
+.mzF{display:grid;grid-template-columns:28px 70px 1fr 34px;align-items:center;gap:6px;padding:7px 0;cursor:pointer}
+.mzI{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#9b7bff;color:#fff}.mzF:nth-of-type(2) .mzI{background:#ffb000}
+.mzI svg{width:17px;height:17px}.mzN{font-weight:800;font-size:15px}.mzF b{font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+.mezcla input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:99px;background:linear-gradient(90deg,#9b7bff var(--p),rgba(36,32,74,.14) var(--p));outline:none;cursor:pointer;margin:0}
+.mzF:nth-of-type(2) input[type=range]{background:linear-gradient(90deg,#ffb000 var(--p),rgba(36,32,74,.14) var(--p))}
+.mezcla input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 6px rgba(36,32,74,.35),inset 0 0 0 3px #24204a22;transition:transform .12s}
+.mezcla input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
+.mezcla input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 6px rgba(36,32,74,.35)}
+.mzMute{margin-top:8px;width:100%;border:0;border-radius:14px;padding:9px;font:800 15px Nunito,"Segoe UI",sans-serif;cursor:pointer;background:rgba(36,32,74,.08);color:inherit}
+.mzMute:hover{background:rgba(36,32,74,.14)}.mzMute.on{background:#ef476f;color:#fff}
+.mezcla.mudo .mzF{opacity:.4;pointer-events:none}
 .quien #quien.sin{background:#fff3d6;color:#9a6a00}
 main{flex:1;display:grid;grid-template-columns:1.4fr 1fr;gap:18px;padding:12px 24px 24px;min-height:0}
 .col{display:flex;flex-direction:column;gap:14px;min-height:0}
@@ -65,6 +80,7 @@ h2{margin:0 0 6px;font-size:19px}
   <div class="puerta"></div>
   <div><h1>Mi casillero</h1><p class="sub">💡 Idea de los chicos de 6.º: guardar acá los archivos de otras clases</p></div>
   <div class="quien">Casillero de <span id="quien"></span></div>
+  <button id="parlante" class="musBtn" title="Volumen" aria-label="Volumen"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button id="musica" class="musBtn" title="Música" aria-label="Música"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M9 18.5A2.5 2.5 0 1 1 7 16V5l11-2v12.5A2.5 2.5 0 1 1 16 13V7.2l-7 1.3z"/></svg></button>
 </header>
 <main>
@@ -152,7 +168,7 @@ async function guardar(files) {
     await tx('readwrite', st => st.put({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), dueno: dueno(), nombre: f.name, tipo: f.type, tam: f.size, fecha: Date.now(), datos }));
     usado += f.size; ok++;
   }
-  if (ok) toast(ok === 1 ? '¡Guardado en tu casillero!' : '¡' + ok + ' archivos guardados!');
+  if (ok) casiSnd.guardar(); if (ok) toast(ok === 1 ? '¡Guardado en tu casillero!' : '¡' + ok + ' archivos guardados!');
   pintar();
 }
 $('#subir').onchange = e => { guardar([...e.target.files]); e.target.value = ''; };
@@ -162,7 +178,7 @@ zona.addEventListener('dragleave', () => zona.classList.remove('sobre'));
 zona.addEventListener('drop', e => { e.preventDefault(); zona.classList.remove('sobre'); guardar([...e.dataTransfer.files]); });
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => e.preventDefault());
 let abierto = null;
-function ver(a) {
+function ver(a) { if (window.casiSnd) casiSnd.open();
   abierto = a; const m = $('#marco'); m.innerHTML = '';
   const blob = new Blob([a.datos], { type: a.tipo || 'application/octet-stream' }), [et] = tipoDe(a);
   if (et === 'WEB') {
@@ -176,84 +192,112 @@ function ver(a) {
   $('#visor').classList.add('on');
 }
 function bajar(a) { const u = URL.createObjectURL(new Blob([a.datos], { type: a.tipo || 'application/octet-stream' })), l = document.createElement('a'); l.href = u; l.download = a.nombre; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); toast('Bajado a Descargas'); }
-async function borrar(a) { if (!confirm('¿Borrar «' + a.nombre + '» de tu casillero? No se puede deshacer.')) return; await tx('readwrite', st => st.delete(a.id)); pintar(); }
-$('#vCerrar').onclick = () => { $('#visor').classList.remove('on'); $('#marco').innerHTML = ''; };
+async function borrar(a) { if (!confirm('¿Borrar «' + a.nombre + '» de tu casillero? No se puede deshacer.')) return; await tx('readwrite', st => st.delete(a.id)); casiSnd.borrar(); pintar(); }
+$('#vCerrar').onclick = () => { casiSnd.close(); $('#visor').classList.remove('on'); $('#marco').innerHTML = ''; };
 $('#vBajar').onclick = () => abierto && bajar(abierto);
-function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2700); }
+function toast(t) { if (window.casiSnd && !/guardad|Guardado/.test(t)) casiSnd.aviso(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2700); }
 pintar();
 
-// ---------- Música del casillero: cajita de música nostálgica (vals lento, como guardar cosas en un cajón del recreo) ----------
+// ---------- Sonido del casillero: cajita de música nostálgica + soniditos de botones + volumen (mismos ajustes que el Rincón) ----------
 (function () {
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
-  let on = get('casilleroMusica', get('portalMusica', true)) && !get('portalMute', false);
-  const vol = Math.max(8, get('portalVolMus', 20)) / 100;
-  const btn = document.getElementById('musica');
-  let ac = null, master = null, eco = null, timer = null, t0 = 0, paso = 0;
+  const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+  let on = get('casilleroMusica', get('portalMusica', true)), mudo = get('portalMute', false);
+  const vol = { mus: get('portalVolMus', 20), sfx: get('portalVolSfx', 80) };
+  const btn = document.getElementById('musica'), parl = document.getElementById('parlante');
+  let ac = null, musG = null, sfxG = null, eco = null, nb = null, timer = null, t0 = 0, paso = 0;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-  // Fa mayor con giros tristes: Fa - Lam - Sib - Do / Rem - Sib - Fa - Do
+  function ctx() {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; comp.connect(ac.destination);
+      musG = ac.createGain(); musG.gain.value = 0; musG.connect(comp);
+      sfxG = ac.createGain(); sfxG.connect(comp);
+      eco = ac.createDelay(); eco.delayTime.value = .33; const fb = ac.createGain(); fb.gain.value = .32; const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 2200;
+      const sal = ac.createGain(); sal.gain.value = .35; eco.connect(fl); fl.connect(fb); fb.connect(eco); fl.connect(sal); sal.connect(musG);
+      nb = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      aplicarVol();
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function aplicarVol() { if (!ac) return; sfxG.gain.setTargetAtTime(mudo ? 0 : vol.sfx / 100 * .9, ac.currentTime, .03); }
+  // ---- soniditos (como los del Rincón: campanita de vidrio, aire, deslizado)
+  function bell(f, t, d, v) { if (mudo || !vol.sfx) return; const a = ctx(), s = a.currentTime + (t || 0); [[1, 1], [2.76, .18], [5.4, .05]].forEach(([m, k]) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(v * k, s + .006); g.gain.exponentialRampToValueAtTime(.0001, s + d / m * 1.2); o.connect(g); g.connect(sfxG); o.start(s); o.stop(s + d + .05); }); }
+  function air(t, d, f0, f1, v, q) { if (mudo || !vol.sfx) return; const a = ctx(), s = a.currentTime + t, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); src.buffer = nb; f.type = 'bandpass'; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, s); f.frequency.exponentialRampToValueAtTime(f1, s + d); g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(v, s + .005); g.gain.exponentialRampToValueAtTime(.0001, s + d); src.connect(f); f.connect(g); g.connect(sfxG); src.start(s); src.stop(s + d + .02); }
+  function glide(f0, f1, t, d, v) { if (mudo || !vol.sfx) return; const a = ctx(), s = a.currentTime + t, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f0, s); o.frequency.exponentialRampToValueAtTime(f1, s + d); g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(v, s + .01); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(g); g.connect(sfxG); o.start(s); o.stop(s + d + .03); }
+  const S = {
+    tic() { bell(1900 + Math.random() * 500, 0, .05, .018); },
+    pop() { air(0, .035, 4200, 2600, .22, 2.5); bell(2350, 0, .07, .035); },
+    open() { glide(520, 980, 0, .16, .05); air(0, .18, 900, 3800, .05, .8); },
+    close() { glide(900, 480, 0, .14, .045); air(0, .14, 3200, 800, .04, .8); },
+    guardar() { air(0, .06, 700, 300, .25, 1.5); [784, 988, 1175, 1568].forEach((f, i) => bell(f, .08 + i * .09, .5, .06)); }, // la puertita del casillero y una campanita
+    borrar() { glide(700, 260, 0, .3, .06); air(0, .25, 2500, 400, .05, .8); },
+    aviso() { bell(660, 0, .25, .05); bell(520, .12, .3, .05); }
+  };
+  window.casiSnd = S;
+  // ---- cajita de música: vals lento en Fa mayor con giros tristes
   const ACORDES = [[53, 57, 60], [57, 60, 64], [58, 62, 65], [60, 64, 67], [62, 65, 69], [58, 62, 65], [53, 57, 60], [60, 64, 67]];
   const ESCALA = [65, 67, 69, 70, 72, 74, 76, 77, 79, 81];
-  let frase = [];
-  function nuevaFrase() { // 8 compases de 3 tiempos: una nota por tiempo, a veces silencio; termina en nota del acorde
-    frase = []; let i = 4;
-    for (let c = 0; c < 8; c++) for (let b = 0; b < 3; b++) {
-      if (b === 2 && Math.random() < .35) { frase.push(null); continue; }
-      const ac = ACORDES[c].map(n => n + 12);
-      if (b === 0) { let best = 0, d = 99; ESCALA.forEach((n, k) => { if (ac.some(a => a % 12 === n % 12) && Math.abs(k - i) < d) { d = Math.abs(k - i); best = k; } }); i = best; }
-      else i = Math.max(0, Math.min(ESCALA.length - 1, i + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
-      frase.push(ESCALA[i]);
-    }
-  }
+  function frase() { const f = []; let i = 4; for (let c = 0; c < 8; c++) for (let b = 0; b < 3; b++) { if (b === 2 && Math.random() < .35) { f.push(null); continue; } const acd = ACORDES[c].map(n => n + 12); if (b === 0) { let best = 0, d = 99; ESCALA.forEach((n, k) => { if (acd.some(x => x % 12 === n % 12) && Math.abs(k - i) < d) { d = Math.abs(k - i); best = k; } }); i = best; } else i = Math.max(0, Math.min(ESCALA.length - 1, i + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)])); f.push(ESCALA[i]); } return f; }
   let frases = [];
-  function cajita(m, t, g) { // campanita de cajita de música
-    [[1, 1], [4, .18], [2.01, .3]].forEach(([mul, a]) => {
-      const o = ac.createOscillator(), e = ac.createGain();
-      o.type = 'sine'; o.frequency.value = hz(m) * mul;
-      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g * a, t + .006); e.gain.exponentialRampToValueAtTime(.0005, t + (mul > 1 ? .5 : 2.2));
-      o.connect(e); e.connect(master); e.connect(eco); o.start(t); o.stop(t + 2.4);
-    });
-  }
-  function colchon(notas, t, dur) { // acorde suave de fondo
-    notas.forEach(m => {
-      const o = ac.createOscillator(), e = ac.createGain(), f = ac.createBiquadFilter();
-      o.type = 'triangle'; o.frequency.value = hz(m) * (1 + (Math.random() - .5) * .003); f.type = 'lowpass'; f.frequency.value = 900;
-      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.022, t + .8); e.gain.linearRampToValueAtTime(0, t + dur);
-      o.connect(f); f.connect(e); e.connect(master); o.start(t); o.stop(t + dur + .1);
-    });
-  }
-  function bajo(m, t) { const o = ac.createOscillator(), e = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(m - 12); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.12, t + .02); e.gain.exponentialRampToValueAtTime(.001, t + 1.6); o.connect(e); e.connect(master); o.start(t); o.stop(t + 1.7); }
-  const TIEMPO = 60 / 76; // vals lento
+  function cajita(m, t, g) { [[1, 1], [4, .18], [2.01, .3]].forEach(([mul, a]) => { const o = ac.createOscillator(), e = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(m) * mul; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g * a, t + .006); e.gain.exponentialRampToValueAtTime(.0005, t + (mul > 1 ? .5 : 2.2)); o.connect(e); e.connect(musG); e.connect(eco); o.start(t); o.stop(t + 2.4); }); }
+  function colchon(notas, t, dur) { notas.forEach(m => { const o = ac.createOscillator(), e = ac.createGain(), f = ac.createBiquadFilter(); o.type = 'triangle'; o.frequency.value = hz(m) * (1 + (Math.random() - .5) * .003); f.type = 'lowpass'; f.frequency.value = 900; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.022, t + .8); e.gain.linearRampToValueAtTime(0, t + dur); o.connect(f); f.connect(e); e.connect(musG); o.start(t); o.stop(t + dur + .1); }); }
+  function bajo(m, t) { const o = ac.createOscillator(), e = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(m - 12); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.12, t + .02); e.gain.exponentialRampToValueAtTime(.001, t + 1.6); o.connect(e); e.connect(musG); o.start(t); o.stop(t + 1.7); }
+  const TIEMPO = 60 / 76;
   function programar() {
     while (t0 < ac.currentTime + .6) {
-      const n = paso % 96; // 4 frases de 24 tiempos: A A' B A
-      if (n === 0) { if (!frases.length || Math.random() < .3) { nuevaFrase(); const a = frase.slice(); nuevaFrase(); const b = frase.slice(); frases = [a, a.map((m, k) => k > 17 && m ? m : m), b, a]; } }
+      const n = paso % 96;
+      if (n === 0 && (!frases.length || Math.random() < .3)) { const a = frase(), b = frase(); frases = [a, a, b, a]; }
       const fr = frases[Math.floor(n / 24)], k = n % 24, c = Math.floor(k / 3);
       if (k % 3 === 0) { bajo(ACORDES[c][0], t0); colchon(ACORDES[c], t0, TIEMPO * 3); }
       if (fr[k]) cajita(fr[k], t0, .16);
-      if (k % 3 === 2 && Math.random() < .25) cajita(ACORDES[c][Math.floor(Math.random() * 3)] + 24, t0 + TIEMPO / 2, .05); // brillito
+      if (k % 3 === 2 && Math.random() < .25) cajita(ACORDES[c][Math.floor(Math.random() * 3)] + 24, t0 + TIEMPO / 2, .05);
       t0 += TIEMPO * (1 + (Math.random() - .5) * .04); paso++;
     }
   }
-  function arrancar() {
-    if (!on) return;
-    if (!ac) {
-      ac = new (window.AudioContext || window.webkitAudioContext)();
-      master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
-      eco = ac.createDelay(); eco.delayTime.value = .33; const fb = ac.createGain(); fb.gain.value = .32; const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 2200;
-      const sal = ac.createGain(); sal.gain.value = .35; eco.connect(fl); fl.connect(fb); fb.connect(eco); fl.connect(sal); sal.connect(master);
-    }
-    ac.resume(); if (timer) return;
-    t0 = ac.currentTime + .1; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(vol * 1.8, ac.currentTime, .8);
-    timer = setInterval(programar, 150); programar();
+  const suena = () => on && !mudo && vol.mus > 0 && !document.hidden;
+  function sync() {
+    if (!ac) return;
+    if (suena()) { musG.gain.setTargetAtTime(vol.mus / 100 * 1.8, ac.currentTime, .5); if (!timer) { t0 = ac.currentTime + .1; timer = setInterval(programar, 150); programar(); } }
+    else { musG.gain.setTargetAtTime(0, ac.currentTime, .25); clearInterval(timer); timer = null; }
   }
-  function parar() { if (!ac) return; clearInterval(timer); timer = null; master.gain.setTargetAtTime(0, ac.currentTime, .3); }
-  function pintar() { btn.classList.toggle('off', !on); btn.title = on ? 'Apagar la música' : 'Prender la música'; }
-  btn.addEventListener('click', e => { e.stopPropagation(); on = !on; try { localStorage.setItem('casilleroMusica', JSON.stringify(on)); } catch (er) { } pintar(); on ? arrancar() : parar(); });
-  const primera = () => { arrancar(); removeEventListener('pointerdown', primera, true); removeEventListener('keydown', primera, true); };
+  // ---- botones de arriba: nota (prender/apagar música) y parlante (volumen)
+  function pintar() { btn.classList.toggle('off', !on || mudo); btn.title = on ? 'Apagar la música' : 'Prender la música'; parl.classList.toggle('off', mudo); }
+  btn.addEventListener('click', e => { e.stopPropagation(); ctx(); on = !on; set('casilleroMusica', on); if (on && !vol.mus) { vol.mus = 20; set('portalVolMus', 20); } pintar(); pintarPanel(); sync(); S.pop(); });
+  const panel = document.createElement('div'); panel.className = 'mezcla'; panel.hidden = true;
+  panel.innerHTML = '<div class="mzT">Volumen</div>' +
+    '<label class="mzF"><span class="mzI">♪</span><span class="mzN">Música</span><input type="range" min="0" max="100" step="1" data-k="mus"><b data-v="mus"></b></label>' +
+    '<label class="mzF"><span class="mzI">★</span><span class="mzN">Sonidos</span><input type="range" min="0" max="100" step="1" data-k="sfx"><b data-v="sfx"></b></label>' +
+    '<button type="button" class="mzMute"></button>';
+  document.body.appendChild(panel);
+  function pintarPanel() {
+    ['mus', 'sfx'].forEach(k => { const r = panel.querySelector('input[data-k=' + k + ']'); r.value = vol[k]; r.style.setProperty('--p', vol[k] + '%'); panel.querySelector('b[data-v=' + k + ']').textContent = vol[k]; });
+    const mb = panel.querySelector('.mzMute'); mb.textContent = mudo ? 'Prender todo el sonido' : 'Silenciar todo'; mb.classList.toggle('on', mudo); panel.classList.toggle('mudo', mudo);
+  }
+  let ult = {}, tTic = 0;
+  panel.querySelectorAll('input[type=range]').forEach(r => r.addEventListener('input', () => {
+    const k = r.dataset.k; vol[k] = +r.value; set(k === 'mus' ? 'portalVolMus' : 'portalVolSfx', vol[k]);
+    if (k === 'mus' && vol.mus > 0 && !on) { on = true; set('casilleroMusica', true); pintar(); }
+    pintarPanel(); aplicarVol(); ctx(); sync();
+    const p = Math.round(vol[k] / 4), now = performance.now(); if (p !== ult[k] && now - tTic > 22) { const sube = p > (ult[k] || 0); ult[k] = p; tTic = now; air(0, .012, 3800 + vol[k] * 30, 2400, .16, 6); glide((380 + vol[k] * 9) * (sube ? .97 : 1.03), 380 + vol[k] * 9, 0, .035, .045); }
+  }));
+  panel.querySelector('.mzMute').addEventListener('click', () => { mudo = !mudo; set('portalMute', mudo); ctx(); aplicarVol(); pintar(); pintarPanel(); sync(); S.pop(); });
+  function abrirPanel() { pintarPanel(); const r = parl.getBoundingClientRect(); panel.style.top = (r.bottom + 10) + 'px'; panel.style.right = Math.max(8, innerWidth - r.right - 4) + 'px'; panel.hidden = false; S.open(); }
+  function cerrarPanel() { if (panel.hidden) return; panel.hidden = true; S.close(); }
+  parl.addEventListener('click', e => { e.stopPropagation(); ctx(); panel.hidden ? abrirPanel() : cerrarPanel(); });
+  document.addEventListener('click', e => { if (!panel.hidden && !e.target.closest('.mezcla')) cerrarPanel(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') cerrarPanel(); });
+  // soniditos al pasar el mouse y al tocar botones (como en el Rincón)
+  let sobre = null;
+  document.addEventListener('pointerover', e => { const el = e.target.closest && e.target.closest('button,.bt,#zona,a'); if (el && el !== sobre && !el.closest('.mezcla')) { sobre = el; S.tic(); } else if (!el) sobre = null; });
+  document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('.bt,button'); if (el && el !== btn && el !== parl && !el.closest('.mezcla') && !el.matches('.bt.r,.bt.v,#vCerrar')) S.pop(); }, true);
+  // la música arranca con el primer toque (el navegador no deja que suene sola)
+  const primera = () => { ctx(); sync(); removeEventListener('pointerdown', primera, true); removeEventListener('keydown', primera, true); };
   addEventListener('pointerdown', primera, true); addEventListener('keydown', primera, true);
-  addEventListener('visibilitychange', () => { if (document.hidden) parar(); else if (on && ac) arrancar(); });
+  addEventListener('visibilitychange', sync);
   pintar();
-  window.__casiMus = { get on() { return on; }, get sonando() { return !!timer; } };
+  window.__casiMus = { get on() { return on; }, get sonando() { return !!timer; }, get vol() { return vol; }, get mudo() { return mudo; } };
 })();
 </script>
 <script src="/volver.js" data-pos="bl"></script>
