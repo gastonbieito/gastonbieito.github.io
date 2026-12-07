@@ -17,9 +17,10 @@ header{display:flex;align-items:center;gap:16px;padding:16px 24px 6px;flex-wrap:
 .puerta::after{content:'';position:absolute;right:9px;top:38px;width:7px;height:14px;border-radius:3px;background:#ffd34d}
 h1{margin:0;font-size:32px;font-weight:800}
 .sub{margin:2px 0 0;color:var(--dim);font-size:16px}
-.quien{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;padding:8px 10px 8px 16px;border-radius:999px;box-shadow:0 4px 0 #b9c3dc;font-weight:800}
-.quien input{font:800 16px Nunito,sans-serif;border:2px solid #d6def5;border-radius:999px;padding:6px 12px;width:150px;color:var(--ink);outline:none}
-.quien input:focus{border-color:#7b5cff}
+.quien{margin-left:auto;display:flex;align-items:center;gap:10px;background:#fff;padding:8px 8px 8px 18px;line-height:1;border-radius:999px;box-shadow:0 4px 0 #b9c3dc;font-weight:800}
+.quien #quien{display:inline-block;font:800 16px Nunito,sans-serif;background:#efeaff;color:#5b3fd6;border-radius:999px;padding:9px 16px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.musBtn{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#5b3fd6;box-shadow:0 4px 0 #b9c3dc;cursor:pointer;display:grid;place-items:center;transition:transform .15s}.musBtn:hover{transform:translateY(-2px)}.musBtn.off{color:#b3aed0}.musBtn.off svg{opacity:.6}.musBtn.off::after{content:"";position:absolute;width:26px;height:3px;border-radius:2px;background:#b3aed0;transform:rotate(-45deg)}.musBtn{position:relative}
+.quien #quien.sin{background:#fff3d6;color:#9a6a00}
 main{flex:1;display:grid;grid-template-columns:1.4fr 1fr;gap:18px;padding:12px 24px 24px;min-height:0}
 .col{display:flex;flex-direction:column;gap:14px;min-height:0}
 .panel{background:#fff;border-radius:20px;box-shadow:0 5px 0 #b9c3dc;padding:14px 16px}
@@ -63,7 +64,8 @@ h2{margin:0 0 6px;font-size:19px}
 <header>
   <div class="puerta"></div>
   <div><h1>Mi casillero</h1><p class="sub">💡 Idea de los chicos de 6.º: guardar acá los archivos de otras clases</p></div>
-  <label class="quien">Casillero de <input id="quien" maxlength="16" placeholder="tu nombre"></label>
+  <div class="quien">Casillero de <span id="quien"></span></div>
+  <button id="musica" class="musBtn" title="Música" aria-label="Música"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M9 18.5A2.5 2.5 0 1 1 7 16V5l11-2v12.5A2.5 2.5 0 1 1 16 13V7.2l-7 1.3z"/></svg></button>
 </header>
 <main>
   <div class="col">
@@ -89,10 +91,12 @@ const $ = s => document.querySelector(s);
 const LIMITE = 60 * 1024 * 1024, MAX_ARCH = 15 * 1024 * 1024;
 // Las compus son compartidas: cada uno ve los archivos que guardó con su nombre.
 let quien = '';
-try { quien = localStorage.getItem('casilleroNombre') || (JSON.parse(localStorage.getItem('portalPerfil') || 'null') || {}).n || ''; } catch (e) { }
-$('#quien').value = quien;
+// El nombre sale del perfil del Rincón (no se puede escribir acá): cada chico ve solo su casillero
+try { quien = ((JSON.parse(localStorage.getItem('portalPerfil') || 'null') || {}).n || '').trim(); } catch (e) { }
+$('#quien').textContent = quien || 'sin perfil';
+$('#quien').title = quien ? 'Para cambiarlo, tocá tu avatar en el Rincón' : 'Armá tu perfil en el Rincón (tu avatar arriba a la derecha)';
+if (!quien) $('#quien').classList.add('sin');
 const dueno = () => quien.trim().toLowerCase();
-$('#quien').addEventListener('change', () => { quien = $('#quien').value.trim(); try { localStorage.setItem('casilleroNombre', quien); } catch (e) { } pintar(); });
 
 let DB = null;
 const abrir = () => new Promise((ok, mal) => { if (DB) return ok(DB); const r = indexedDB.open('rinconCasillero', 1); r.onupgradeneeded = () => r.result.createObjectStore('archivos', { keyPath: 'id' }); r.onsuccess = () => ok(DB = r.result); r.onerror = () => mal(r.error); });
@@ -139,7 +143,7 @@ function medidor(usado, n) {
   $('#medidor').innerHTML = h;
 }
 async function guardar(files) {
-  if (!dueno()) { $('#quien').focus(); toast('Primero escribí tu nombre'); return; }
+  if (!dueno()) { toast('Primero armá tu perfil en el Rincón: tocá el avatar de arriba a la derecha'); return; }
   let ok = 0, usado = 0; try { usado = (await mios()).reduce((s, a) => s + a.tam, 0); } catch (e) { }
   for (const f of files) {
     if (f.size > MAX_ARCH) { toast('«' + f.name + '» pesa ' + tam(f.size) + ': el máximo es 15 MB'); continue; }
@@ -177,6 +181,80 @@ $('#vCerrar').onclick = () => { $('#visor').classList.remove('on'); $('#marco').
 $('#vBajar').onclick = () => abierto && bajar(abierto);
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2700); }
 pintar();
+
+// ---------- Música del casillero: cajita de música nostálgica (vals lento, como guardar cosas en un cajón del recreo) ----------
+(function () {
+  const get = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+  let on = get('casilleroMusica', get('portalMusica', true)) && !get('portalMute', false);
+  const vol = Math.max(8, get('portalVolMus', 20)) / 100;
+  const btn = document.getElementById('musica');
+  let ac = null, master = null, eco = null, timer = null, t0 = 0, paso = 0;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  // Fa mayor con giros tristes: Fa - Lam - Sib - Do / Rem - Sib - Fa - Do
+  const ACORDES = [[53, 57, 60], [57, 60, 64], [58, 62, 65], [60, 64, 67], [62, 65, 69], [58, 62, 65], [53, 57, 60], [60, 64, 67]];
+  const ESCALA = [65, 67, 69, 70, 72, 74, 76, 77, 79, 81];
+  let frase = [];
+  function nuevaFrase() { // 8 compases de 3 tiempos: una nota por tiempo, a veces silencio; termina en nota del acorde
+    frase = []; let i = 4;
+    for (let c = 0; c < 8; c++) for (let b = 0; b < 3; b++) {
+      if (b === 2 && Math.random() < .35) { frase.push(null); continue; }
+      const ac = ACORDES[c].map(n => n + 12);
+      if (b === 0) { let best = 0, d = 99; ESCALA.forEach((n, k) => { if (ac.some(a => a % 12 === n % 12) && Math.abs(k - i) < d) { d = Math.abs(k - i); best = k; } }); i = best; }
+      else i = Math.max(0, Math.min(ESCALA.length - 1, i + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
+      frase.push(ESCALA[i]);
+    }
+  }
+  let frases = [];
+  function cajita(m, t, g) { // campanita de cajita de música
+    [[1, 1], [4, .18], [2.01, .3]].forEach(([mul, a]) => {
+      const o = ac.createOscillator(), e = ac.createGain();
+      o.type = 'sine'; o.frequency.value = hz(m) * mul;
+      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g * a, t + .006); e.gain.exponentialRampToValueAtTime(.0005, t + (mul > 1 ? .5 : 2.2));
+      o.connect(e); e.connect(master); e.connect(eco); o.start(t); o.stop(t + 2.4);
+    });
+  }
+  function colchon(notas, t, dur) { // acorde suave de fondo
+    notas.forEach(m => {
+      const o = ac.createOscillator(), e = ac.createGain(), f = ac.createBiquadFilter();
+      o.type = 'triangle'; o.frequency.value = hz(m) * (1 + (Math.random() - .5) * .003); f.type = 'lowpass'; f.frequency.value = 900;
+      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.022, t + .8); e.gain.linearRampToValueAtTime(0, t + dur);
+      o.connect(f); f.connect(e); e.connect(master); o.start(t); o.stop(t + dur + .1);
+    });
+  }
+  function bajo(m, t) { const o = ac.createOscillator(), e = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(m - 12); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.12, t + .02); e.gain.exponentialRampToValueAtTime(.001, t + 1.6); o.connect(e); e.connect(master); o.start(t); o.stop(t + 1.7); }
+  const TIEMPO = 60 / 76; // vals lento
+  function programar() {
+    while (t0 < ac.currentTime + .6) {
+      const n = paso % 96; // 4 frases de 24 tiempos: A A' B A
+      if (n === 0) { if (!frases.length || Math.random() < .3) { nuevaFrase(); const a = frase.slice(); nuevaFrase(); const b = frase.slice(); frases = [a, a.map((m, k) => k > 17 && m ? m : m), b, a]; } }
+      const fr = frases[Math.floor(n / 24)], k = n % 24, c = Math.floor(k / 3);
+      if (k % 3 === 0) { bajo(ACORDES[c][0], t0); colchon(ACORDES[c], t0, TIEMPO * 3); }
+      if (fr[k]) cajita(fr[k], t0, .16);
+      if (k % 3 === 2 && Math.random() < .25) cajita(ACORDES[c][Math.floor(Math.random() * 3)] + 24, t0 + TIEMPO / 2, .05); // brillito
+      t0 += TIEMPO * (1 + (Math.random() - .5) * .04); paso++;
+    }
+  }
+  function arrancar() {
+    if (!on) return;
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+      eco = ac.createDelay(); eco.delayTime.value = .33; const fb = ac.createGain(); fb.gain.value = .32; const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 2200;
+      const sal = ac.createGain(); sal.gain.value = .35; eco.connect(fl); fl.connect(fb); fb.connect(eco); fl.connect(sal); sal.connect(master);
+    }
+    ac.resume(); if (timer) return;
+    t0 = ac.currentTime + .1; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(vol * 1.8, ac.currentTime, .8);
+    timer = setInterval(programar, 150); programar();
+  }
+  function parar() { if (!ac) return; clearInterval(timer); timer = null; master.gain.setTargetAtTime(0, ac.currentTime, .3); }
+  function pintar() { btn.classList.toggle('off', !on); btn.title = on ? 'Apagar la música' : 'Prender la música'; }
+  btn.addEventListener('click', e => { e.stopPropagation(); on = !on; try { localStorage.setItem('casilleroMusica', JSON.stringify(on)); } catch (er) { } pintar(); on ? arrancar() : parar(); });
+  const primera = () => { arrancar(); removeEventListener('pointerdown', primera, true); removeEventListener('keydown', primera, true); };
+  addEventListener('pointerdown', primera, true); addEventListener('keydown', primera, true);
+  addEventListener('visibilitychange', () => { if (document.hidden) parar(); else if (on && ac) arrancar(); });
+  pintar();
+  window.__casiMus = { get on() { return on; }, get sonando() { return !!timer; } };
+})();
 </script>
 <script src="/volver.js" data-pos="bl"></script>
 </body>

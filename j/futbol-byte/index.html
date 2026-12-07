@@ -18,6 +18,7 @@ canvas.px{image-rendering:pixelated;display:block}
 .caja{background:#16234a;box-shadow:0 0 0 4px #060b1c,0 0 0 8px #3fbf6f,0 14px 0 8px rgba(0,0,0,.35);padding:20px 24px}
 #menu .lista{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:min(30vh,250px);width:min(680px,90vw)}
 #menu .lista .btn{font-size:23px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+#menu #mVar{grid-column:1/-1;justify-self:center;width:calc(50% - 8px)}
 #menu .lista .btn small{font-size:14px;font-weight:700;opacity:.92}
 .titulo{display:flex;justify-content:center;margin-bottom:10px}
 h3{font-size:20px;margin:6px 0}
@@ -92,6 +93,7 @@ input.nombre{font:inherit;font-weight:900;font-size:20px;padding:8px 12px;border
 #varQ{font-size:26px;font-weight:900;line-height:1.25}
 #varOps{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
 #varOps .btn{font-size:19px;padding:16px 10px;line-height:1.25}
+#varPor{font-size:15px;line-height:1.4;font-weight:700;background:rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;margin:2px 0 10px;text-align:left}
 #varExp{font-size:17px;line-height:1.4;min-height:50px;font-weight:700}
 .puntos{font-size:15px;opacity:.85}
 /* resultado */
@@ -120,7 +122,7 @@ body.jugando #pausa{display:block}body.pausado #pausa{display:none}
     <button class="btn oro" id="mCopa" style="grid-column:1/-1;font-size:28px">🏆 Copa Byte<small>5 rivales, 5 temas de informática</small></button>
     <button class="btn" id="mRapido">⚽ Partido rápido<small>Contra la compu o 2 jugadores</small></button>
     <button class="btn lila" id="mVestuario">👕 Vestuario<small>Nombre del equipo y camisetas</small></button>
-    <button class="btn naranja" id="mVar">📺 El VAR: ¿qué pesa más?<small>KB, MB y GB</small></button>
+    <button class="btn naranja" id="mVar">📺 El VAR: ¿qué pesa más?<small>Revisá cuánto pesan los archivos: ¿entra en el pendrive o en el celu?</small></button>
   </div>
 </div>
 
@@ -159,6 +161,7 @@ body.jugando #pausa{display:block}body.pausado #pausa{display:none}
   <div class="caja">
     <div class="titulo" id="varT"></div>
     <div class="puntos" id="varPts"></div>
+    <div id="varPor"><b>¿Por qué el VAR?</b> Así como el árbitro revisa la jugada antes de cobrar, acá revisás cuánto pesa cada cosa. Sirve para saber si un archivo entra en el pendrive o en el celu, por qué un video tarda tanto en mandarse y qué es lo que llena tu compu.</div>
     <div id="varQ"></div>
     <div id="varOps"></div>
     <div id="varExp"></div>
