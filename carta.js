@@ -97,7 +97,7 @@
     if (abierta) return;
     var v = document.createElement('div'); v.className = 'cartaV'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Carta del profe Gastón');
     abierta = v;
-    v.innerHTML = '<div class="cEsc"><div class="cSobre"><div class="cAtras"></div><div class="cPapel">Queridos chicos y chicas de 5.º y 6.º...</div><div class="cFrente"></div><div class="cSolapa"></div>' +
+    v.innerHTML = '<div class="cEsc"><div class="cSobre"><div class="cAtras"></div><div class="cPapel">' + TEXTO[0].replace(/:$/, '...') + '</div><div class="cFrente"></div><div class="cSolapa"></div>' +
       '<div class="cEstampa"><div>MTA<br>2026</div></div><div class="cDest"><small>Una carta para</small>' + CLASE + '.º del MTA</div>' +
       '<button type="button" class="cSello" aria-label="Abrir la carta"><span>G</span></button></div><p class="cPista">Tocá el sello rojo para abrir la carta</p></div>';
     document.body.appendChild(v);
