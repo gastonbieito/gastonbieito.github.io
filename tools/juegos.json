@@ -12,6 +12,7 @@
       "id": "scjm", "nombre": "SCJM", "lugar": "Rosario", "color": "#2a5fc4",
       "clases": [
         { "id": "inicial", "nombre": "Inicial", "detalle": "Inicial, 1.º y 2.º", "color": "#ffc93c", "juegos": [
+          { "slug": "navidad-magica", "titulo": "La Navidad mágica", "desc": "Abrí las 8 ventanitas y prepará la Nochebuena.", "src": "2026-12-08_Rosario_Inicial_1_2_La_Navidad_Magica/La_Navidad_Magica.html", "nuevo": "2026-12-08" },
           { "slug": "zombis-recreo", "titulo": "Zombis en el recreo", "desc": "Corré, juntá monedas y zafate de los zombis.", "src": "2026-12-07_Rosario_Inicial_1_2_Zombis_En_El_Recreo/Zombis_En_El_Recreo.html", "nuevo": "2026-12-07" },
           { "slug": "pesca-teclas", "titulo": "Pesca de teclas", "desc": "Tirá la caña y pescá letras, números y palabras.", "src": "2026-11-30_Rosario_Inicial_1_2_Pesca_De_Teclas/Pesca_De_Teclas.html", "nuevo": "2026-11-30" },
           { "slug": "lumi2", "titulo": "Lumi y el faro dormido", "desc": "Encendé el faro: doble clic, teclado y caminos.", "url": "/lumi/2/", "nuevo": "2026-11-23" },
@@ -21,6 +22,7 @@
           { "slug": "teclado-magico", "titulo": "Teclado mágico", "desc": "Cada tecla trae un animal.", "src": "2026-11-06_Jornada_Integracion_Stand_Informatica/Teclado_Magico.html" }
         ] },
         { "id": "345", "nombre": "3.º, 4.º y 5.º", "detalle": "Martes y miércoles", "color": "#4fc3f7", "juegos": [
+          { "slug": "navidad-exe", "titulo": "Navidad.exe", "desc": "Hacé andar el taller de Papá Noel: memoria, red y procesador.", "src": "2026-12-08_Rosario_345_Navidad_Exe/Navidad_Exe.html", "nuevo": "2026-12-08" },
           { "slug": "cazafotos", "celu": true, "titulo": "Cazafotos", "desc": "Salí a cazar fotos con el celu y dales vida.", "src": "2026-12-04_Rosario_345_Cazafotos/Cazafotos.html", "nuevo": "2026-12-03" },
           { "slug": "cartero-chismoso-345", "titulo": "El cartero chismoso", "desc": "Sala de escape: descifrá los códigos de Polilla.", "src": "2026-11-30_Rosario_6_El_Cartero_Chismoso/El_Cartero_Chismoso.html", "nuevo": "2026-11-30" },
           { "slug": "recreo-al-aire", "titulo": "Recreo al aire", "desc": "Mía te entrevista: grabá tu parte del podcast.", "src": "2026-11-25_Rosario_345_Recreo_Al_Aire/Recreo_al_aire.html", "nuevo": "2026-11-24" },

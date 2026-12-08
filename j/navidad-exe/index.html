@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Navidad.exe</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#f2f5ff;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(ellipse at 30% 0%,#1f3a7a 0%,#101d45 50%,#070d24 100%)}
+#st{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.panel{position:absolute;border-radius:22px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 30px rgba(0,0,0,.3);backdrop-filter:blur(6px)}
+.panel>h3{font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:#9fb3e8;padding:12px 16px 0}
+/* barra de arriba */
+#top{position:absolute;left:16px;right:16px;top:10px;height:58px;display:flex;align-items:center;gap:14px}
+#logo{font-weight:900;font-size:27px;letter-spacing:.5px;white-space:nowrap}
+#logo b{color:#7cf29c}#logo i{font-style:normal;color:#ff5d6c}
+#dia{background:#ff5d6c;color:#fff;font-weight:900;font-size:15px;padding:5px 12px;border-radius:999px;white-space:nowrap}
+#meta{flex:1;min-width:0}
+#meta .tx{display:flex;justify-content:space-between;font-weight:800;font-size:14px;color:#c7d3f5;margin-bottom:4px}
+#meta .bar{height:14px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.15)}
+#meta .bar i{display:block;height:100%;background:linear-gradient(90deg,#7cf29c,#ffd166);border-radius:999px;transition:width .3s}
+#estr{display:flex;align-items:center;gap:7px;font-weight:900;font-size:26px;color:#ffd166;background:rgba(0,0,0,.25);padding:4px 14px 4px 8px;border-radius:999px;min-width:150px}
+#estr svg{width:30px;height:30px}
+.son{display:flex;gap:6px}
+.son button{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 11px;font-weight:800;font-size:13px}
+.son button.no{opacity:.5;text-decoration:line-through}
+/* fabricar */
+#fab{left:16px;top:80px;width:360px;height:624px}
+#regaloB{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:230px;height:230px;background:none;transition:transform .08s}
+#regaloB svg{width:100%;height:100%;filter:drop-shadow(0 14px 16px rgba(0,0,0,.45))}
+#regaloB:hover{transform:translateX(-50%) scale(1.04)}
+#regaloB:active{transform:translateX(-50%) scale(.94)}
+#regaloB::after{content:'';position:absolute;inset:-14px;border-radius:50%;border:3px dashed rgba(124,242,156,.35);animation:gira 14s linear infinite;pointer-events:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+.flota{position:absolute;font-weight:900;color:#7cf29c;font-size:24px;pointer-events:none;animation:sube .9s ease-out forwards;text-shadow:0 2px 0 rgba(0,0,0,.4);z-index:5}
+@keyframes sube{to{transform:translateY(-70px);opacity:0}}
+#fabInfo{position:absolute;left:16px;right:16px;top:306px;text-align:center}
+#fabInfo .grande{font-size:15px;font-weight:800;color:#c7d3f5}
+#fabInfo .grande b{font-size:24px;color:#fff}
+#ayud{position:absolute;left:14px;right:14px;top:372px;bottom:110px;border-radius:16px;background:rgba(0,0,0,.2);padding:10px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;overflow:hidden}
+#ayud .vacio{font-size:14px;color:#8ea0d0;padding:6px;font-weight:700}
+#ayud .ay{width:34px;height:34px}
+#ayud .ay svg{width:100%;height:100%}
+#buzon{position:absolute;left:14px;right:14px;bottom:14px;height:84px;border-radius:16px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);display:flex;align-items:center;gap:12px;padding:0 14px;text-align:left;font-weight:800;font-size:16px}
+#buzon svg{width:52px;height:52px;flex:none}
+#buzon small{display:block;font-size:13px;color:#9fb3e8;font-weight:700}
+#buzon.hay{background:#ff5d6c;border-color:#fff;animation:late .9s ease-in-out infinite}
+#buzon.hay small{color:#fff}
+@keyframes late{50%{transform:scale(1.03)}}
+/* taller por dentro */
+#taller{left:392px;top:80px;width:480px;height:624px}
+.etapa{position:absolute;left:16px;right:16px;height:104px;border-radius:18px;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:14px;padding:0 16px;transition:border-color .3s,box-shadow .3s}
+.etapa .ic{width:70px;height:70px;flex:none}
+.etapa .ic svg{width:100%;height:100%}
+.etapa .tx{flex:1;min-width:0}
+.etapa .nm{font-weight:900;font-size:19px}
+.etapa .nm span{font-size:12px;font-weight:800;background:rgba(255,255,255,.15);color:#c7d3f5;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle;letter-spacing:.5px}
+.etapa .vl{font-size:15px;color:#c7d3f5;font-weight:700;margin-top:3px}
+.etapa .vl b{color:#fff;font-size:18px}
+.etapa .mini{height:12px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}
+.etapa .mini i{display:block;height:100%;background:#4cc9f0;transition:width .2s}
+.etapa.lleno .mini i{background:#ff5d6c}
+.etapa.traba{border-color:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.25),0 0 24px rgba(255,209,102,.35)}
+.etapa .tb{position:absolute;right:12px;top:-12px;background:#ffd166;color:#4a2c00;font-weight:900;font-size:12px;padding:3px 10px;border-radius:999px;display:none}
+.etapa.traba .tb{display:block}
+.flecha{position:absolute;left:50%;width:30px;height:34px;margin-left:-15px;overflow:hidden}
+.flecha i{position:absolute;left:9px;width:12px;height:12px;border-radius:3px;background:#7cf29c;animation:baja linear infinite}
+@keyframes baja{from{top:-12px}to{top:34px}}
+#consejo{position:absolute;left:16px;right:16px;bottom:14px;display:flex;gap:10px;align-items:center;background:rgba(124,242,156,.12);border:2px solid rgba(124,242,156,.35);border-radius:16px;padding:9px 12px;font-weight:700;font-size:14.5px;line-height:1.3}
+#consejo svg{width:44px;height:44px;flex:none}
+/* tienda */
+#tienda{left:888px;top:80px;width:376px;height:624px}
+#lista{position:absolute;left:10px;right:6px;top:38px;bottom:10px;overflow-y:auto;padding-right:6px;scrollbar-width:thin}
+.mej{width:100%;display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;text-align:left;padding:9px 10px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid transparent;margin-bottom:7px;transition:background .15s,transform .1s}
+.mej .ic{width:52px;height:52px}.mej .ic svg{width:100%;height:100%}
+.mej .nm{font-weight:900;font-size:15.5px;line-height:1.1}
+.mej .tag{display:inline-block;font-size:11px;font-weight:900;color:#0b1840;background:#7cf29c;border-radius:999px;padding:1px 7px;margin-top:3px;letter-spacing:.3px}
+.mej .ef{font-size:12.5px;color:#9fb3e8;font-weight:700;margin-top:2px}
+.mej .pr{font-weight:900;font-size:16px;color:#ffd166;display:flex;align-items:center;gap:3px;white-space:nowrap}
+.mej .pr svg{width:18px;height:18px}
+.mej .nv{font-size:12px;color:#c7d3f5;font-weight:800;text-align:right}
+.mej.puede{background:rgba(124,242,156,.14);border-color:rgba(124,242,156,.5)}
+.mej.puede:hover{transform:translateX(-3px);background:rgba(124,242,156,.22)}
+.mej.no{opacity:.55;cursor:default}
+.mej.max{opacity:.45;cursor:default}
+.mej.bloq{opacity:.35;cursor:default;filter:grayscale(1)}
+.mej.sugiere{border-color:#ffd166;box-shadow:0 0 0 2px rgba(255,209,102,.3)}
+/* bichos */
+.bicho{position:absolute;width:46px;height:40px;cursor:crosshair;z-index:20;transition:left 1.4s linear,top 1.4s linear}
+.bicho svg{width:100%;height:100%}
+.bicho.muere{animation:muere .35s forwards;pointer-events:none}
+@keyframes muere{to{transform:scale(1.8) rotate(90deg);opacity:0}}
+/* modal */
+#velo{position:absolute;inset:0;background:rgba(3,7,22,.74);display:none;align-items:center;justify-content:center;z-index:50}
+#velo.on{display:flex}
+#caja{width:760px;max-height:680px;overflow:auto;background:linear-gradient(#18295e,#0f1c48);border:2px solid rgba(255,255,255,.25);border-radius:28px;padding:26px 32px 28px;box-shadow:0 30px 70px rgba(0,0,0,.6);animation:pop .3s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+#caja h2{font-size:30px;margin-bottom:6px;display:flex;align-items:center;gap:12px}
+#caja h2 svg{width:54px;height:54px;flex:none}
+#caja .etq{display:inline-block;background:#7cf29c;color:#0b1840;font-weight:900;font-size:13px;padding:3px 11px;border-radius:999px;margin-bottom:10px}
+#caja p{font-size:19px;line-height:1.4;margin:8px 0;color:#dfe6fb}
+#caja p b{color:#ffd166}
+.ops{display:grid;gap:10px;margin-top:14px}
+.ops.tres{grid-template-columns:1fr 1fr 1fr}
+.op{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.2);border-radius:16px;padding:13px 16px;font-weight:800;font-size:17px;text-align:left;line-height:1.3;transition:transform .1s,background .15s}
+.op:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+.op.bien{background:#1f8a4c;border-color:#7cf29c}
+.op.mal{background:#8a1f2c;border-color:#ff5d6c}
+.op small{display:block;font-size:13px;color:#9fb3e8;font-weight:700;margin-top:4px}
+.btn{background:#7cf29c;color:#0b1840;font-weight:900;font-size:20px;padding:12px 26px;border-radius:999px;box-shadow:0 5px 0 #3fa865;margin-top:16px}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #3fa865}
+.btn.gris{background:rgba(255,255,255,.15);color:#fff;box-shadow:none}
+.res{margin-top:12px;padding:12px 16px;border-radius:14px;font-weight:800;font-size:17px;line-height:1.35;display:none}
+.res.on{display:block}
+.res.ok{background:rgba(124,242,156,.15);border:2px solid #7cf29c}
+.res.no{background:rgba(255,93,108,.15);border:2px solid #ff5d6c}
+.mail{background:#f4f6ff;color:#1e2550;border-radius:14px;padding:12px 16px;font-size:15px;line-height:1.35;font-weight:600;text-align:left}
+.mail .de{font-size:13px;color:#5b6290;font-weight:800;margin-bottom:4px;word-break:break-all}
+.mail .asu{font-weight:900;margin-bottom:4px}
+.cartas{display:flex;gap:12px;justify-content:center;margin:18px 0 6px;flex-wrap:wrap}
+.carta{width:92px;height:70px;border-radius:10px;background:#fff5e0;color:#7a2c14;font-weight:900;font-size:30px;display:grid;place-items:center;box-shadow:0 6px 0 #c9b48f;transition:transform .15s}
+.carta:hover{transform:translateY(-4px)}
+.carta.ok{background:#7cf29c;color:#0b1840;box-shadow:0 6px 0 #3fa865;transform:translateY(6px);cursor:default}
+.carta.sac{animation:sac .35s}
+@keyframes sac{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fila{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap}
+input.num{width:120px;font:inherit;font-size:28px;font-weight:900;text-align:center;border-radius:14px;border:3px solid #7cf29c;padding:6px;background:#fff;color:#0b1840}
+.hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;min-height:30px}
+.hist span{background:rgba(255,255,255,.12);border-radius:999px;padding:3px 11px;font-weight:800;font-size:14px}
+.red{position:relative;width:690px;height:280px;margin:12px auto 0;border-radius:18px;background:rgba(0,0,0,.25)}
+.red svg{position:absolute;inset:0}
+.nodo{position:absolute;width:86px;height:62px;margin:-31px 0 0 -43px;border-radius:14px;background:#24387a;border:3px solid #6f86c9;font-weight:900;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;text-align:center}
+.nodo svg{width:24px;height:24px;position:static}
+.nodo.fin{background:#1f8a4c;border-color:#7cf29c}
+.nodo.ini{background:#8a1f2c;border-color:#ff5d6c}
+.nodo.caido{background:#3a3a46;border-color:#ff5d6c;opacity:.75;cursor:not-allowed}
+.nodo.en{background:#ffd166;border-color:#fff;color:#4a2c00}
+.focos{display:flex;gap:20px;justify-content:center;margin-top:16px}
+.foco{width:110px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none}
+.foco .bb{width:82px;height:82px;border-radius:50%;background:#2a2f4a;border:4px solid #50577e;transition:all .2s;display:grid;place-items:center;font-weight:900;font-size:26px;color:#50577e}
+.foco.on .bb{background:radial-gradient(circle at 40% 35%,#fff,#ffd166 55%,#f4a300);border-color:#fff;color:#7a4a00;box-shadow:0 0 30px 8px rgba(255,209,102,.7)}
+.foco b{font-size:22px}
+.renos{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:10px;min-height:40px}
+.renos svg{width:38px;height:38px}
+/* final */
+#fin{position:absolute;inset:0;z-index:60;display:none;background:linear-gradient(#030820,#16245c)}
+#fin.on{display:block}
+#finCv{position:absolute;inset:0}
+#finTx{position:absolute;left:0;right:0;top:50px;text-align:center}
+#finTx h1{font-size:70px;color:#ffd166;text-shadow:0 6px 0 #a8203a,0 0 40px rgba(255,209,102,.5)}
+#finTx p{font-size:22px;font-weight:800;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px;margin:18px auto 0}
+.chips span{background:rgba(124,242,156,.16);border:2px solid rgba(124,242,156,.5);border-radius:999px;padding:5px 13px;font-weight:800;font-size:15px}
+.toast{position:absolute;left:50%;top:78px;transform:translateX(-50%);background:#ffd166;color:#3a2400;font-weight:900;font-size:18px;padding:10px 22px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.4);z-index:45;animation:toast 3.2s forwards;white-space:nowrap}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-14px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.reset{position:absolute;right:20px;bottom:2px;font-size:12px;color:#6f80b5;background:none;text-decoration:underline;z-index:4}
+</style>
+</head>
+<body>
+<div id="st">
+  <div id="top">
+    <div id="logo">Navidad<b>.</b><i>exe</i></div>
+    <div id="dia">21 de diciembre</div>
+    <div id="meta"><div class="tx"><span id="metaT"></span><span id="metaN"></span></div><div class="bar"><i id="metaB"></i></div></div>
+    <div id="estr"></div>
+    <div class="son"><button data-t="mus">Música</button><button data-t="sfx">Sonidos</button></div>
+  </div>
+
+  <div class="panel" id="fab">
+    <h3>1 · Fabricar</h3>
+    <button id="regaloB" aria-label="Fabricar un regalo"></button>
+    <div id="fabInfo"><div class="grande">Cada clic: <b id="porClic">1</b> · Por segundo: <b id="porSeg">0</b></div></div>
+    <div id="ayud"></div>
+    <button id="buzon"></button>
+  </div>
+
+  <div class="panel" id="taller">
+    <h3>2 · El taller por dentro</h3>
+    <div class="etapa" id="eFab" style="top:42px"><div class="ic"></div><div class="tx"><div class="nm">Fábrica<span>PROCESADOR</span></div><div class="vl" id="vFab"></div></div><div class="tb">¡Acá se traba!</div></div>
+    <div class="flecha" style="top:148px" id="f1"></div>
+    <div class="etapa" id="eMem" style="top:184px"><div class="ic"></div><div class="tx"><div class="nm">Depósito<span>MEMORIA</span></div><div class="vl" id="vMem"></div><div class="mini"><i id="bMem"></i></div></div><div class="tb">¡Acá se traba!</div></div>
+    <div class="flecha" style="top:290px" id="f2"></div>
+    <div class="etapa" id="eRed" style="top:326px"><div class="ic"></div><div class="tx"><div class="nm">Trineo<span>RED</span></div><div class="vl" id="vRed"></div></div><div class="tb">¡Acá se traba!</div></div>
+    <div class="flecha" style="top:432px" id="f3"></div>
+    <div class="etapa" id="eCasas" style="top:468px;height:66px"><div class="ic" style="width:46px;height:46px"></div><div class="tx"><div class="nm" style="font-size:17px">Casas de todo el mundo</div></div></div>
+    <div id="consejo"></div>
+  </div>
+
+  <div class="panel" id="tienda">
+    <h3>3 · Mejoras</h3>
+    <div id="lista"></div>
+  </div>
+  <button class="reset" id="reset">Empezar de nuevo</button>
+
+  <div id="velo"><div id="caja"></div></div>
+  <div id="fin"><canvas id="finCv" width="1280" height="720"></canvas><div id="finTx"></div></div>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const W = 1280, H = 720, st = $('#st');
+let S = 1;
+function ajustar() { S = Math.min(innerWidth / W, innerHeight / H); st.style.transform = `translate(-50%,-50%) scale(${S})`; }
+addEventListener('resize', ajustar); ajustar();
+const pt = e => { const r = st.getBoundingClientRect(); return { x: (e.clientX - r.left) / S, y: (e.clientY - r.top) / S }; };
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmt = n => Math.floor(n).toLocaleString('es-UY');
+const fmt1 = n => n < 10 ? (Math.round(n * 10) / 10).toLocaleString('es-UY') : fmt(n);
+
+/* ================= DIBUJOS ================= */
+function estrellaD(cx, cy, R, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(1) + ' ' + (cy + q * Math.sin(a)).toFixed(1); } return d + 'Z'; }
+const SV = {
+  estrella: () => `<svg viewBox="0 0 100 100"><path d="${estrellaD(50, 53, 46, 20)}" fill="#ffd166" stroke="#c08a00" stroke-width="5" stroke-linejoin="round"/></svg>`,
+  regalo: (c = '#ff5d6c', k = '#ffd166') => `<svg viewBox="0 0 100 100"><path d="M50 24 C36 6 20 12 30 24 Z M50 24 C64 6 80 12 70 24 Z" fill="${k}"/><rect x="14" y="40" width="72" height="54" rx="6" fill="${c}"/><rect x="8" y="24" width="84" height="20" rx="5" fill="${c}"/><rect x="44" y="24" width="12" height="70" fill="${k}"/><rect x="14" y="40" width="72" height="6" fill="rgba(0,0,0,.15)"/><path d="M20 52 h10 M20 60 h6 M70 80 h8" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round"/></svg>`,
+  duende: () => `<svg viewBox="0 0 100 100"><path d="M26 40 Q50 -6 78 30 L74 40Z" fill="#2b9348"/><circle cx="80" cy="28" r="7" fill="#ffd166"/><circle cx="50" cy="52" r="22" fill="#ffd3b0"/><path d="M26 44 l-12 -6 6 14Z M74 44 l12 -6 -6 14Z" fill="#ffd3b0"/><rect x="24" y="36" width="54" height="9" rx="4" fill="#e63946"/><circle cx="42" cy="52" r="3.4" fill="#1e2550"/><circle cx="58" cy="52" r="3.4" fill="#1e2550"/><path d="M42 62 Q50 68 58 62" stroke="#1e2550" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 74 H70 L76 98 H24Z" fill="#2b9348"/><rect x="30" y="80" width="40" height="6" fill="#e63946"/></svg>`,
+  cinta: () => `<svg viewBox="0 0 100 100"><rect x="6" y="58" width="88" height="16" rx="8" fill="#4a4e69"/><circle cx="16" cy="66" r="5" fill="#9aa0c4"/><circle cx="50" cy="66" r="5" fill="#9aa0c4"/><circle cx="84" cy="66" r="5" fill="#9aa0c4"/><rect x="18" y="36" width="22" height="22" rx="3" fill="#ff5d6c"/><rect x="27" y="36" width="5" height="22" fill="#ffd166"/><rect x="58" y="36" width="22" height="22" rx="3" fill="#4cc9f0"/><rect x="67" y="36" width="5" height="22" fill="#fff"/><path d="M40 24 h20" stroke="#7cf29c" stroke-width="5" stroke-linecap="round"/><path d="M54 18 l7 6 -7 6" stroke="#7cf29c" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+  robot: () => `<svg viewBox="0 0 100 100"><path d="M50 16 V6" stroke="#c7d3f5" stroke-width="4"/><circle cx="50" cy="6" r="5" fill="#ff5d6c"/><rect x="24" y="16" width="52" height="38" rx="12" fill="#c7d3f5"/><rect x="32" y="24" width="36" height="20" rx="8" fill="#1e2550"/><circle cx="42" cy="34" r="4.5" fill="#7cf29c"/><circle cx="58" cy="34" r="4.5" fill="#7cf29c"/><rect x="30" y="58" width="40" height="32" rx="8" fill="#9aa0c4"/><rect x="40" y="66" width="20" height="10" rx="3" fill="#ffd166"/><path d="M30 66 L12 78 M70 66 L88 78" stroke="#9aa0c4" stroke-width="7" stroke-linecap="round"/></svg>`,
+  nube: () => `<svg viewBox="0 0 100 100"><path d="M26 74 Q8 74 10 58 Q12 44 28 46 Q30 26 50 26 Q68 26 72 42 Q90 40 92 58 Q92 74 74 74Z" fill="#e8f0ff"/><path d="M38 60 h24 M50 48 v24" stroke="#4cc9f0" stroke-width="6" stroke-linecap="round"/><path d="M50 74 V92 M30 92 H70" stroke="#9fb3e8" stroke-width="4"/></svg>`,
+  cpu: () => `<svg viewBox="0 0 100 100"><path d="M30 14v12M45 14v12M60 14v12M75 14v12M30 74v12M45 74v12M60 74v12M75 74v12M14 30h12M14 45h12M14 60h12M14 75h12M74 30h12M74 45h12M74 60h12M74 75h12" stroke="#ffd166" stroke-width="5"/><rect x="24" y="24" width="56" height="56" rx="8" fill="#2a2f4a" stroke="#ffd166" stroke-width="4"/><rect x="38" y="38" width="28" height="28" rx="4" fill="#7cf29c"/></svg>`,
+  ram: () => `<svg viewBox="0 0 100 100"><rect x="6" y="30" width="88" height="36" rx="4" fill="#2b9348"/><rect x="14" y="38" width="14" height="18" rx="2" fill="#1e2550"/><rect x="34" y="38" width="14" height="18" rx="2" fill="#1e2550"/><rect x="54" y="38" width="14" height="18" rx="2" fill="#1e2550"/><rect x="74" y="38" width="12" height="18" rx="2" fill="#1e2550"/><path d="M12 66v10M20 66v10M28 66v10M36 66v10M44 66v10M56 66v10M64 66v10M72 66v10M80 66v10M88 66v10" stroke="#ffd166" stroke-width="4"/></svg>`,
+  wifi: () => `<svg viewBox="0 0 100 100"><path d="M14 40 Q50 6 86 40" stroke="#4cc9f0" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M26 54 Q50 30 74 54" stroke="#4cc9f0" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M38 68 Q50 56 62 68" stroke="#4cc9f0" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="50" cy="80" r="7" fill="#4cc9f0"/></svg>`,
+  guante: () => `<svg viewBox="0 0 100 100"><path d="M30 92 V54 Q30 44 40 46 V22 Q40 14 47 14 Q54 14 54 22 V42 Q56 36 62 38 Q68 40 68 48 Q72 44 78 48 Q82 52 80 62 L74 92Z" fill="#ff5d6c" stroke="#fff" stroke-width="3"/><rect x="28" y="80" width="50" height="14" rx="5" fill="#fff"/><path d="M58 8 l6-6 M68 16 l8-2 M30 12 l-6-6" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/></svg>`,
+  zip: () => `<svg viewBox="0 0 100 100"><path d="M22 10 H64 L82 28 V90 H22Z" fill="#ffd166"/><path d="M64 10 V28 H82" fill="#c08a00"/><path d="M48 14v8h6v8h-6v8h6v8h-6v8" stroke="#4a2c00" stroke-width="4" fill="none"/><rect x="42" y="58" width="18" height="16" rx="3" fill="#4a2c00"/><text x="52" y="86" text-anchor="middle" font-size="12" font-weight="900" fill="#4a2c00" font-family="Trebuchet MS">ZIP</text></svg>`,
+  escudo: () => `<svg viewBox="0 0 100 100"><path d="M50 8 L84 20 V48 Q84 76 50 92 Q16 76 16 48 V20Z" fill="#2b9348" stroke="#7cf29c" stroke-width="4"/><path d="M34 50 l12 12 22-24" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  backup: () => `<svg viewBox="0 0 100 100"><rect x="14" y="20" width="50" height="62" rx="6" fill="#4cc9f0"/><rect x="36" y="30" width="50" height="62" rx="6" fill="#7cf29c" stroke="#0b1840" stroke-width="3"/><path d="M61 46 v28 M50 63 l11 11 11-11" stroke="#0b1840" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  trineo: () => `<svg viewBox="0 0 100 100"><path d="M8 74 H84 Q96 74 94 62" stroke="#ffd166" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M16 40 H76 Q80 66 66 68 H26 Q12 66 16 40Z" fill="#ff5d6c"/><path d="M28 68 V74 M66 68 V74" stroke="#ffd166" stroke-width="5"/><rect x="36" y="20" width="26" height="22" rx="3" fill="#2b9348"/><rect x="46" y="20" width="6" height="22" fill="#ffd166"/><path d="M70 30 Q80 20 90 30 M74 36 Q80 30 86 36" stroke="#4cc9f0" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  casa: () => `<svg viewBox="0 0 100 100"><path d="M10 50 L50 14 L90 50" fill="#ff5d6c"/><rect x="20" y="48" width="60" height="44" fill="#c7d3f5"/><rect x="44" y="64" width="14" height="28" fill="#5a2e17"/><rect x="28" y="58" width="12" height="12" fill="#ffd166"/><rect x="62" y="58" width="12" height="12" fill="#ffd166"/><path d="M8 52 L50 14 L92 52" stroke="#fff" stroke-width="6" fill="none"/></svg>`,
+  sobre: () => `<svg viewBox="0 0 100 100"><rect x="8" y="22" width="84" height="58" rx="8" fill="#fff5e0"/><path d="M8 28 L50 58 L92 28" fill="none" stroke="#c9b48f" stroke-width="4"/><circle cx="50" cy="56" r="10" fill="#c1121f"/></svg>`,
+  bicho: () => `<svg viewBox="0 0 46 40"><path d="M8 14 L2 6 M8 26 L1 30 M38 14 L44 6 M38 26 L45 30 M14 32 L10 39 M32 32 L36 39" stroke="#1a1a22" stroke-width="3" stroke-linecap="round"/><ellipse cx="23" cy="22" rx="16" ry="13" fill="#26232f"/><ellipse cx="23" cy="22" rx="16" ry="13" fill="none" stroke="#5b5670" stroke-width="2"/><circle cx="17" cy="18" r="4" fill="#ff5d6c"/><circle cx="29" cy="18" r="4" fill="#ff5d6c"/><path d="M16 28 l3 -2 3 2 3 -2 3 2 3 -2" stroke="#ff5d6c" stroke-width="2" fill="none"/></svg>`,
+  reno: () => `<svg viewBox="0 0 100 100"><path d="M30 30 L22 8 M22 16 L12 12 M70 30 L78 8 M78 16 L88 12" stroke="#7a4a1f" stroke-width="6" stroke-linecap="round"/><ellipse cx="50" cy="56" rx="24" ry="28" fill="#b5763b"/><ellipse cx="50" cy="72" rx="15" ry="11" fill="#e3b98a"/><circle cx="41" cy="50" r="4" fill="#1e2550"/><circle cx="59" cy="50" r="4" fill="#1e2550"/><circle cx="50" cy="66" r="6" fill="#e63946"/></svg>`,
+  chispa: () => `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#2b9348"/><path d="M24 40 Q50 -4 80 28 L76 40Z" fill="#ff5d6c"/><circle cx="82" cy="27" r="7" fill="#fff"/><circle cx="50" cy="54" r="24" fill="#ffd3b0"/><path d="M26 48 l-12 -6 6 14Z M74 48 l12 -6 -6 14Z" fill="#ffd3b0"/><rect x="22" y="36" width="56" height="10" rx="5" fill="#fff"/><circle cx="41" cy="54" r="3.6" fill="#1e2550"/><circle cx="59" cy="54" r="3.6" fill="#1e2550"/><path d="M40 64 Q50 72 60 64" stroke="#1e2550" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="34" cy="62" r="4" fill="#ff9aa2" opacity=".7"/><circle cx="66" cy="62" r="4" fill="#ff9aa2" opacity=".7"/></svg>`,
+  router: () => `<svg viewBox="0 0 24 24"><rect x="3" y="12" width="18" height="8" rx="2" fill="#c7d3f5"/><path d="M7 12 V6 M17 12 V6" stroke="#c7d3f5" stroke-width="2"/><circle cx="7" cy="16" r="1.3" fill="#7cf29c"/><circle cx="11" cy="16" r="1.3" fill="#7cf29c"/></svg>`
+};
+
+/* ================= SONIDO ================= */
+let AC = null, mG, sG, RUIDO;
+function ac() {
+  if (!AC) {
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+    mG = AC.createGain(); sG = AC.createGain(); mG.connect(AC.destination); sG.connect(AC.destination);
+    RUIDO = AC.createBuffer(1, AC.sampleRate * .4, AC.sampleRate); const d = RUIDO.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    volumen();
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tono(f, t, d, tipo, vol, dest, f2) {
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + d);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + d + .03);
+}
+function ruido(t, d, vol, tipo, frec, dest) { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = RUIDO; f.type = tipo; f.frequency.value = frec; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(f); f.connect(g); g.connect(dest || sG); s.start(t); s.stop(t + d + .02); }
+let ultClic = 0;
+function sfx(n) {
+  if (!ac() || !G.sfx) return; const t = AC.currentTime;
+  if (n === 'clic') { if (t - ultClic < .04) return; ultClic = t; tono(660 + Math.random() * 200, t, .07, 'square', .07, sG, 990); }
+  else if (n === 'comprar') { tono(523, t, .1, 'square', .08, sG); tono(784, t + .08, .16, 'square', .08, sG); }
+  else if (n === 'bien') { [784, 988, 1319].forEach((f, i) => tono(f, t + i * .08, .25, 'triangle', .2, sG)); }
+  else if (n === 'mal') tono(260, t, .25, 'square', .07, sG, 140);
+  else if (n === 'aviso') { tono(988, t, .12, 'triangle', .2, sG); tono(1319, t + .12, .2, 'triangle', .2, sG); }
+  else if (n === 'aplasta') { ruido(t, .08, .3, 'lowpass', 900); tono(200, t, .1, 'square', .06, sG, 80); }
+  else if (n === 'dia') [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tono(f, t + i * .1, .3, 'square', .07, sG));
+  else if (n === 'fuego') { ruido(t, .45, .35, 'lowpass', 1000); tono(90, t, .3, 'sine', .35, sG, 40); }
+  else if (n === 'boton') tono(880, t, .05, 'sine', .15, sG);
+}
+function midi(n) { const m = n.match(/^([A-G])(#|b)?(\d)$/); return { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] + 1) * 12; }
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function cancion(mel, acordes, compas, bpm) {
+  const ev = []; let t = 0;
+  mel.trim().split(/\s+/).forEach(tok => { const [n, b] = tok.split(':'); if (n !== '-') ev.push({ t, m: midi(n), d: +b, v: 'm' }); t += +b; });
+  acordes.trim().split(/\s+/).forEach((a, i) => { const r = midi(a + '3') - (midi(a + '3') > 52 ? 12 : 0), t0 = i * compas; for (let k = 0; k < compas; k++) ev.push({ t: t0 + k, m: k % 2 ? r + 7 : r, d: .5, v: 'b' }); if (compas === 4) ev.push({ t: t0 + 1, v: 'c' }, { t: t0 + 3, v: 'c' }); });
+  ev.sort((a, b) => a.t - b.t); return { ev, largo: acordes.trim().split(/\s+/).length * compas, spb: 60 / bpm };
+}
+// villancicos tradicionales (dominio público), versión chiptune
+const MUS = [
+  cancion('E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1 F5:1 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4', 'C C C C F C G G C C C C F C G C', 4, 140),
+  cancion('G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 D5:1.5 E5:.5 F5:1 D5:1 E5:1.5 F5:.5 G5:1 D5:1 E5:.5 F#5:.5 G5:1 A5:.5 B5:.5 C6:1 B5:1 A5:1 G5:2 G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 A5:.5 A5:.5 A5:.5 A5:.5 G5:1.5 F5:.5 E5:1 D5:1 C5:2', 'C C G C C C G C G C D G C C F C', 4, 126),
+  cancion('-:2 G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1 C5:3', 'C C F D G E F G C', 3, 150)
+];
+let mI = 0, mN = 0, mT0 = -1, mV = 0;
+setInterval(() => {
+  if (!AC || !G.mus || AC.state !== 'running') return; let s = MUS[mN];
+  if (mT0 < 0 || mT0 + (mV + 1) * s.largo * s.spb < AC.currentTime - 1) { mT0 = AC.currentTime + .1; mI = 0; mV = 0; }
+  for (let g = 0; g < 300; g++) {
+    if (mI >= s.ev.length) { mI = 0; mV++; if (mV >= 2) { mN = (mN + 1) % MUS.length; mT0 = mT0 + mV * s.largo * s.spb + s.spb * 2; mV = 0; s = MUS[mN]; } }
+    const e = s.ev[mI], abs = mT0 + (e.t + mV * s.largo) * s.spb;
+    if (abs > AC.currentTime + .3) break;
+    if (abs >= AC.currentTime - .03) {
+      if (e.v === 'm') { tono(hz(e.m), abs, Math.max(.12, e.d * s.spb * .85), 'square', .05, mG); tono(hz(e.m), abs, Math.max(.12, e.d * s.spb * .9), 'triangle', .12, mG); }
+      else if (e.v === 'b') tono(hz(e.m), abs, s.spb * .45, 'triangle', .16, mG);
+      else ruido(abs, .05, .06, 'highpass', 6000, mG);
+    }
+    mI++;
+  }
+}, 90);
+function volumen() { if (!AC) return; mG.gain.value = G.mus ? .5 : 0; sG.gain.value = G.sfx ? .8 : 0; }
+
+/* ================= ESTADO ================= */
+const KEY = 'navidadExe';
+const NUEVO = () => ({ dia: 0, reg: 0, ent: 0, est: 0, L: {}, vistos: {}, desaf: {}, clics: 0, t: 0, fin: false, mus: true, sfx: true, ev: 0 });
+let G = NUEVO();
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.L) G = Object.assign(NUEVO(), o); } catch (e) { }
+const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) { } };
+const L = id => G.L[id] || 0;
+
+const DIAS = [
+  { n: '21 de diciembre', meta: 1000, txt: 'Arrancamos el taller' },
+  { n: '22 de diciembre', meta: 12000, txt: 'Llegan muchas cartas' },
+  { n: '23 de diciembre', meta: 70000, txt: 'Último día de práctica' },
+  { n: '24 de diciembre', meta: 250000, txt: '¡Nochebuena!' }
+];
+// Mejoras: cada una es una idea de informática. "d" = día en que aparece.
+const MEJ = [
+  { id: 'duende', n: 'Duende ayudante', tag: 'Bucle', ic: 'duende', base: 15, f: 1.2, prod: .4, d: 0, ef: '+0,4 regalos por segundo',
+    exp: 'Un <b>bucle</b> es una orden que se repite muchas veces. El duende repite "armar regalo" sin parar, ¡vos no tenés que hacer nada!',
+    q: ['¿Qué hace un bucle en un programa?', 'Repite una orden muchas veces', 'Borra el programa', 'Apaga la compu'] },
+  { id: 'clic', n: 'Guantes turbo', tag: 'Mouse', ic: 'guante', base: 40, f: 4, max: 6, d: 0, ef: 'Cada clic arma el doble',
+    exp: 'Cada <b>clic</b> del mouse es una orden que le das a la compu. Con los guantes turbo, cada orden arma el doble de regalos.',
+    q: ['¿Qué es un clic?', 'Una orden que le das a la compu con el mouse', 'Un tipo de virus', 'Un cable de la compu'] },
+  { id: 'ram', n: 'Más memoria', tag: 'Memoria RAM', ic: 'ram', base: 30, f: 2.6, max: 13, d: 0, ef: 'El depósito guarda el doble',
+    exp: 'La <b>memoria RAM</b> es donde la compu guarda lo que está usando en este momento. Si se llena, ¡no entra nada más y se pierde!',
+    q: ['¿Qué pasa si la memoria se llena?', 'No entra nada más', 'La compu va más rápido', 'Se agranda sola'] },
+  { id: 'red', n: 'Mejor señal del trineo', tag: 'Ancho de banda', ic: 'wifi', base: 25, f: 2.5, max: 15, d: 0, ef: 'El trineo lleva más por segundo',
+    exp: 'El <b>ancho de banda</b> es cuántos datos pasan por segundo, como el ancho de una ruta: cuanto más ancha, más autos pasan a la vez.',
+    q: ['Más ancho de banda significa...', 'Pasan más datos por segundo', 'La pantalla es más ancha', 'El mouse es más grande'] },
+  { id: 'cinta', n: 'Cinta programada', tag: 'Algoritmo', ic: 'cinta', base: 200, f: 1.2, prod: 3, d: 1, ef: '+3 regalos por segundo',
+    exp: 'Un <b>algoritmo</b> es una lista de pasos en orden. La cinta sigue siempre los mismos: caja, juguete, papel, moño. Si cambiás el orden, ¡sale mal!',
+    q: ['Un algoritmo es...', 'Una lista de pasos en orden', 'Un dibujo animado', 'Un tipo de pantalla'] },
+  { id: 'cpu', n: 'Procesador más rápido', tag: 'Procesador', ic: 'cpu', base: 1500, f: 12, max: 4, d: 1, ef: 'Toda la fábrica x2',
+    exp: 'El <b>procesador</b> es el cerebro de la compu: hace todas las cuentas. Uno más rápido hace que todo el taller trabaje el doble.',
+    q: ['¿Qué hace el procesador?', 'Hace las cuentas: es el cerebro', 'Muestra los colores', 'Hace sonar la música'] },
+  { id: 'robot', n: 'Robot armador', tag: 'Robótica', ic: 'robot', base: 3000, f: 1.2, prod: 18, d: 2, ef: '+18 regalos por segundo',
+    exp: 'Un <b>robot</b> no piensa solo: sigue las instrucciones que alguien le programó. Si las instrucciones tienen un error, ¡el robot también se equivoca!',
+    q: ['Un robot...', 'Sigue instrucciones que alguien programó', 'Piensa solo como una persona', 'Funciona sin energía'] },
+  { id: 'zip', n: 'Regalos comprimidos', tag: 'Comprimir (ZIP)', ic: 'zip', base: 12000, f: 1, max: 1, d: 2, ef: 'Entran el doble en el trineo',
+    exp: '<b>Comprimir</b> es achicar un archivo para que ocupe menos y viaje más rápido. Los archivos .zip están comprimidos.',
+    q: ['¿Para qué sirve comprimir un archivo?', 'Para que ocupe menos lugar', 'Para que tenga más colores', 'Para que suene más fuerte'] },
+  { id: 'anti', n: 'Antivirus', tag: 'Seguridad', ic: 'escudo', base: 2500, f: 1, max: 1, d: 2, ef: 'Atrapa los bichos solo',
+    exp: 'Un <b>antivirus</b> es un programa que busca programas dañinos (virus) y los saca antes de que hagan lío.',
+    q: ['Un antivirus...', 'Busca y saca programas dañinos', 'Hace los juegos más lindos', 'Limpia la pantalla'] },
+  { id: 'nube', n: 'Taller en la nube', tag: 'La nube', ic: 'nube', base: 40000, f: 1.2, prod: 100, d: 3, ef: '+100 regalos por segundo',
+    exp: '<b>La nube</b> son compus que están en otros lugares del mundo y trabajan para vos por internet. ¡No es una nube de verdad!',
+    q: ['¿Qué es "la nube" en informática?', 'Compus en otros lugares, conectadas por internet', 'Una nube del cielo', 'Un programa para dibujar'] },
+  { id: 'backup', n: 'Copia de seguridad', tag: 'Backup', ic: 'backup', base: 30000, f: 1, max: 1, d: 3, ef: 'Si se corta la luz, no perdés nada',
+    exp: 'Una <b>copia de seguridad</b> (backup) es guardar tus cosas también en otro lado, por si algo se rompe o se borra.',
+    q: ['¿Para qué sirve una copia de seguridad?', 'Para no perder tus cosas si algo falla', 'Para tener dos pantallas', 'Para que internet ande más rápido'] }
+];
+const M = id => MEJ.find(m => m.id === id);
+const costo = m => Math.ceil(m.base * Math.pow(m.f, L(m.id)));
+const cap = () => 40 * Math.pow(2, L('ram'));
+const bw = () => 2 * Math.pow(1.8, L('red')) * (L('zip') ? 2 : 1);
+const virusF = () => bichos.length ? .5 : 1;
+const prod = () => MEJ.filter(m => m.prod).reduce((s, m) => s + L(m.id) * m.prod, 0) * Math.pow(2, L('cpu')) * virusF();
+const porClic = () => Math.pow(2, L('clic'));
+
+/* ================= INTERFAZ ================= */
+$('#regaloB').innerHTML = SV.regalo();
+$('#estr').innerHTML = SV.estrella() + '<span id="estrN">0</span>';
+$('#eFab .ic').innerHTML = SV.cpu(); $('#eMem .ic').innerHTML = SV.ram(); $('#eRed .ic').innerHTML = SV.trineo(); $('#eCasas .ic').innerHTML = SV.casa();
+['f1', 'f2', 'f3'].forEach(f => { $('#' + f).innerHTML = '<i></i><i></i><i></i>'; });
+function pintarSon() { document.querySelectorAll('.son button').forEach(b => b.classList.toggle('no', !G[b.dataset.t])); volumen(); }
+document.querySelectorAll('.son button').forEach(b => b.addEventListener('click', () => { G[b.dataset.t] = !G[b.dataset.t]; ac(); pintarSon(); guardar(); b.blur(); }));
+pintarSon();
+addEventListener('pointerdown', () => ac(), true);
+addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b) b.blur(); }); // así Espacio siempre fabrica
+
+$('#regaloB').addEventListener('click', e => {
+  ac(); const n = porClic(); G.reg = Math.min(cap(), G.reg + n); G.clics++; sfx('clic');
+  const p = pt(e), f = document.createElement('div'); f.className = 'flota'; f.textContent = '+' + fmt(n); f.style.left = (p.x - 14 + rnd(-20, 20)) + 'px'; f.style.top = (p.y - 30) + 'px'; st.appendChild(f); setTimeout(() => f.remove(), 900);
+  if (G.reg >= cap()) aviso('mem');
+});
+addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !$('#velo').classList.contains('on') && document.activeElement === document.body) { e.preventDefault(); $('#regaloB').click(); } });
+
+function tiendaHTML() {
+  $('#lista').innerHTML = MEJ.map(m => {
+    const bl = m.d > G.dia;
+    return `<button class="mej" data-id="${m.id}"><span class="ic">${bl ? '<svg viewBox="0 0 100 100"><rect x="26" y="44" width="48" height="40" rx="6" fill="#6f80b5"/><path d="M36 44V32a14 14 0 0 1 28 0v12" stroke="#6f80b5" stroke-width="8" fill="none"/></svg>' : SV[m.ic]()}</span><span><div class="nm">${bl ? '???' : m.n}</div><span class="tag">${bl ? 'Se abre el ' + DIAS[m.d].n : m.tag}</span><div class="ef">${bl ? '' : m.ef}</div></span><span><div class="pr">${SV.estrella()}<span class="c"></span></div><div class="nv"></div></span></button>`;
+  }).join('');
+  document.querySelectorAll('.mej').forEach(b => b.addEventListener('click', () => comprar(b.dataset.id)));
+  pintarTienda();
+}
+function pintarTienda() {
+  const sug = sugerencia();
+  document.querySelectorAll('.mej').forEach(b => {
+    const m = M(b.dataset.id), bl = m.d > G.dia, max = m.max != null && L(m.id) >= m.max, c = costo(m);
+    b.className = 'mej ' + (bl ? 'bloq' : max ? 'max' : G.est >= c ? 'puede' : 'no') + (sug === m.id && !bl && !max ? ' sugiere' : '');
+    b.querySelector('.c').textContent = bl ? '' : max ? 'listo' : fmt(c);
+    b.querySelector('.nv').textContent = bl ? '' : m.max === 1 ? (L(m.id) ? 'comprado' : '') : 'tenés ' + L(m.id);
+  });
+}
+function comprar(id) {
+  const m = M(id); if (m.d > G.dia || (m.max != null && L(id) >= m.max)) return;
+  const c = costo(m); if (G.est < c) { sfx('mal'); return; }
+  G.est -= c; G.L[id] = L(id) + 1; sfx('comprar'); pintarAyud(); pintarTienda(); guardar();
+  if (!G.vistos[id]) { G.vistos[id] = 1; tarjeta(m); }
+  if (id === 'anti') bichos.slice().forEach(b => matar(b));
+}
+function pintarAyud() {
+  const a = $('#ayud'), it = []; ['duende', 'cinta', 'robot', 'nube'].forEach(id => { for (let i = 0; i < Math.min(L(id), 24); i++) it.push(id); });
+  a.innerHTML = it.length ? '<div style="width:100%;font-size:13px;color:#9fb3e8;font-weight:800;letter-spacing:1px;margin-bottom:4px">TUS AYUDANTES</div>' + it.slice(0, 54).map(id => `<span class="ay">${SV[M(id).ic]()}</span>`).join('') : '<div class="vacio">Hacé clic en el regalo para fabricar. Con las estrellas que ganás al entregar, comprá ayudantes en <b>Mejoras</b>.</div>';
+}
+
+// ¿Dónde se traba el taller? (el "cuello de botella")
+function traba() {
+  const P = prod() + ritmoClic() * porClic(), B = bw();
+  if (G.ent < 12 && !L('duende')) return 'inicio';
+  if (B < P * .9) return 'red';
+  if (G.reg >= cap() * .97) return 'mem';
+  return 'fab';
+}
+let ultClicT = -10, clicsT = []; $('#regaloB').addEventListener('click', () => { ultClicT = G.t; clicsT.push(G.t); });
+const ritmoClic = () => { clicsT = clicsT.filter(t => G.t - t < 3); return clicsT.length / 3; }; // clics por segundo de los últimos 3 s
+function sugerencia() { const t = traba(); return t === 'red' ? 'red' : t === 'mem' ? 'ram' : t === 'inicio' ? 'duende' : null; }
+const CONSEJOS = {
+  inicio: 'Soy Chispa, la duende informática. ¡Hacé clic en el regalo para fabricar! El trineo los lleva a las casas y te da estrellas.',
+  red: 'Se arma más rápido de lo que el trineo puede llevar: <b>la red es el cuello de botella</b>. Mejorá la señal del trineo.',
+  mem: '¡El depósito está lleno! Lo que no entra en la <b>memoria</b> se pierde. Comprá más memoria o mejorá el trineo.',
+  fab: 'El trineo y la memoria van bien. Ahora la <b>fábrica</b> es lo más lento: sumá ayudantes para fabricar más.'
+};
+let consejoAnt = '';
+function pintar() {
+  $('#estrN').textContent = fmt(G.est);
+  const D = DIAS[G.dia]; $('#dia').textContent = D.n; $('#metaT').textContent = G.fin ? 'Nochebuena: ¡todos los regalos entregados!' : 'Regalos entregados para el ' + D.n;
+  $('#metaN').textContent = fmt(G.ent) + ' / ' + fmt(D.meta); $('#metaB').style.width = Math.min(100, G.ent / D.meta * 100) + '%';
+  $('#porClic').textContent = fmt(porClic()); $('#porSeg').textContent = fmt1(prod());
+  const P = prod(), B = bw();
+  $('#vFab').innerHTML = `<b>${fmt1(P)}</b> regalos por segundo${bichos.length ? ' <span style="color:#ff5d6c">(virus: ½)</span>' : ''}`;
+  $('#vMem').innerHTML = `<b>${fmt(G.reg)}</b> de ${fmt(cap())} lugares`; $('#bMem').style.width = (G.reg / cap() * 100) + '%';
+  $('#eMem').classList.toggle('lleno', G.reg >= cap() * .97);
+  $('#vRed').innerHTML = `lleva hasta <b>${fmt1(B)}</b> por segundo`;
+  const t = traba(); ['eFab', 'eMem', 'eRed'].forEach(id => $('#' + id).classList.toggle('traba', (t === 'fab' && id === 'eFab' && P > 0) || (t === 'mem' && id === 'eMem') || (t === 'red' && id === 'eRed')));
+  const vel = s => Math.max(.25, Math.min(2.5, 3 / (1 + Math.log10(1 + s))));
+  [['f1', P + (G.t - ultClicT < 2 ? 2 : 0)], ['f2', Math.min(B, P + 1)], ['f3', Math.min(B, G.reg > 0 ? B : 0)]].forEach(([f, s]) => $('#' + f).querySelectorAll('i').forEach((i, k) => { i.style.display = s > 0 ? '' : 'none'; i.style.animationDuration = vel(s) + 's'; i.style.animationDelay = (-k * vel(s) / 3) + 's'; }));
+  const c = CONSEJOS[t]; if (c !== consejoAnt) { consejoAnt = c; $('#consejo').innerHTML = SV.chispa() + '<div>' + c + '</div>'; }
+  pintarBuzon();
+}
+
+/* ================= BUCLE ================= */
+let ultT = performance.now(), cuadro = 0, avisoT = {}, finDia = false;
+function aviso(k) { if (G.t - (avisoT[k] || -99) < 25) return; avisoT[k] = G.t; if (k === 'mem') toast('¡Memoria llena! Los regalos que no entran se pierden'); }
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; st.appendChild(d); setTimeout(() => d.remove(), 3300); }
+function paso() {
+  const ahora = performance.now(), dt = Math.min(.5, (ahora - ultT) / 1000); ultT = ahora;
+  if (!pausado()) {
+    G.t += dt;
+    const antes = G.reg; G.reg = Math.min(cap(), G.reg + prod() * dt); if (antes + prod() * dt > cap() + .5 && prod() > 0) aviso('mem');
+    const d = Math.min(G.reg, bw() * dt); G.reg -= d; G.ent += d; G.est += d;
+    if (!G.fin && G.ent >= DIAS[G.dia].meta && !finDia) { finDia = true; terminarDia(); }
+    eventos(dt); moverBichos(dt);
+  }
+  if (++cuadro % 6 === 0) { pintar(); pintarTienda(); }
+  if (cuadro % 300 === 0) guardar();
+  requestAnimationFrame(paso);
+}
+const pausado = () => $('#velo').classList.contains('on') || $('#fin').classList.contains('on');
+
+/* ================= MODAL ================= */
+function modal(html) { $('#caja').innerHTML = html; $('#velo').classList.add('on'); $('#caja').scrollTop = 0; }
+new MutationObserver(() => { if ($('#caja .res.on')) $('#caja').scrollTop = 1e5; }).observe($('#caja'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+function cerrar() { $('#velo').classList.remove('on'); }
+function pregunta(cont, q, alAcertar, alTerminar) {
+  const ops = mezclar(q.slice(1).map((t, i) => ({ t, ok: i === 0 })));
+  cont.insertAdjacentHTML('beforeend', `<p style="margin-top:14px"><b>${q[0]}</b></p><div class="ops">${ops.map((o, i) => `<button class="op" data-i="${i}">${o.t}</button>`).join('')}</div><div class="res"></div>`);
+  const res = cont.querySelector('.res'); let hecho = false;
+  cont.querySelectorAll('.op').forEach(b => b.addEventListener('click', () => {
+    if (hecho) return; hecho = true; const o = ops[+b.dataset.i];
+    b.classList.add(o.ok ? 'bien' : 'mal'); if (!o.ok) cont.querySelectorAll('.op').forEach(x => { if (ops[+x.dataset.i].ok) x.classList.add('bien'); });
+    res.className = 'res on ' + (o.ok ? 'ok' : 'no'); res.innerHTML = o.ok ? '¡Correcto! ' + (alAcertar ? alAcertar() : '') : 'Era la verde. ¡Ahora ya lo sabés!';
+    sfx(o.ok ? 'bien' : 'mal'); if (alTerminar) alTerminar(o.ok);
+  }));
+}
+const premioEst = () => Math.max(60, Math.round((prod() + bw()) * 12));
+function tarjeta(m) {
+  modal(`<h2>${SV[m.ic]()}${m.n}</h2><span class="etq">${m.tag}</span><p>${m.exp}</p><div id="pq"></div><button class="btn" id="ok">¡Listo, a seguir!</button>`);
+  pregunta($('#pq'), m.q, () => { const b = premioEst(); G.est += b; return `Ganaste <b>${fmt(b)}</b> estrellas extra.`; });
+  $('#ok').addEventListener('click', () => { sfx('boton'); cerrar(); });
+}
+
+/* ================= DÍAS Y DESAFÍOS ================= */
+function terminarDia() {
+  sfx('dia'); guardar();
+  if (G.dia === 3) { G.fin = true; guardar(); setTimeout(final, 600); return; }
+  const D = ['ordenar', 'paquetes', 'binario'][G.dia];
+  modal(`<h2>${SV.estrella()}¡Terminó el ${DIAS[G.dia].n}!</h2><p>Entregaste <b>${fmt(G.ent)}</b> regalos. Antes de empezar el ${DIAS[G.dia + 1].n}, Chispa necesita tu ayuda con un problema de informática.</p><button class="btn" id="ok">Ver el problema</button>`);
+  $('#ok').addEventListener('click', () => { sfx('boton'); ({ ordenar: desOrdenar, paquetes: desPaquetes, binario: desBinario })[D](); });
+}
+function siguienteDia(nombre, idea) {
+  G.desaf[nombre] = 1; G.dia++; finDia = false; guardar(); tiendaHTML();
+  const nuevas = MEJ.filter(m => m.d === G.dia).map(m => `<b>${m.n}</b>`).join(', ');
+  modal(`<h2>${SV.chispa()}¡Empieza el ${DIAS[G.dia].n}!</h2><p>${idea}</p><p>Mejoras nuevas en la tienda: ${nuevas}.</p><p>Meta de hoy: entregar <b>${fmt(DIAS[G.dia].meta)}</b> regalos en total.</p><button class="btn" id="ok">¡Vamos!</button>`);
+  $('#ok').addEventListener('click', () => { sfx('boton'); cerrar(); });
+}
+// Desafío 1: ordenar y buscar
+function desOrdenar() {
+  const nums = []; while (nums.length < 6) { const n = Math.floor(rnd(10, 99)); if (!nums.includes(n)) nums.push(n); }
+  const orden = nums.slice().sort((a, b) => a - b); let i = 0;
+  modal(`<h2>${SV.sobre()}Las cartas desordenadas</h2><span class="etq">Ordenar</span><p>Llegaron cartas de 6 casas. Si el trineo va en desorden, da muchas vueltas. Hacé clic en las cartas <b>de la casa más chica a la más grande</b>.</p><div class="cartas">${nums.map(n => `<button class="carta" data-n="${n}">${n}</button>`).join('')}</div><div class="res"></div><div id="sigue"></div>`);
+  const res = $('#caja .res');
+  document.querySelectorAll('.carta').forEach(b => b.addEventListener('click', () => {
+    if (b.classList.contains('ok')) return;
+    if (+b.dataset.n === orden[i]) { b.classList.add('ok'); sfx('boton'); i++; if (i === 6) { sfx('bien'); res.className = 'res on ok'; res.innerHTML = '¡Ordenadas! Las compus ordenan millones de datos (nombres, números, fotos) para después <b>encontrarlos rapidísimo</b>.'; $('#sigue').innerHTML = '<button class="btn" id="ok">Siguiente: buscar rápido</button>'; $('#ok').addEventListener('click', buscar); } }
+    else { b.classList.remove('sac'); void b.offsetWidth; b.classList.add('sac'); sfx('mal'); res.className = 'res on no'; res.textContent = 'Esa no. Buscá el número más chico de los que quedan.'; }
+  }));
+  function buscar() {
+    const secreto = Math.floor(rnd(1, 101)); let n = 0;
+    modal(`<h2>${SV.casa()}Buscar rápido</h2><span class="etq">Búsqueda</span><p>Papá Noel pensó en un número de casa <b>del 1 al 100</b>. Escribilo y te digo si es más grande o más chico. Truco de las compus: <b>probá siempre por la mitad</b> (50, después 25 o 75...). ¡Se puede en 7 intentos!</p><div class="fila"><input class="num" id="nIn" type="number" min="1" max="100" autocomplete="off"><button class="btn" id="prob" style="margin-top:0">Probar</button></div><div class="hist" id="hist"></div><div class="res"></div><div id="sigue"></div>`);
+    const inp = $('#nIn'), res = $('#caja .res'); inp.focus();
+    const probar = () => {
+      const v = Math.round(+inp.value); if (!v || v < 1 || v > 100) return; n++; inp.value = ''; inp.focus();
+      if (v === secreto) { sfx('bien'); res.className = 'res on ok'; res.innerHTML = `¡Era el <b>${secreto}</b>! Lo encontraste en <b>${n}</b> intentos. ${n <= 7 ? '¡Como una compu!' : 'Probando por la mitad se puede en 7 o menos.'} Así busca una compu en una lista ordenada: parte a la mitad una y otra vez.`; $('#prob').disabled = true; $('#sigue').innerHTML = '<button class="btn" id="ok">Empezar el 22 de diciembre</button>'; $('#ok').addEventListener('click', () => siguienteDia('ordenar', 'Ordenaste las cartas y aprendiste a <b>buscar rápido</b>. Hoy llegan muchas más cartas.')); return; }
+      sfx('boton'); $('#hist').insertAdjacentHTML('beforeend', `<span>${v} ${v < secreto ? '→ es más grande' : '→ es más chico'}</span>`);
+    };
+    $('#prob').addEventListener('click', probar); inp.addEventListener('keydown', e => { if (e.key === 'Enter') probar(); });
+  }
+}
+// Desafío 2: paquetes y routers
+function desPaquetes() {
+  const N = { pn: [70, 140, 'Polo Norte'], a: [230, 50, 'Router A'], b: [230, 220, 'Router B'], c: [400, 140, 'Router C'], d: [400, 240, 'Router D'], e: [560, 50, 'Router E'], uy: [620, 190, 'Uruguay'] };
+  const E = [['pn', 'a'], ['pn', 'b'], ['a', 'c'], ['b', 'c'], ['b', 'd'], ['a', 'e'], ['c', 'e'], ['c', 'uy'], ['d', 'uy'], ['e', 'uy']];
+  const rondas = [{ caido: 'c', txt: 'El <b>Router C</b> se rompió. Armá un camino que no pase por él: hacé clic en los routers, uno por uno, desde el Polo Norte hasta Uruguay.', corto: false }, { caido: 'e', txt: 'Ahora se rompió el <b>Router E</b>. Esta vez buscá el camino <b>más corto</b>: con la menor cantidad de saltos.', corto: true }];
+  let r = 0;
+  const vec = (x, y) => E.some(([p, q]) => (p === x && q === y) || (p === y && q === x));
+  function ronda() {
+    const R = rondas[r]; let camino = ['pn'];
+    modal(`<h2>${SV.wifi()}El viaje del paquete</h2><span class="etq">Paquetes y routers</span><p>En internet, todo viaja partido en <b>paquetes</b> que saltan de <b>router</b> en router hasta llegar. ${R.txt}</p><div class="red" id="red"></div><div class="res"></div><div class="fila"><button class="btn gris" id="borra" style="margin-top:4px">Borrar camino</button></div><div id="sigue"></div>`);
+    const red = $('#red'), res = $('#caja .res');
+    function dib() {
+      red.innerHTML = `<svg viewBox="0 0 690 280" width="690" height="280">${E.map(([p, q]) => { const on = camino.some((x, i) => i && ((camino[i - 1] === p && x === q) || (camino[i - 1] === q && x === p))); return `<line x1="${N[p][0]}" y1="${N[p][1]}" x2="${N[q][0]}" y2="${N[q][1]}" stroke="${on ? '#ffd166' : 'rgba(255,255,255,.25)'}" stroke-width="${on ? 8 : 4}" stroke-linecap="round"/>`; }).join('')}</svg>` +
+        Object.keys(N).map(k => `<button class="nodo ${k === 'pn' ? 'ini' : k === 'uy' ? 'fin' : ''} ${k === R.caido ? 'caido' : ''} ${camino.includes(k) && k !== 'pn' ? 'en' : ''}" data-k="${k}" style="left:${N[k][0]}px;top:${N[k][1]}px">${k === 'pn' || k === 'uy' || k === R.caido ? '' : SV.router()}${k === R.caido ? N[k][2] + '<br>✕ roto' : N[k][2]}</button>`).join('');
+      red.querySelectorAll('.nodo').forEach(b => b.addEventListener('click', () => toca(b.dataset.k)));
+    }
+    function toca(k) {
+      if (k === R.caido) { sfx('mal'); res.className = 'res on no'; res.textContent = 'Ese router está caído: el paquete se perdería. Buscá otro camino.'; return; }
+      const ult = camino[camino.length - 1]; if (ult === 'uy' || camino.includes(k)) return;
+      if (!vec(ult, k)) { sfx('mal'); res.className = 'res on no'; res.textContent = `Desde ${N[ult][2]} no hay cable directo a ${N[k][2]}. Elegí uno que esté conectado.`; return; }
+      camino.push(k); sfx('boton'); dib();
+      if (k === 'uy') {
+        const saltos = camino.length - 1, min = R.corto ? 2 : 0;
+        if (R.corto && saltos > 3) { sfx('mal'); res.className = 'res on no'; res.innerHTML = `Llegó, pero en ${saltos} saltos. Hay un camino más corto: borrá y probá de nuevo.`; return; }
+        sfx('bien'); res.className = 'res on ok'; res.innerHTML = R.corto ? `¡Camino más corto: ${saltos} saltos! Los routers eligen caminos cortos para que los mensajes lleguen rápido.` : '¡El paquete llegó! Cuando un router se rompe, internet busca otro camino. Por eso casi nunca se corta todo.';
+        $('#sigue').innerHTML = `<button class="btn" id="ok">${r === 0 ? 'Otra ronda' : 'Empezar el 23 de diciembre'}</button>`;
+        $('#ok').addEventListener('click', () => { r++; if (r < rondas.length) ronda(); else siguienteDia('paquetes', 'Mandaste paquetes por la red esquivando routers rotos. ¡Así viaja todo en internet!'); });
+      }
+    }
+    $('#borra').addEventListener('click', () => { camino = ['pn']; res.className = 'res'; dib(); });
+    dib();
+  }
+  ronda();
+}
+// Desafío 3: luces en binario
+function desBinario() {
+  const metas = [5, 9, 14]; let r = 0;
+  function ronda() {
+    const meta = metas[r], on = [0, 0, 0, 0], val = [8, 4, 2, 1];
+    modal(`<h2>${SV.reno()}Los renos en binario</h2><span class="etq">Binario</span><p>Las compus guardan todo con luces <b>prendidas (1)</b> y <b>apagadas (0)</b>. Cada foco vale un número: 8, 4, 2 y 1. Prendé los focos que sumen la cantidad de renos.</p><div class="renos">${SV.reno().repeat(meta)}</div><p style="text-align:center;font-size:22px">Tenemos <b>${meta}</b> renos. Suma de tus luces: <b id="suma">0</b></p><div class="focos">${val.map((v, i) => `<button class="foco" data-i="${i}"><span class="bb">0</span><b>${v}</b></button>`).join('')}</div><p style="text-align:center;font-size:20px">En binario: <b id="bin">0000</b></p><div class="res"></div><div id="sigue"></div>`);
+    const res = $('#caja .res');
+    document.querySelectorAll('.foco').forEach(b => b.addEventListener('click', () => {
+      if (res.classList.contains('ok')) return; const i = +b.dataset.i; on[i] = 1 - on[i]; b.classList.toggle('on', !!on[i]); b.querySelector('.bb').textContent = on[i]; sfx('boton');
+      const s = on.reduce((t, x, k) => t + x * val[k], 0); $('#suma').textContent = s; $('#bin').textContent = on.join('');
+      if (s === meta) { sfx('bien'); res.className = 'res on ok'; res.innerHTML = `¡Perfecto! <b>${meta}</b> en binario se escribe <b>${on.join('')}</b>.`; $('#sigue').innerHTML = `<button class="btn" id="ok">${r < metas.length - 1 ? 'Otro número' : '¡Empezar la Nochebuena!'}</button>`; $('#ok').addEventListener('click', () => { r++; if (r < metas.length) ronda(); else siguienteDia('binario', 'Escribiste números en <b>binario</b>, como una compu. ¡Llegó el último día!'); }); }
+      else if (s > meta) { res.className = 'res on no'; res.textContent = 'Te pasaste: apagá algún foco.'; }
+      else res.className = 'res';
+    }));
+  }
+  ronda();
+}
+
+/* ================= EVENTOS ================= */
+let buzon = null, bichos = [], proxEv = 55;
+function pintarBuzon() {
+  const b = $('#buzon'), hay = !!buzon;
+  const html = `${SV.sobre()}<span>${hay ? '¡Mensaje nuevo!' : 'Buzón de Papá Noel'}<small>${hay ? 'Abrilo antes de que se vaya (' + Math.ceil(buzon.vence - G.t) + ' s)' : 'Acá llegan mensajes y problemas'}</small></span>`;
+  if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
+  b.classList.toggle('hay', hay);
+}
+$('#buzon').addEventListener('click', () => { if (!buzon) { sfx('boton'); toast('El buzón está vacío por ahora'); return; } const e = buzon; buzon = null; sfx('boton'); e.abrir(); });
+function eventos(dt) {
+  if (G.dia === 0 && G.ent < 150) return;
+  if (buzon && G.t > buzon.vence) { buzon = null; toast('Se fue el mensaje. ¡El próximo abrilo antes!'); }
+  proxEv -= dt; if (proxEv > 0 || buzon) return;
+  proxEv = rnd(70, 100); G.ev++;
+  const lista = ['phish', 'clave', 'virus', 'phish', 'virus', 'clave'];
+  if (G.dia >= 3) lista.push('luz');
+  const k = lista[G.ev % lista.length];
+  if (k === 'virus') { soltarBichos(); return; }
+  buzon = { vence: G.t + 40, abrir: { phish: evPhish, clave: evClave, luz: evLuz }[k] }; sfx('aviso');
+}
+const PHISH = [
+  { trampa: { de: 'premios@regalos-gratis-ya.xyz', asu: '¡¡GANASTE UN TRINEO DE ORO!!', tx: 'Hacé clic YA y escribí la contraseña del taller para recibirlo. ¡Solo por hoy!' }, buenos: [{ de: 'mama.noel@polonorte.org', asu: 'Galletitas', tx: 'Dejé galletitas en la cocina del taller. ¡No te las comas todas!' }, { de: 'renos@polonorte.org', asu: 'Entrenamiento', tx: 'Hoy practicamos el vuelo a las 6. Traigan bufanda.' }] },
+  { trampa: { de: 'papa-noel@poIonorte-seguro.com', asu: 'Tu cuenta será BORRADA', tx: 'Mandanos tu usuario y contraseña en 10 minutos o perdés todos los regalos.' }, buenos: [{ de: 'chispa@polonorte.org', asu: 'Lista de juguetes', tx: 'Te paso la lista de juguetes que faltan armar hoy.' }, { de: 'escuela@polonorte.org', asu: 'Acto de fin de año', tx: 'El acto es el viernes. ¡Los esperamos!' }] },
+  { trampa: { de: 'descargas@juegos-gratis.net', asu: 'Descargá el juego GRATIS', tx: 'Bajá el archivo regalo.exe y ejecutalo para tener monedas infinitas.' }, buenos: [{ de: 'renos@polonorte.org', asu: 'Foto del trineo', tx: 'Mirá qué lindo quedó el trineo pintado.' }, { de: 'mama.noel@polonorte.org', asu: 'Abrigate', tx: 'Hoy nieva mucho. ¡Ponete gorro!' }] }
+];
+function evPhish() {
+  const P = PHISH[G.ev % PHISH.length], ms = mezclar([{ ...P.trampa, mala: 1 }, ...P.buenos]);
+  modal(`<h2>${SV.sobre()}Mensajes nuevos</h2><span class="etq">Ciberseguridad</span><p>Llegaron tres mensajes al buzón. <b>Uno es una trampa</b> (le dicen <b>phishing</b>): quiere robar contraseñas o meter un virus. ¿Cuál es?</p><div class="ops">${ms.map((m, i) => `<button class="op mail" data-i="${i}"><div class="de">De: ${m.de}</div><div class="asu">${m.asu}</div>${m.tx}</button>`).join('')}</div><div class="res"></div><button class="btn" id="ok" style="display:none">Seguir</button>`);
+  let hecho = false;
+  document.querySelectorAll('#caja .op').forEach(b => b.addEventListener('click', () => {
+    if (hecho) return; hecho = true; const m = ms[+b.dataset.i]; const res = $('#caja .res');
+    if (m.mala) { const p = premioEst(); G.est += p; sfx('bien'); b.classList.add('bien'); res.className = 'res on ok'; res.innerHTML = `¡La descubriste! Pistas de trampa: <b>apuro</b>, premios <b>demasiado buenos</b>, piden <b>contraseñas</b> o bajar archivos, y direcciones raras. Ganaste <b>${fmt(p)}</b> estrellas.`; }
+    else { sfx('mal'); b.classList.add('mal'); document.querySelectorAll('#caja .op').forEach(x => { if (ms[+x.dataset.i].mala) x.classList.add('bien'); }); res.className = 'res on no'; res.innerHTML = 'Esa era normal. La trampa es la verde: mirá cómo te apura, promete premios o pide la contraseña.'; }
+    $('#ok').style.display = '';
+  }));
+  $('#ok').addEventListener('click', () => { sfx('boton'); cerrar(); });
+}
+const CLAVES = [['123456', 'trineo', 'Reno-Salta7!Nieve'], ['papanoel', 'qwerty', 'MiGato+Toca3Tambores'], ['abc123', 'navidad2026', 'Luna_Galleta9!Pino']];
+function evClave() {
+  const C = CLAVES[G.ev % CLAVES.length], ops = mezclar(C.map((c, i) => ({ c, ok: i === 2 })));
+  modal(`<h2>${SV.escudo()}La contraseña del trineo</h2><span class="etq">Contraseñas</span><p>Hay que ponerle contraseña al trineo para que nadie lo robe. ¿Cuál es la <b>más segura</b>?</p><div class="ops tres">${ops.map((o, i) => `<button class="op" data-i="${i}" style="text-align:center;font-family:Consolas,monospace;font-size:18px">${o.c}</button>`).join('')}</div><div class="res"></div><button class="btn" id="ok" style="display:none">Seguir</button>`);
+  let hecho = false;
+  document.querySelectorAll('#caja .op').forEach(b => b.addEventListener('click', () => {
+    if (hecho) return; hecho = true; const o = ops[+b.dataset.i], res = $('#caja .res');
+    if (o.ok) { const p = premioEst(); G.est += p; sfx('bien'); b.classList.add('bien'); res.className = 'res on ok'; res.innerHTML = `¡Esa! Es <b>larga</b>, mezcla <b>mayúsculas, minúsculas, números y símbolos</b>, y no es una palabra fácil de adivinar. Ganaste <b>${fmt(p)}</b> estrellas.`; }
+    else { sfx('mal'); b.classList.add('mal'); document.querySelectorAll('#caja .op').forEach(x => { if (ops[+x.dataset.i].ok) x.classList.add('bien'); }); res.className = 'res on no'; res.innerHTML = 'Esa se adivina muy fácil. La segura es la verde: larga y con letras, números y símbolos mezclados.'; }
+    $('#ok').style.display = '';
+  }));
+  $('#ok').addEventListener('click', () => { sfx('boton'); cerrar(); });
+}
+function evLuz() {
+  const tiene = L('backup') > 0, perdidas = Math.floor(G.reg);
+  if (!tiene) G.reg = 0;
+  modal(`<h2>${SV.backup()}¡Se cortó la luz en el taller!</h2><span class="etq">Copia de seguridad</span><p>${tiene ? `¡Menos mal que tenías <b>copia de seguridad</b>! No se perdió nada. Ganaste <b>${fmt(premioEst())}</b> estrellas por ser precavido.` : `Se perdieron los <b>${fmt(perdidas)}</b> regalos del depósito: la memoria RAM se borra cuando se apaga la compu. Con una <b>copia de seguridad</b> (está en la tienda) no pasa.`}</p><button class="btn" id="ok">Seguir</button>`);
+  if (tiene) G.est += premioEst();
+  sfx(tiene ? 'bien' : 'mal'); $('#ok').addEventListener('click', () => { sfx('boton'); cerrar(); });
+}
+function soltarBichos() {
+  const n = 6; toast(L('anti') ? '¡Virus! Tu antivirus los está atrapando...' : '¡Entró un virus! Hacé clic en los bichos: la fábrica va a la mitad'); sfx('aviso');
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('div'); b.className = 'bicho'; b.innerHTML = SV.bicho(); const o = { el: b, x: rnd(420, 840), y: rnd(130, 560), t: 0, vida: L('anti') ? 1.5 + i * .5 : 1e9 };
+    b.style.left = o.x + 'px'; b.style.top = o.y + 'px'; st.appendChild(b); bichos.push(o);
+    b.addEventListener('pointerdown', e => { e.stopPropagation(); matar(o); });
+  }
+}
+function matar(o) { if (!bichos.includes(o)) return; bichos = bichos.filter(x => x !== o); o.el.classList.add('muere'); sfx('aplasta'); setTimeout(() => o.el.remove(), 360); if (!bichos.length) { const p = premioEst(); G.est += p; toast('¡Virus eliminado! +' + fmt(p) + ' estrellas'); } }
+function moverBichos(dt) {
+  bichos.slice().forEach(o => { o.t -= dt; o.vida -= dt; if (o.vida <= 0) { matar(o); return; } if (o.t <= 0) { o.t = 1.4; o.x = Math.max(30, Math.min(1220, o.x + rnd(-160, 160))); o.y = Math.max(90, Math.min(660, o.y + rnd(-120, 120))); o.el.style.left = o.x + 'px'; o.el.style.top = o.y + 'px'; } });
+}
+
+/* ================= NOCHEBUENA ================= */
+function final() {
+  $('#fin').classList.add('on'); sfx('dia');
+  const aprend = MEJ.filter(m => L(m.id)).map(m => m.tag).concat(['Ordenar', 'Búsqueda', 'Paquetes y routers', 'Binario', 'Phishing', 'Contraseñas', 'Cuello de botella']);
+  $('#finTx').innerHTML = `<h1>¡Feliz Navidad!</h1><p>El taller de Papá Noel entregó <b style="color:#ffd166">${fmt(G.ent)}</b> regalos en todo el mundo.</p><p style="font-size:18px;color:#c7d3f5">Hiciste ${fmt(G.clics)} clics y jugaste ${Math.round(G.t / 60)} minutos. Esto es lo que aprendiste:</p><div class="chips">${aprend.map(a => `<span>${a}</span>`).join('')}</div><div style="margin-top:20px"><button class="btn" id="seguir">Seguir jugando en el taller</button></div><p style="font-size:16px;color:#9fb3e8;margin-top:10px">Hacé clic en el cielo para tirar fuegos artificiales</p>`;
+  $('#seguir').addEventListener('click', e => { e.stopPropagation(); $('#fin').classList.remove('on'); });
+  const im = sv => { const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" ')); return i; }, imTri = im(SV.trineo()), imReno = im(SV.reno());
+  const cv = $('#finCv'), x = cv.getContext('2d'); let part = [], fu = [], t = 0, ult = performance.now();
+  const cielo = Array.from({ length: 100 }, () => [Math.random() * W, Math.random() * H, Math.random() * 2 + .5]);
+  const lanza = (tx, ty) => { if (fu.length < 6) fu.push({ x: tx, y: H, tx, ty, c: pick(['#ffd166', '#ff5d6c', '#7cf29c', '#4cc9f0', '#fff']) }); };
+  $('#fin').onpointerdown = e => { const p = pt(e); lanza(p.x, Math.min(p.y, 500)); };
+  for (let i = 0; i < 5; i++) setTimeout(() => lanza(rnd(100, 1180), rnd(100, 380)), i * 400);
+  (function dib() {
+    if (!$('#fin').classList.contains('on')) return; const now = performance.now(), dt = Math.min(.05, (now - ult) / 1000); ult = now; t += dt;
+    x.clearRect(0, 0, W, H); cielo.forEach(s => { x.globalAlpha = .4 + .4 * Math.sin(t * 2 + s[0]); x.fillStyle = '#fff'; x.fillRect(s[0], s[1], s[2], s[2]); }); x.globalAlpha = 1;
+    const sx = (t * 140) % (W + 500) - 300, sy = 540 + Math.sin(t) * 20; x.drawImage(imTri, sx - 60, sy - 60, 120, 120); for (let k = 0; k < 3; k++) x.drawImage(imReno, sx + 60 + k * 62, sy - 52 + Math.sin(t * 6 + k) * 5, 62, 62);
+    fu.forEach(f => { f.y += (f.ty - f.y) * Math.min(1, dt * 3); x.fillStyle = '#fff'; x.beginPath(); x.arc(f.x, f.y, 3, 0, 7); x.fill(); if (Math.abs(f.y - f.ty) < 8) { f.b = 1; sfx('fuego'); for (let i = 0; i < 44; i++) { const a = i / 44 * 7, v = rnd(130, 250); part.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, v: 1.4, c: f.c }); } } }); fu = fu.filter(f => !f.b);
+    part.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985; p.vy = p.vy * .985 + 90 * dt; p.v -= dt; x.globalAlpha = Math.max(0, p.v / 1.4); x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, 3, 0, 7); x.fill(); }); x.globalAlpha = 1; part = part.filter(p => p.v > 0);
+    if (Math.random() < dt * .6) lanza(rnd(100, 1180), rnd(100, 380));
+    requestAnimationFrame(dib);
+  })();
+  try { if (window.portalIdea) window.portalIdea('fin'); } catch (e) { }
+}
+
+$('#reset').addEventListener('click', () => {
+  modal(`<h2>${SV.chispa()}¿Empezar de nuevo?</h2><p>Se borra todo lo que hiciste en esta compu y el taller vuelve al 21 de diciembre.</p><div class="fila"><button class="btn" id="si">Sí, empezar de nuevo</button><button class="btn gris" id="no">No</button></div>`);
+  $('#si').addEventListener('click', () => { G = Object.assign(NUEVO(), { mus: G.mus, sfx: G.sfx }); guardar(); location.reload(); });
+  $('#no').addEventListener('click', cerrar);
+});
+
+/* ================= ARRANQUE ================= */
+tiendaHTML(); pintarAyud(); pintar();
+if (G.t < 1) modal(`<h2>${SV.chispa()}¡Hola! Soy Chispa</h2><span class="etq">Navidad.exe</span><p>Soy la duende informática del Polo Norte. Este año Papá Noel puso <b>computadoras</b> en el taller y necesito alguien que lo haga andar.</p><p><b>1.</b> Hacé clic en el regalo grande para <b>fabricar</b> (o apretá Espacio).<br><b>2.</b> Los regalos esperan en el <b>depósito</b> (la memoria).<br><b>3.</b> El <b>trineo</b> los lleva por la red a las casas y te da <b>estrellas</b>.<br><b>4.</b> Con las estrellas comprás <b>mejoras</b>. Cada una es un secreto de las compus.</p><p>Tenemos 4 días para entregar <b>250.000 regalos</b> antes de Nochebuena. ¡Vamos!</p><button class="btn" id="ok">¡Empezar!</button>`), $('#ok').addEventListener('click', () => { sfx('boton'); cerrar(); });
+else if (G.fin && G.ent >= DIAS[3].meta) { /* ya terminó: modo libre */ }
+else if (G.ent >= DIAS[G.dia].meta) { finDia = true; terminarDia(); }
+requestAnimationFrame(paso);
+</script>
+<script src="/volver.js" data-pos="bl"></script>
+<script src="/idea.js"></script>
+</body>
+</html>

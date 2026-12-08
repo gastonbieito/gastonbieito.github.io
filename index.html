@@ -442,6 +442,7 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
 <script src="cine-datos.js"></script>
 <script src="cine.js"></script>
 <script src="casillero.js"></script>
+<script src="carta.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1041,6 +1042,7 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
     showIdeas(!k && !c);
     document.getElementById('cambiarCole').hidden = !!(k || c) || !miColegio();
     pop();
+    if (window.cartaDespedida) cartaDespedida(c ? c.id : (miColegio() || {}).id, k ? k.id : ''); // carta de despedida del MTA (carta.js)
   }
   // Atajos de teclado: "/" busca; en una clase, 1 a 9 abren cada juego; Escape vuelve atrás.
   document.addEventListener('keydown', function (e) {
@@ -1095,5 +1097,6 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
 <script src="musica.js"></script>
 <script src="bit-datos.js"></script>
 <script src="deco.js"></script>
+<script src="giro.js"></script>
 </body>
 </html>

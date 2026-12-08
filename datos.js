@@ -51,6 +51,13 @@ window.JUEGOS = {
      "color": "#ffc93c",
      "juegos": [
       {
+       "slug": "navidad-magica",
+       "titulo": "La Navidad mágica",
+       "desc": "Abrí las 8 ventanitas y prepará la Nochebuena.",
+       "href": "j/navidad-magica/",
+       "nuevo": "2026-12-08"
+      },
+      {
        "slug": "zombis-recreo",
        "titulo": "Zombis en el recreo",
        "desc": "Corré, juntá monedas y zafate de los zombis.",
@@ -107,6 +114,13 @@ window.JUEGOS = {
      "detalle": "Martes y miércoles",
      "color": "#4fc3f7",
      "juegos": [
+      {
+       "slug": "navidad-exe",
+       "titulo": "Navidad.exe",
+       "desc": "Hacé andar el taller de Papá Noel: memoria, red y procesador.",
+       "href": "j/navidad-exe/",
+       "nuevo": "2026-12-08"
+      },
       {
        "slug": "cazafotos",
        "titulo": "Cazafotos",
