@@ -31,7 +31,7 @@
   }
   function grados() {
     if (!clase) return [];
-    var g = []; (clase.nombre + ' ' + (clase.detalle || '')).replace(/Inicial|\d\.º/g, function (m) { if (g.indexOf(m) < 0) g.push(m); return m; });
+    var g = []; (clase.nombre + ' ' + (clase.detalle || '') + ' ' + (clase.grados || '')).replace(/Inicial|\d\.º/g, function (m) { if (g.indexOf(m) < 0) g.push(m); return m; });
     return g;
   }
 

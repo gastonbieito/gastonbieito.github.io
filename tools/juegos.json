@@ -11,7 +11,7 @@
     {
       "id": "scjm", "nombre": "SCJM", "lugar": "Rosario", "color": "#2a5fc4",
       "clases": [
-        { "id": "inicial", "nombre": "Inicial", "detalle": "Inicial, 1.º y 2.º", "color": "#ffc93c", "juegos": [
+        { "id": "inicial", "nombre": "Multigrado", "detalle": "Lunes y martes", "grados": "Inicial, 1.º y 2.º", "color": "#ffc93c", "juegos": [
           { "slug": "navidad-magica", "titulo": "La Navidad mágica", "desc": "Abrí las 8 ventanitas y prepará la Nochebuena.", "src": "2026-12-08_Rosario_Inicial_1_2_La_Navidad_Magica/La_Navidad_Magica.html", "nuevo": "2026-12-08" },
           { "slug": "zombis-recreo", "titulo": "Zombis en el recreo", "desc": "Corré, juntá monedas y zafate de los zombis.", "src": "2026-12-07_Rosario_Inicial_1_2_Zombis_En_El_Recreo/Zombis_En_El_Recreo.html", "nuevo": "2026-12-07" },
           { "slug": "pesca-teclas", "titulo": "Pesca de teclas", "desc": "Tirá la caña y pescá letras, números y palabras.", "src": "2026-11-30_Rosario_Inicial_1_2_Pesca_De_Teclas/Pesca_De_Teclas.html", "nuevo": "2026-11-30" },

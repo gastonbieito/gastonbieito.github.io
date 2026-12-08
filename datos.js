@@ -46,8 +46,9 @@ window.JUEGOS = {
    "clases": [
     {
      "id": "inicial",
-     "nombre": "Inicial",
-     "detalle": "Inicial, 1.º y 2.º",
+     "nombre": "Multigrado",
+     "detalle": "Lunes y martes",
+     "grados": "Inicial, 1.º y 2.º",
      "color": "#ffc93c",
      "juegos": [
       {
