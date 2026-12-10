@@ -116,6 +116,14 @@ window.JUEGOS = {
      "color": "#4fc3f7",
      "juegos": [
       {
+       "slug": "pasaporte-plaza",
+       "titulo": "Pasaporte Plaza",
+       "desc": "Salida de foto a la plaza: retos, sellos y tu recuerdo.",
+       "href": "j/pasaporte-plaza/",
+       "nuevo": "2026-12-11",
+       "celu": true
+      },
+      {
        "slug": "navidad-exe",
        "titulo": "Navidad.exe",
        "desc": "Hacé andar el taller de Papá Noel: memoria, red y procesador.",
@@ -201,6 +209,14 @@ window.JUEGOS = {
      "detalle": "Lunes y jueves",
      "color": "#9b7bff",
      "juegos": [
+      {
+       "slug": "bitacora-parque",
+       "titulo": "Bitácora del Parque",
+       "desc": "Salida de foto al parque: planos, ángulos, cine y tu recuerdo.",
+       "href": "j/bitacora-parque/",
+       "nuevo": "2026-12-11",
+       "celu": true
+      },
       {
        "slug": "futbol-byte",
        "titulo": "Fútbol Byte",
