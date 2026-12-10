@@ -22,7 +22,7 @@
           { "slug": "teclado-magico", "titulo": "Teclado mágico", "desc": "Cada tecla trae un animal.", "src": "2026-11-06_Jornada_Integracion_Stand_Informatica/Teclado_Magico.html" }
         ] },
         { "id": "345", "nombre": "3.º, 4.º y 5.º", "detalle": "Martes y miércoles", "color": "#4fc3f7", "juegos": [
-          { "slug": "pasaporte-plaza", "celu": true, "titulo": "Pasaporte Plaza", "desc": "Salida de foto a la plaza: retos, sellos y tu recuerdo.", "src": "2026-12-11_Rosario_345_Pasaporte_Plaza/Pasaporte_Plaza.html", "nuevo": "2026-12-11" },
+          { "slug": "pasaporte-plaza", "celu": true, "abre": "2026-12-11T10:00:00-03:00", "titulo": "Pasaporte Plaza", "desc": "Salida de foto a la plaza: retos, sellos y tu recuerdo.", "src": "2026-12-11_Rosario_345_Pasaporte_Plaza/Pasaporte_Plaza.html", "nuevo": "2026-12-11" },
           { "slug": "navidad-exe", "titulo": "Navidad.exe", "desc": "Hacé andar el taller de Papá Noel: memoria, red y procesador.", "src": "2026-12-08_Rosario_345_Navidad_Exe/Navidad_Exe.html", "nuevo": "2026-12-08" },
           { "slug": "cazafotos", "celu": true, "titulo": "Cazafotos", "desc": "Salí a cazar fotos con el celu y dales vida.", "src": "2026-12-04_Rosario_345_Cazafotos/Cazafotos.html", "nuevo": "2026-12-03" },
           { "slug": "cartero-chismoso-345", "titulo": "El cartero chismoso", "desc": "Sala de escape: descifrá los códigos de Polilla.", "src": "2026-11-30_Rosario_6_El_Cartero_Chismoso/El_Cartero_Chismoso.html", "nuevo": "2026-11-30" },
@@ -36,7 +36,7 @@
           { "slug": "atrapados", "titulo": "Atrapados en la compu", "desc": "Sala de escape con Polilla.", "src": "Polilla/Polilla.html" }
         ] },
         { "id": "6", "nombre": "6.º", "detalle": "Lunes y jueves", "color": "#9b7bff", "juegos": [
-          { "slug": "bitacora-parque", "celu": true, "titulo": "Bitácora del Parque", "desc": "Salida de foto al parque: planos, ángulos, cine y tu recuerdo.", "src": "2026-12-11_Rosario_6_Bitacora_Del_Parque/Bitacora_Del_Parque.html", "nuevo": "2026-12-11" },
+          { "slug": "bitacora-parque", "celu": true, "abre": "2026-12-11T11:00:00-03:00", "titulo": "Bitácora del Parque", "desc": "Salida de foto al parque: planos, ángulos, cine y tu recuerdo.", "src": "2026-12-11_Rosario_6_Bitacora_Del_Parque/Bitacora_Del_Parque.html", "nuevo": "2026-12-11" },
           { "slug": "futbol-byte", "titulo": "Fútbol Byte", "desc": "Fútbol con poderes y preguntas de informática.", "src": "2026-12-07_Rosario_6_Futbol_Byte/Futbol_Byte.html", "nuevo": "2026-12-07" },
           { "slug": "cuarto-oscuro", "celu": true, "titulo": "Cuarto oscuro", "desc": "Retos de fotografía, revelado e historias.", "src": "2026-12-04_Rosario_6_Cuarto_Oscuro/Cuarto_Oscuro.html", "nuevo": "2026-12-03" },
           { "slug": "fabrica-juegos", "titulo": "Fábrica de juegos", "desc": "Creá tu juego y que lo jueguen los demás.", "src": "2026-12-03_Rosario_6_Fabrica_De_Juegos/Fabrica_De_Juegos.html", "nuevo": "2026-12-03" },

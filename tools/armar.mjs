@@ -38,7 +38,7 @@ for (const j of M.minijuegos || []) {
   j.href = `j/${j.slug}/`; juegos.push(j);
 }
 const minijuegos = (M.minijuegos || []).map(({ slug, titulo, desc, href, nuevo }) => ({ slug, titulo, desc, href, nuevo: nuevo || false }));
-const datos = { minijuegos, colegios: M.colegios.map(c => ({ ...c, clases: c.clases.map(k => ({ ...k, juegos: k.juegos.map(({ slug, titulo, desc, href, nuevo, celu }) => ({ slug, titulo, desc, href, nuevo: nuevo || false, ...(celu && { celu }) })) })) })) };
+const datos = { minijuegos, colegios: M.colegios.map(c => ({ ...c, clases: c.clases.map(k => ({ ...k, juegos: k.juegos.map(({ slug, titulo, desc, href, nuevo, celu, abre }) => ({ slug, titulo, desc, href, nuevo: nuevo || false, ...(celu && { celu }), ...(abre && { abre }) })) })) })) };
 fs.writeFileSync(path.join(root, 'datos.js'), '// Generado por tools/armar.mjs a partir de tools/juegos.json\nwindow.JUEGOS = ' + JSON.stringify(datos, null, 1) + ';\n');
 console.log(`${juegos.length} juegos copiados y datos.js generado.`);
 

@@ -90,7 +90,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:36px;background
 .prev{background:var(--card2);border-radius:18px;padding:10px;display:flex;justify-content:center}.prev canvas{width:min(100%,46vh*.8);height:auto;border-radius:8px;box-shadow:0 6px 18px #0003}
 .carrus{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:4px 16px;scrollbar-width:none;flex:none}.carrus::-webkit-scrollbar{display:none}.carrus button{flex:none;min-width:104px;min-height:56px;padding:6px 12px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);box-shadow:inset 0 0 0 2px var(--linea)}.carrus small{font-size:12px;opacity:.7}.carrus .on{background:var(--ac);color:var(--sobre);box-shadow:none}
 .colores{align-items:center}.sw{width:42px;height:42px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 3px #fff8,0 0 0 2px var(--linea)}.sw.on{box-shadow:inset 0 0 0 3px #fff,0 0 0 4px var(--ac)}.colores .pill{margin-left:auto}
-body.adentro #volver-portal,body.con-cam #volver-portal{display:none}
+#volver-portal{display:none!important}.rincon{color:inherit}.lock .rincon{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2;font-size:14px;opacity:.6;text-decoration:none;text-align:center}
 .solocelu{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;font-size:22px;padding:24px}.solocelu h1{font-size:52px;font-family:var(--titulo)}.qr{background:#fff;padding:14px;border-radius:20px;width:min(300px,70vw)}.qr svg{display:block;width:100%}
 .parado{display:none}@media (orientation:landscape) and (min-aspect-ratio:15/10) and (max-height:500px){body:not(.pc):not(.bloq) .parado{display:grid;place-items:center;position:fixed;inset:0;z-index:99;background:var(--fondo);font-size:24px;font-weight:700}}
 /* bloqueo */
@@ -115,7 +115,7 @@ const MASC_PLAZA = `<svg class="masc" viewBox="0 0 64 64" aria-hidden="true"><re
 const APP = {
   clave: 'salidaPlaza', nombre: 'Pasaporte Plaza', acento: '#ff5a36', letra: 'Fredoka', piso: '#d8cdb8',
   abre: Date.parse('2026-12-11T10:00:00-03:00'), cuando: 'Se abre el viernes 11 de diciembre a las 10:00',
-  pistasBloqueo: ['📷 Traé el celu con batería', '🗺️ Hay 9 sellos escondidos en algún lugar…', '🔍 Unas fotos misteriosas te esperan', '🌳 Esta vez la clase no es en el salón', '⏳ Paciencia, fotógrafo/a…'],
+  pistasBloqueo: ['🔒 Acceso restringido hasta la hora de la clase', '📡 Señal detectada: 3.º, 4.º y 5.º', '❓ Nadie sabe qué hay acá adentro…', '🔋 Traé el celu con batería', '⏳ Paciencia…'],
   grados: ['3.º', '4.º', '5.º'], tol: { tercio: .14, centro: .12, roll: 4, hor: 3.5, textura: 9 },
   bajada: 'Salida de fotografía a la plaza Benito Herosa', hola: 'Recorré la plaza, juntá los 9 sellos y armá tu recuerdo.', mascota: MASC_PLAZA,
   palabraSellos: 'Mis sellos', palabraSello: 'sello', tituloMapa: 'La plaza', tituloRecuerdo: 'Salida a la plaza',
@@ -553,6 +553,7 @@ const estrellasDe = id => (st.hecho[id] || 0);
 const totalEst = () => Object.values(st.hecho).reduce((a, b) => a + b, 0);
 const est3 = n => `<span class="est3" aria-label="${n} de 3 estrellas">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}">★</i>`).join('')}</span>`;
 const icoCosa = (k, c = '') => `<svg viewBox="0 0 100 100" class="cosa ${c}" aria-hidden="true">${cosaSVG(k, 50, 0, 100)}</svg>`;
+const RINCON = (() => { let c = ''; try { c = JSON.parse(localStorage.getItem('portalClase') || '""'); } catch (e) { } return '/' + (c ? '#/' + c : ''); })();
 const fechaLarga = t => new Date(t).toLocaleDateString('es-UY', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /* ---------- inicio ---------- */
@@ -568,7 +569,7 @@ P.inicio = () => {
     <p class="cifras"><span>${ic('cam')} ${fotos.length} fotos</span><span>${ic('video')} ${videos.length} videos</span><span>${ic('estrella')} ${totalEst()} estrellas</span></p></section>
   <button class="b grande" data-mapa>${ic('mapa')}${Object.keys(st.hecho).length ? 'Seguir la salida' : '¡Empezar la salida!'}</button>
   <div class="fila"><button class="b sec" data-album>${ic('album')}Mis fotos</button><button class="b sec" data-rec>${ic('estrella')}Mi recuerdo</button></div>
-  <div class="fila chica"><button class="b-txt" data-reglas>${ic('info')}Reglas de la salida</button><button class="b-txt" data-yo>${ic('lapiz')}Mi nombre</button></div>`, {
+  <div class="fila chica"><button class="b-txt" data-reglas>${ic('info')}Reglas de la salida</button><button class="b-txt" data-yo>${ic('lapiz')}Mi nombre</button><a class="b-txt rincon" href="${RINCON}">${ic('atras')}Rincón</a></div>`, {
     '[data-mapa]': () => st.pacto ? ir('mapa') : ir('reglas', 'mapa'), '[data-album]': () => ir('album'), '[data-rec]': () => ir('recuerdo'),
     '[data-reglas]': () => ir('reglas'), '[data-yo]': () => perfil(false), '[data-e]': b => ir('est', b.dataset.e)
   });
@@ -802,7 +803,7 @@ function bloqueo() {
     <p class="lock-sup">Algo se está desbloqueando…</p><h1 class="lock-tit" aria-label="Contenido misterioso"></h1>
     <div class="reloj">${['d', 'h', 'm', 's'].map(k => `<div><b data-k="${k}">00</b><small>${{ d: 'días', h: 'horas', m: 'min', s: 'seg' }[k]}</small></div>`).join('')}</div>
     <div class="carga"><i></i></div><p class="lock-por"></p><p class="lock-pista"></p>
-    <p class="lock-cuando">${APP.cuando}</p></div>`;
+    <p class="lock-cuando">${APP.cuando}</p><a class="rincon" href="${RINCON}">← Volver al Rincón Digital</a></div>`; const tituloReal = document.title; document.title = '▒▒▒ ERR0R ▒▒▒';
   const tit = $('.lock-tit', app), par = (n) => String(n).padStart(2, '0'); let k = 0, hecho = false;
   const tic = () => {
     const ahora = Date.now(), falta = APP.abre - ahora, p = clamp((ahora - ini) / (APP.abre - ini));
@@ -811,9 +812,9 @@ function bloqueo() {
     $('.carga i', app).style.width = p * 100 + '%'; $('.lock-por', app).textContent = `Desbloqueando… ${(p * 100).toFixed(2).replace('.', ',')}%`; $('.aro', app).style.strokeDashoffset = 100 - p * 100;
     if (falta < 60e3) app.firstChild.classList.add('ya-casi');
   };
-  const mezcla = () => { if (hecho) return; const p = clamp((Date.now() - ini) / (APP.abre - ini)), ver = new Set(orden.slice(0, Math.floor(p * .7 * T.length))); tit.textContent = [...T].map((ch, i) => ch === ' ' ? ' ' : ver.has(i) ? ch : SIM[rnd(SIM.length)]).join(''); };
+  const mezcla = () => { if (hecho) return; const p = clamp((Date.now() - ini) / (APP.abre - ini)), falta = APP.abre - Date.now(), ver = new Set(orden.slice(0, falta < 120e3 ? Math.floor((1 - falta / 120e3) * T.length) : 0)); tit.textContent = [...T].map((ch, i) => ch === ' ' ? ' ' : ver.has(i) ? ch : SIM[rnd(SIM.length)]).join(''); };
   const pista = () => { const el = $('.lock-pista', app); if (!el) return; el.classList.remove('in'); setTimeout(() => { el.textContent = pistas[k++ % pistas.length]; el.classList.add('in'); }, 300); };
-  const abrir = () => { clearInterval(i1); clearInterval(i2); clearInterval(i3); const L = app.firstChild; L.classList.add('abierto'); tit.textContent = T; $('.lock-sup', app).textContent = '¡Desbloqueado!'; $('.lock-por', app).textContent = '100%'; $('.carga i', app).style.width = '100%'; $('.aro', app).style.strokeDashoffset = 0; son.sello(); vibrar([60, 40, 160]); setTimeout(() => { document.body.classList.remove('bloq'); arrancar(); }, 2600); };
+  const abrir = () => { clearInterval(i1); clearInterval(i2); clearInterval(i3); const L = app.firstChild; L.classList.add('abierto'); tit.textContent = T; $('.lock-sup', app).textContent = '¡Desbloqueado!'; $('.lock-por', app).textContent = '100%'; $('.carga i', app).style.width = '100%'; $('.aro', app).style.strokeDashoffset = 0; son.sello(); vibrar([60, 40, 160]); setTimeout(() => { document.body.classList.remove('bloq'); document.title = tituloReal; arrancar(); }, 2600); };
   tic(); mezcla(); pista(); const i1 = setInterval(tic, 250), i2 = setInterval(mezcla, 110), i3 = setInterval(pista, 5000);
 }
 

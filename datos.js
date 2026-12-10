@@ -121,7 +121,8 @@ window.JUEGOS = {
        "desc": "Salida de foto a la plaza: retos, sellos y tu recuerdo.",
        "href": "j/pasaporte-plaza/",
        "nuevo": "2026-12-11",
-       "celu": true
+       "celu": true,
+       "abre": "2026-12-11T10:00:00-03:00"
       },
       {
        "slug": "navidad-exe",
@@ -215,7 +216,8 @@ window.JUEGOS = {
        "desc": "Salida de foto al parque: planos, ángulos, cine y tu recuerdo.",
        "href": "j/bitacora-parque/",
        "nuevo": "2026-12-11",
-       "celu": true
+       "celu": true,
+       "abre": "2026-12-11T11:00:00-03:00"
       },
       {
        "slug": "futbol-byte",
