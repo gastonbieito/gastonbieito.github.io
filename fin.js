@@ -18,7 +18,7 @@
   var CLASE = {
     inicial: { e: '🎈', h: '¡Última semana de juegos!', p: 'El <b>martes 15</b> es nuestra última clase de informática. ¡Gracias por todas las ideas, Multigrado! (¡La juguetería de Lawl fue idea de ustedes!)' },
     '345': { e: '⭐', h: '¡Qué año, 3.º, 4.º y 5.º!', p: '<b>Miércoles 16</b>: última clase de informática · <b>Viernes 18</b>: última de fotografía. Aprovechen los juegos que más les gustaron.' },
-    '6': { e: '🎓', h: 'Egresados 2026', p: 'Se termina la escuela y empieza el liceo. Gracias por este viaje.', fila: [['Lun 14', 'El último vuelo ✈', '11:00'], ['Jue 17', 'Clase libre 🎟', 'el premio'], ['Vie 18', 'Última de fotografía 📸', 'cierre']] }
+    '6': { e: '🎓', h: 'Egresados 2026', p: 'Se termina el colegio y empieza el liceo. Gracias por este viaje.', fila: [['Lun 14', 'El último vuelo ✈', '11:00'], ['Jue 17', 'Sorpresa 🎁', 'se revela el lunes', 'Clase libre 🎟', '¡ganada!'], ['Vie 18', 'Última de fotografía 📸', 'cierre']] }
   };
   function colegio() { try { return JSON.parse(localStorage.getItem('portalMiColegio') || '""'); } catch (e) { return ''; } }
 
@@ -56,7 +56,9 @@
     '.finK.egre::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.7) 0 1px,transparent 2px) 0 0/90px 70px,radial-gradient(circle at 60% 60%,rgba(255,230,160,.6) 0 1px,transparent 2px) 0 0/130px 90px}' +
     '.finK.egre .cab{position:relative;display:flex;align-items:center;gap:16px}' +
     '.finK.egre .e{font-size:58px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}' +
-    '.finK.egre h3{font:400 44px/1 Georgia,"Times New Roman",serif;background:linear-gradient(100deg,#c8902c,#ffe39a 40%,#d9a441 60%,#fff2c0);-webkit-background-clip:text;background-clip:text;color:transparent}' +
+    '.finK.egre h3{font:400 44px/1.25 Georgia,"Times New Roman",serif;padding-bottom:4px;background:linear-gradient(100deg,#c8902c 0%,#ffe39a 18%,#d9a441 30%,#c8902c 42%,#fff8dc 50%,#c8902c 58%,#d9a441 70%,#ffe39a 82%,#c8902c 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:egreBrillo 5s linear infinite;filter:drop-shadow(0 0 10px rgba(255,214,120,.35))}' +
+    '@keyframes egreBrillo{from{background-position:100% 0}to{background-position:-150% 0}}' +
+    '@media (prefers-reduced-motion:reduce){.finK.egre h3{animation:none}}' +
     '.finK.egre p{color:#d9d2ff}' +
     '.finK.egre .fila{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}' +
     '.finK.egre .fila div{border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,227,154,.25);font-weight:800}' +
@@ -92,7 +94,7 @@
     if (id === '6') {
       el.className = 'finK egre';
       el.innerHTML = '<div class="cab"><span class="e">' + C.e + '</span><div><h3>' + C.h + '</h3><p>' + C.p + '</p></div></div><div class="fila">' +
-        C.fila.map(function (f) { return '<div' + (+f[0].slice(4) === d ? ' class="hoy"' : '') + '><small>' + f[0] + (+f[0].slice(4) === d ? ' · hoy' : '') + '</small>' + f[1] + '<span>' + f[2] + '</span></div>'; }).join('') + '</div>';
+        C.fila.map(function (f) { return '<div' + (+f[0].slice(4) === d ? ' class="hoy"' : '') + '><small>' + f[0] + (+f[0].slice(4) === d ? ' · hoy' : '') + '</small>' + (f[3] && ahora() >= new Date(2026, 11, 14, 12, 0) ? f[3] + '<span>' + f[4] : f[1] + '<span>' + f[2]) + '</span></div>'; }).join('') + '</div>';
     } else { el.className = 'finK'; el.style.setProperty('--kc', color); el.innerHTML = '<span class="e">' + C.e + '</span><div><h3>' + C.h + '</h3><p>' + C.p + '</p></div>'; }
     return el;
   }
