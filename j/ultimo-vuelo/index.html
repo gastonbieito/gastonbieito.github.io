@@ -86,7 +86,7 @@ label{display:block;text-align:left;font-weight:900;font-size:16px;margin:7px 0 
     <p style="color:#fff;max-width:720px;font-size:22px;text-shadow:0 2px 10px rgba(0,0,0,.3)">Doblá tu avión de papel y volá por todo lo que vivimos este año en informática.<br>Sin apuro. Sin perder. Solo volar.</p>
     <div id="colores" class="favs" style="margin:14px 0 22px"></div>
     <button class="btn" id="bVolar">✈ Despegar</button>
-    <p style="color:#ffe9d6;font-size:16px;margin-top:18px">Mové el mouse (o ↑ ↓) para volar · Pasá por los globos para abrir cada recuerdo</p>
+    <p style="color:#fff;font-size:16px;margin-top:18px;font-weight:700;text-shadow:0 1px 6px rgba(60,30,80,.7)">Mové el mouse (o ↑ ↓) para volar · Pasá por los globos para abrir cada recuerdo</p>
   </div>
 
   <div class="ui" id="carta" hidden></div>
@@ -96,6 +96,9 @@ label{display:block;text-align:left;font-weight:900;font-size:16px;margin:7px 0 
 (function () {
 'use strict';
 var cv = document.getElementById('cv'), g = cv.getContext('2d'), W = 1280, H = 720;
+// nitidez: dibuja a la resolución real de la pantalla
+var R = Math.min(3, Math.max(1, Math.max(screen.width / W, screen.height / H) * (window.devicePixelRatio || 1)));
+cv.width = Math.round(W * R); cv.height = Math.round(H * R); cv.style.width = W + "px"; cv.style.height = H + "px";
 var $ = function (id) { return document.getElementById(id); };
 var Q = new URLSearchParams(location.search);
 function fit() { var s = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = 'translate(-50%,-50%) scale(' + s + ')'; }
@@ -240,6 +243,7 @@ function pintaLinternas(dt) {
 }
 function loop(ts) {
   var dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; T += dt;
+  g.setTransform(R, 0, 0, R, 0, 0);
   fondo(dt);
   if (modo === 'vuelo') {
     update(dt);
