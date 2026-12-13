@@ -10,7 +10,7 @@ html,body{margin:0;height:100%;background:#0b0a1d;overflow:hidden;font-family:Nu
 canvas{display:block;width:1280px;height:720px}
 .ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .ui[hidden]{display:none}
-.vel{background:rgba(255,250,240,.94);border-radius:30px;padding:20px 34px;max-height:690px;box-sizing:border-box;box-shadow:0 30px 80px rgba(20,10,40,.45);max-width:860px;animation:sube .5s cubic-bezier(.2,.9,.3,1.2)}
+.vel{background:rgba(255,250,240,.94);border-radius:30px;padding:18px 32px;max-height:696px;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;box-shadow:0 30px 80px rgba(20,10,40,.45);max-width:860px;animation:sube .5s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes sube{from{transform:translateY(30px) scale(.96);opacity:0}}
 h1{margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:64px;color:#fff;text-shadow:0 4px 30px rgba(255,160,120,.6)}
 h1 i{display:block;font-size:22px;letter-spacing:8px;font-style:normal;font-family:Nunito,'Segoe UI',sans-serif;font-weight:800;color:#ffd9a8;text-transform:uppercase;margin-bottom:10px}
@@ -28,24 +28,24 @@ p{font-size:20px;line-height:1.4;margin:8px 0}
 .chip{display:inline-block;font:800 14px Nunito,'Segoe UI',sans-serif;letter-spacing:2px;text-transform:uppercase;color:#a26bd6;margin-bottom:4px}
 .liceo{background:linear-gradient(135deg,#fff3d6,#ffe3ec);border-radius:18px;padding:12px 18px;font-size:19px;text-align:left;margin:10px 0 16px}
 .liceo b{color:#d0566f}
-.mochi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
-.it{background:#fff;border:3px solid #e3d6f7;border-radius:18px;padding:12px 10px;font:800 16px Nunito,'Segoe UI',sans-serif;color:#3a2250;cursor:pointer;min-height:92px;transition:all .2s}
-.it span{display:block;font-size:34px}
+.mochi{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:10px 0}
+.it{background:#fff;border:3px solid #e3d6f7;border-radius:18px;padding:7px 8px;font:800 15px Nunito,'Segoe UI',sans-serif;color:#3a2250;cursor:pointer;min-height:70px;transition:all .2s}
+.it span{display:block;font-size:28px}
 .it:hover{border-color:#ff9a76;transform:translateY(-3px)}
 .it.en{opacity:.25;transform:scale(.9);pointer-events:none}
 .it.tr{animation:nono .4s}
 @keyframes nono{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .bolsa{display:flex;align-items:center;gap:16px;justify-content:center;font-size:20px;font-weight:800}
-.bolsa .m{font-size:60px;transition:transform .2s}
-.dice{min-height:56px;font-size:18px;margin:6px 0 0;color:#5a3a7a}
-textarea,input[type=text]{width:100%;box-sizing:border-box;border:3px solid #e3d6f7;border-radius:16px;padding:10px 14px;font:700 19px Nunito,'Segoe UI',sans-serif;color:#3a2250;resize:none;background:#fff}
+.bolsa .m{font-size:44px;transition:transform .2s}
+.dice{min-height:48px;font-size:17px;margin:4px 0 0;color:#5a3a7a}
+textarea,input[type=text]{width:100%;box-sizing:border-box;border:3px solid #e3d6f7;border-radius:16px;padding:7px 12px;font:700 18px Nunito,'Segoe UI',sans-serif;color:#3a2250;resize:none;background:#fff}
 textarea:focus,input:focus{outline:none;border-color:#ff9a76}
-label{display:block;text-align:left;font-weight:900;font-size:17px;margin:10px 0 4px;color:#6a3d8f}
+label{display:block;text-align:left;font-weight:900;font-size:16px;margin:7px 0 3px;color:#6a3d8f}
 .favs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
-.fav{font-size:30px;width:56px;height:56px;border-radius:16px;border:3px solid #e3d6f7;background:#fff;cursor:pointer}
+.fav{font-size:26px;width:50px;height:50px;border-radius:16px;border:3px solid #e3d6f7;background:#fff;cursor:pointer}
 .fav.on{border-color:#ff6f91;background:#ffe3ec;transform:scale(1.1)}
 .pase{position:relative;width:560px;height:220px;border-radius:24px;background:linear-gradient(120deg,#c8902c,#ffe39a 30%,#d9a441 50%,#fff2c0 70%,#c8902c);background-size:200% 100%;animation:brilla 3s linear infinite;color:#4a2e08;display:flex;align-items:center;gap:24px;padding:0 34px;box-sizing:border-box;box-shadow:0 20px 50px rgba(200,144,44,.5);text-align:left}
-.pase::before,.pase::after{content:'';position:absolute;top:50%;width:40px;height:40px;border-radius:50%;background:#0b0a1d;transform:translateY(-50%)}
+.pase::before,.pase::after{content:'';position:absolute;top:50%;width:40px;height:40px;border-radius:50%;background:#33265e;transform:translateY(-50%)}
 .pase::before{left:-20px}.pase::after{right:-20px}
 .pase .gr{font-size:80px}
 .pase b{display:block;font:900 34px Nunito,'Segoe UI',sans-serif}
@@ -285,26 +285,26 @@ function abrir(i) {
 function mezclar(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function mochila() {
   pausa = true; cieloObj = .8; var dentro = 0, buenos = MOCHI.filter(function (m) { return m.ok; }).length;
-  pinta('carta', '<div class="vel" style="width:900px"><div class="chip">Antes de aterrizar</div><h2>🎒 La mochila para el liceo</h2><p>Elegí lo que te llevás de la compu al liceo. Ojo: hay cosas que <b>no</b> entran.</p><div class="mochi">' +
+  pinta('carta', '<div class="vel" style="width:900px"><div class="chip">Antes de aterrizar</div><h2 style="font-size:34px">🎒 La mochila para el liceo</h2><p style="font-size:18px;margin:2px 0">Elegí lo que te llevás de la compu al liceo. Ojo: hay cosas que <b>no</b> entran.</p><div class="mochi">' +
     mezclar(MOCHI.map(function (m, i) { return i; })).map(function (i) { var m = MOCHI[i]; return '<button class="it" data-i="' + i + '"><span>' + m.e + '</span>' + m.t + '</button>'; }).join('') +
     '</div><div class="bolsa"><span class="m" id="mm">🎒</span><span id="mc">0 de ' + buenos + '</span></div><div class="dice" id="md">Tocá una tarjeta.</div><div id="mfin"></div></div>');
   $('carta').querySelector('.mochi').onclick = function (e) {
     var b = e.target.closest('.it'); if (!b) return; var m = MOCHI[+b.dataset.i];
     if (m.ok) { b.classList.add('en'); dentro++; sfxBien(); $('md').innerHTML = '✅ <b>' + m.t + ':</b> ' + m.ok; $('mm').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 300 }); $('mc').textContent = dentro + ' de ' + buenos; }
     else { b.classList.remove('tr'); void b.offsetWidth; b.classList.add('tr'); sfxSuave(); $('md').innerHTML = '🚫 <b>Eso no entra:</b> ' + m.mal; }
-    if (dentro === buenos && !$('mfin').innerHTML) $('mfin').innerHTML = '<button class="btn" id="bCarta" style="margin-top:12px">¡Mochila lista! Aterrizar ✈</button>';
+    if (dentro === buenos && !$('mfin').innerHTML) $('mfin').innerHTML = '<button class="btn" id="bCarta" style="margin-top:6px">¡Mochila lista! Aterrizar ✈</button>';
     var bc = $('bCarta'); if (bc) bc.onclick = carta;
   };
 }
 function carta() {
   sfxWhoosh(); cieloObj = 1; var c = S.carta;
-  pinta('carta', '<div class="vel" style="width:820px;text-align:left"><div class="chip">Último paso</div><h2 style="text-align:center">✉ Carta a mi yo del liceo</h2>' +
-    '<p style="text-align:center;font-size:18px">Escribile a quien vas a ser el año que viene. Es tuya: queda en tu postal.</p>' +
-    '<label>Lo que más me gustó de este año fue…</label><textarea id="c1" rows="2" maxlength="140">' + esc(c.a || '') + '</textarea>' +
-    '<label>Algo que aprendí y me quiero llevar…</label><textarea id="c2" rows="2" maxlength="140">' + esc(c.b || '') + '</textarea>' +
+  pinta('carta', '<div class="vel" style="width:820px;text-align:left"><div class="chip">Último paso</div><h2 style="text-align:center;font-size:34px">✉ Carta a mi yo del liceo</h2>' +
+    '<p style="text-align:center;font-size:18px">Escribile a quien vas a ser el año que viene. Es tuya: queda en tu postal y cae en tu casillero 📬</p>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px"><div><label>Lo que más me gustó de este año fue…</label><textarea id="c1" rows="3" maxlength="140">' + esc(c.a || '') + '</textarea></div>' +
+    '<div><label>Algo que aprendí y me quiero llevar…</label><textarea id="c2" rows="3" maxlength="140">' + esc(c.b || '') + '</textarea></div></div>' +
     '<label>Para el liceo te deseo…</label><textarea id="c3" rows="2" maxlength="140">' + esc(c.c || '') + '</textarea>' +
     '<label>Mi juego favorito del año:</label><div class="favs" id="favs">' + REC.map(function (R, i) { return '<button class="fav' + (S.fav === i ? ' on' : '') + '" data-f="' + i + '" title="' + esc(R.t) + '">' + R.e + '</button>'; }).join('') + '</div>' +
-    '<div style="text-align:center;margin-top:14px"><button class="btn" id="bLanzar">Doblar la carta y lanzarla ✈</button></div></div>');
+    '<div style="text-align:center;margin-top:10px"><button class="btn" id="bLanzar">Doblar la carta y lanzarla ✈</button></div></div>');
   $('favs').onclick = function (e) { var b = e.target.closest('[data-f]'); if (!b) return; S.fav = +b.dataset.f; guardar(); sfxSuave(); [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); };
   $('bLanzar').onclick = function () {
     S.carta = { a: $('c1').value.trim(), b: $('c2').value.trim(), c: $('c3').value.trim() }; guardar();
@@ -317,12 +317,31 @@ function final(lanzar) {
   if (lanzar) { cierreAvion = { t: 0 }; sfxWhoosh(); for (var i = 0; i < 30; i++) linternas.push({ x: Math.random() * W, y: H + Math.random() * 300, v: 25 + Math.random() * 30, f: Math.random() * 6 }); }
   setTimeout(function () {
     var nom = apodo(), url = postal();
-    pinta('final', '<div class="vel" style="width:880px;padding:24px 30px"><h2>Tu postal del último vuelo</h2><img src="' + url + '" style="width:100%;max-height:440px;object-fit:contain;border-radius:16px;margin:8px 0 12px;box-shadow:0 8px 24px rgba(0,0,0,.2)">' +
-      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" download="mi-ultimo-vuelo' + (nom ? '-' + nom.replace(/[^\wáéíóúñ]+/gi, '') : '') + '.png" href="' + url + '" style="text-decoration:none">⬇ Guardar mi postal</a><button class="btn sec" id="bProfe">💌 Mensaje para el profe</button><button class="btn sec" id="bPase">Ver mi premio 🎟</button></div><div id="prof"></div></div>');
+    if (lanzar) alCasillero(url, nom);
+    pinta('final', '<div class="vel" style="width:880px;padding:24px 30px"><h2 style="font-size:34px">Tu postal del último vuelo</h2><img id="pimg" src="' + url + '" style="max-width:100%;max-height:420px;transition:max-height .4s;object-fit:contain;border-radius:16px;margin:8px 0 12px;box-shadow:0 8px 24px rgba(0,0,0,.2)">' +
+      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" download="mi-ultimo-vuelo' + (nom ? '-' + nom.replace(/[^\wáéíóúñ]+/gi, '') : '') + '.png" href="' + url + '" style="text-decoration:none">⬇ Guardar mi postal</a><button class="btn sec" id="bProfe">💌 Mensaje para el profe</button><button class="btn sec" id="bPase">Ver mi premio 🎟</button></div><div id="casi" style="font-weight:800;color:#6a3d8f;margin-top:8px;font-size:17px"></div><div id="prof"></div></div>');
+    if (casiMsg) $('casi').innerHTML = casiMsg;
     $('bPase').onclick = pase; $('bProfe').onclick = mensajeProfe;
   }, lanzar ? 3600 : 200);
 }
+// la carta se dobla y cae en Mi casillero del Rincón (IndexedDB rinconCasillero, misma compu, separado por nombre)
+var casiMsg = '';
+function alCasillero(url, nom) {
+  if (!nom) { casiMsg = '📭 Para que tu carta caiga en tu casillero, poné tu nombre en el Rincón Digital y lanzala de nuevo.'; return; }
+  casiMsg = '📬 Doblando tu carta…';
+  try {
+    var bin = atob(url.split(',')[1]), buf = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    var r = indexedDB.open('rinconCasillero', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('archivos', { keyPath: 'id' }); };
+    r.onsuccess = function () { var db = r.result, t = db.transaction('archivos', 'readwrite'), d = nom.trim().toLowerCase();
+      t.objectStore('archivos').put({ id: 'ultimo-vuelo-' + d, dueno: d, nombre: 'Carta a mi yo del liceo.png', tipo: 'image/png', tam: buf.length, fecha: Date.now(), datos: buf.buffer });
+      t.oncomplete = function () { casiMsg = '📬 ¡Tu carta cayó en <b>Mi casillero</b>! La vas a poder abrir el año que viene.'; if ($('casi')) $('casi').innerHTML = casiMsg; db.close(); };
+      t.onerror = function () { casiMsg = ''; if ($('casi')) $('casi').textContent = ''; }; };
+    r.onerror = function () { casiMsg = ''; };
+  } catch (e) { casiMsg = ''; }
+}
 function mensajeProfe() {
+  $('pimg').style.maxHeight = '230px'; $('bProfe').hidden = true;
   $('prof').innerHTML = '<div style="text-align:left;margin-top:12px"><label>Un mensajito para el profe Gastón (le llega con tu nombre y tu avatar):</label><textarea id="pm" rows="2" maxlength="300"></textarea><div style="text-align:center;margin-top:8px"><button class="btn" id="bMandar">Mandar 💌</button> <span id="pmm" style="font-weight:800"></span></div></div>';
   $('bMandar').onclick = function () {
     var t = $('pm').value.trim(); if (!t) return $('pm').focus();
@@ -343,7 +362,7 @@ function creditos() {
   mostrar(null); var nom = apodo(), d = document.createElement('div'); d.id = 'creditos';
   d.innerHTML = '<h3>El último vuelo</h3><small>Informática · 6.º · Colegio del Sagrado Corazón · Rosario · 2026</small>' +
     '<h3>Este año jugamos, creamos y aprendimos con</h3>' + REC.map(function (R) { return '<div>' + R.e + ' ' + R.t + '</div>'; }).join('') + '<div>🔮 …y un montón de ideas que trajeron ustedes</div>' +
-    '<h3>Protagonistas</h3><div>' + (nom ? esc(nom) + ' y ' : '') + 'todo 6.º</div>' +
+    '<h3>Protagonistas</h3>' + ['Alana', 'Bautista', 'Constanza', 'Franco', 'Joaquina', 'Julia', 'Martina', 'Paulina', 'Sházmin', 'Simón', 'Thiago'].map(function (n) { return '<div>' + n + '</div>'; }).join('') + '<div><small>…y todo 6.º</small></div>' +
     '<h3>Lo más importante</h3><div>Que pensaron, se equivocaron, volvieron a probar<br>y se ayudaron entre todos.</div>' +
     '<h3>Para el liceo</h3><div>Lleven la curiosidad.<br>Pregunten siempre.<br>Y no dejen de crear.</div>' +
     '<h3 style="margin-top:80px">Gracias por este año ❤</h3><div>Profe Gastón</div><div style="height:200px"></div>';
