@@ -52,6 +52,13 @@ window.JUEGOS = {
      "color": "#ffc93c",
      "juegos": [
       {
+       "slug": "noches-jugueteria",
+       "titulo": "Las 5 noches de la juguetería",
+       "desc": "Cuidá la juguetería de Lawl: cámaras, puertas y letras.",
+       "href": "j/noches-jugueteria/",
+       "nuevo": "2026-12-14"
+      },
+      {
        "slug": "navidad-magica",
        "titulo": "La Navidad mágica",
        "desc": "Abrí las 8 ventanitas y prepará la Nochebuena.",
@@ -210,6 +217,15 @@ window.JUEGOS = {
      "detalle": "Lunes y jueves",
      "color": "#9b7bff",
      "juegos": [
+      {
+       "slug": "ultimo-vuelo",
+       "titulo": "El último vuelo",
+       "desc": "Volá por todo el año, armá tu mochila para el liceo y ganá tu pase.",
+       "href": "j/ultimo-vuelo/",
+       "nuevo": "2026-12-14",
+       "abre": "2026-12-14T11:00:00-03:00",
+       "sorpresa": "regalo"
+      },
       {
        "slug": "bitacora-parque",
        "titulo": "Bitácora del Parque",

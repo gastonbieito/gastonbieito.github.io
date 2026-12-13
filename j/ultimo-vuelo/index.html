@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El último vuelo · 6.º 2026</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#0b0a1d;overflow:hidden;font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:#2a1a3a;user-select:none;-webkit-user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%);overflow:hidden}
+canvas{display:block;width:1280px;height:720px}
+.ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ui[hidden]{display:none}
+.vel{background:rgba(255,250,240,.94);border-radius:30px;padding:20px 34px;max-height:690px;box-sizing:border-box;box-shadow:0 30px 80px rgba(20,10,40,.45);max-width:860px;animation:sube .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes sube{from{transform:translateY(30px) scale(.96);opacity:0}}
+h1{margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:64px;color:#fff;text-shadow:0 4px 30px rgba(255,160,120,.6)}
+h1 i{display:block;font-size:22px;letter-spacing:8px;font-style:normal;font-family:Nunito,'Segoe UI',sans-serif;font-weight:800;color:#ffd9a8;text-transform:uppercase;margin-bottom:10px}
+h2{margin:0 0 6px;font-family:Georgia,serif;font-weight:400;font-size:40px;color:#3a2250}
+p{font-size:20px;line-height:1.4;margin:8px 0}
+.btn{border:0;cursor:pointer;font:900 22px Nunito,'Segoe UI',sans-serif;padding:14px 32px;border-radius:999px;background:linear-gradient(135deg,#ff9a76,#ff6f91);color:#fff;box-shadow:0 8px 22px rgba(255,111,145,.45);transition:transform .15s}
+.btn:hover{transform:translateY(-2px) scale(1.03)}
+.btn.sec{background:#efe6ff;color:#4b2a7a;box-shadow:none}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.ops{display:grid;gap:10px;margin:16px 0 6px}
+.op{border:3px solid #e3d6f7;background:#fff;border-radius:18px;padding:10px 18px;font:800 20px Nunito,'Segoe UI',sans-serif;color:#3a2250;cursor:pointer;text-align:left;transition:all .15s}
+.op:hover{border-color:#ff9a76;transform:translateX(4px)}
+.op.si{background:#d9f7e3;border-color:#3cc47c}.op.no{background:#ffe3e3;border-color:#ff8a8a}
+.emo{font-size:46px;line-height:1;margin-bottom:6px}
+.chip{display:inline-block;font:800 14px Nunito,'Segoe UI',sans-serif;letter-spacing:2px;text-transform:uppercase;color:#a26bd6;margin-bottom:4px}
+.liceo{background:linear-gradient(135deg,#fff3d6,#ffe3ec);border-radius:18px;padding:12px 18px;font-size:19px;text-align:left;margin:10px 0 16px}
+.liceo b{color:#d0566f}
+.mochi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.it{background:#fff;border:3px solid #e3d6f7;border-radius:18px;padding:12px 10px;font:800 16px Nunito,'Segoe UI',sans-serif;color:#3a2250;cursor:pointer;min-height:92px;transition:all .2s}
+.it span{display:block;font-size:34px}
+.it:hover{border-color:#ff9a76;transform:translateY(-3px)}
+.it.en{opacity:.25;transform:scale(.9);pointer-events:none}
+.it.tr{animation:nono .4s}
+@keyframes nono{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.bolsa{display:flex;align-items:center;gap:16px;justify-content:center;font-size:20px;font-weight:800}
+.bolsa .m{font-size:60px;transition:transform .2s}
+.dice{min-height:56px;font-size:18px;margin:6px 0 0;color:#5a3a7a}
+textarea,input[type=text]{width:100%;box-sizing:border-box;border:3px solid #e3d6f7;border-radius:16px;padding:10px 14px;font:700 19px Nunito,'Segoe UI',sans-serif;color:#3a2250;resize:none;background:#fff}
+textarea:focus,input:focus{outline:none;border-color:#ff9a76}
+label{display:block;text-align:left;font-weight:900;font-size:17px;margin:10px 0 4px;color:#6a3d8f}
+.favs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.fav{font-size:30px;width:56px;height:56px;border-radius:16px;border:3px solid #e3d6f7;background:#fff;cursor:pointer}
+.fav.on{border-color:#ff6f91;background:#ffe3ec;transform:scale(1.1)}
+.pase{position:relative;width:560px;height:220px;border-radius:24px;background:linear-gradient(120deg,#c8902c,#ffe39a 30%,#d9a441 50%,#fff2c0 70%,#c8902c);background-size:200% 100%;animation:brilla 3s linear infinite;color:#4a2e08;display:flex;align-items:center;gap:24px;padding:0 34px;box-sizing:border-box;box-shadow:0 20px 50px rgba(200,144,44,.5);text-align:left}
+.pase::before,.pase::after{content:'';position:absolute;top:50%;width:40px;height:40px;border-radius:50%;background:#0b0a1d;transform:translateY(-50%)}
+.pase::before{left:-20px}.pase::after{right:-20px}
+.pase .gr{font-size:80px}
+.pase b{display:block;font:900 34px Nunito,'Segoe UI',sans-serif}
+@keyframes brilla{to{background-position:-200% 0}}
+#hud{position:absolute;left:24px;top:18px;color:#fff;font:900 22px Nunito,'Segoe UI',sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
+#mute{position:absolute;right:16px;top:14px;z-index:9;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:22px;width:46px;height:46px;border-radius:50%;cursor:pointer}
+#creditos{position:absolute;left:0;right:0;top:100%;color:#fff;text-align:center;font-size:24px;line-height:1.7}
+#creditos h3{font-family:Georgia,serif;font-weight:400;font-size:40px;margin:40px 0 10px;color:#ffd9a8}
+#creditos small{display:block;color:#c9b8ff;font-size:17px}
+.regalo{position:relative;width:240px;height:220px;margin:0 auto 26px}
+.caja{position:absolute;left:20px;right:20px;bottom:0;height:150px;border-radius:14px;background:linear-gradient(135deg,#ff6f91,#c94b7a)}
+.tapa{position:absolute;left:6px;right:6px;top:30px;height:50px;border-radius:12px;background:linear-gradient(135deg,#ff86a3,#d85b88);transition:transform 1s cubic-bezier(.5,-0.4,.4,1.4)}
+.cinta{position:absolute;left:50%;top:30px;bottom:0;width:34px;margin-left:-17px;background:#ffd27a}
+.cinta2{position:absolute;left:20px;right:20px;bottom:56px;height:30px;background:#ffd27a}
+.lazo{position:absolute;left:50%;top:-6px;font-size:70px;transform:translateX(-50%);transition:transform 1s,opacity 1s}
+.regalo.abre .tapa{transform:translateY(-140px) rotate(-25deg)}
+.regalo.abre .lazo{transform:translate(-50%,-200px) rotate(90deg);opacity:0}
+.regalo:not(.abre){animation:late 2.6s ease-in-out infinite}
+@keyframes late{0%,80%,100%{transform:none}84%{transform:rotate(-4deg)}88%{transform:rotate(4deg)}92%{transform:rotate(-2deg)}}
+.cuenta{font:900 64px ui-monospace,Consolas,monospace;color:#fff;letter-spacing:4px;text-shadow:0 0 30px rgba(255,150,180,.6)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1280" height="720"></canvas>
+  <div id="hud" hidden></div>
+  <button id="mute" title="Música">🔊</button>
+
+  <div class="ui" id="bloqueo" hidden>
+    <div class="regalo" id="regalo"><div class="caja"></div><div class="cinta2"></div><div class="tapa"></div><div class="cinta"></div><div class="lazo">🎀</div></div>
+    <div style="color:#ffd9a8;font:800 22px Nunito,'Segoe UI',sans-serif;letter-spacing:4px;text-transform:uppercase">Un regalo para 6.º</div>
+    <div class="cuenta" id="cuenta">--:--:--</div>
+    <div style="color:#c9b8ff;font-size:19px;margin-top:8px">Se abre el lunes 14 a las 11:00</div>
+  </div>
+
+  <div class="ui" id="inicio" hidden>
+    <h1><i>6.º · SCJM · 2026</i>El último vuelo</h1>
+    <p style="color:#fff;max-width:720px;font-size:22px;text-shadow:0 2px 10px rgba(0,0,0,.3)">Doblá tu avión de papel y volá por todo lo que vivimos este año en informática.<br>Sin apuro. Sin perder. Solo volar.</p>
+    <div id="colores" class="favs" style="margin:14px 0 22px"></div>
+    <button class="btn" id="bVolar">✈ Despegar</button>
+    <p style="color:#ffe9d6;font-size:16px;margin-top:18px">Mové el mouse (o ↑ ↓) para volar · Pasá por los globos para abrir cada recuerdo</p>
+  </div>
+
+  <div class="ui" id="carta" hidden></div>
+  <div class="ui" id="final" hidden></div>
+</div>
+<script>
+(function () {
+'use strict';
+var cv = document.getElementById('cv'), g = cv.getContext('2d'), W = 1280, H = 720;
+var $ = function (id) { return document.getElementById(id); };
+var Q = new URLSearchParams(location.search);
+function fit() { var s = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = 'translate(-50%,-50%) scale(' + s + ')'; }
+addEventListener('resize', fit); fit();
+var ABRE = Date.parse('2026-12-14T11:00:00-03:00');
+var SK = 'ultimoVuelo';
+var S = { color: 0, vistos: [], resp: {}, luces: 0, carta: {}, fav: null, termino: false, mute: false };
+try { var sv = JSON.parse(localStorage.getItem(SK) || 'null'); if (sv) for (var k in sv) S[k] = sv[k]; } catch (e) { }
+function guardar() { try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) { } }
+function apodo() { try { return String((JSON.parse(localStorage.getItem('portalPerfil') || 'null') || {}).n || '').trim(); } catch (e) { return ''; } }
+function quienSoy() { try { var p = JSON.parse(localStorage.getItem('portalPerfil') || 'null') || {}, n = String(p.n || '').trim().slice(0, 16); if (!n) return ''; var po = (p.o || {})[p.e] || {}, o = {}; Object.keys(po).forEach(function (k) { if (po[k]) o[k] = String(po[k]); }); return ' ⟦de:' + JSON.stringify({ n: n, a: p.e ? { e: p.e, f: p.fondo || 'cielo', o: o } : null }) + '⟧'; } catch (e) { return ''; } }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+/* ---------- los recuerdos del año ---------- */
+var REC = [
+  { id: 'colla', e: '🎨', t: 'Colla y la orden REPETIR', r: '¿Te acordás de Colla pintando paredes enteras con poquitas órdenes?', q: '¿Qué hacía REPETIR?', o: ['Hacía lo mismo varias veces sin escribirlo de nuevo', 'Borraba lo último que hiciste', 'Apagaba al robot'], l: 'A eso se le llama <b>bucle</b>. Lo vas a encontrar en programación… ¡y en los patrones de matemática!' },
+  { id: 'mira', e: '👀', t: 'Colla, el robot que mira', r: 'Después Colla aprendió a mirar lo que tenía adelante.', q: '¿Para qué sirve un sensor?', o: ['Para que la máquina perciba algo: luz, distancia, color', 'Para que la máquina vaya más rápido', 'Para guardar archivos'], l: 'Celulares, autos y puertas automáticas están llenos de <b>sensores</b>. Ahora sabés cómo “sienten” las máquinas.' },
+  { id: 'polilla', e: '🦋', t: 'La venganza de Polilla', r: 'Polilla nos encerró en la compu y hubo que escapar con acertijos.', q: '¿Cuál de estas contraseñas es la más segura?', o: ['Mate.Arroyo+Colla27!', '1234', 'Tu nombre'], l: 'En el liceo vas a tener <b>cuentas nuevas</b>. Una contraseña larga y distinta para cada una, y no se presta.' },
+  { id: 'futuro', e: '🚀', t: 'Yo, en el futuro', r: 'Un día pensamos qué queríamos ser de grandes.', q: '¿Qué te gustaría aprender en el liceo?', o: ['Programar mis propios juegos o apps', 'Diseño, foto, música o video', 'Ciencia, robots y experimentos', 'Todavía no sé… ¡y está bien!'], libre: true, l: 'No hay respuesta mala. <b>El liceo es para descubrir</b> qué te apasiona.' },
+  { id: 'pixel', e: '🔍', t: 'Detective Pixel', r: 'Casos disparatados que se resolvían pensando con lógica.', q: 'Todos los gatos de la casa son negros. Michi es un gato de la casa. Entonces…', o: ['Michi es negro', 'Michi es blanco', 'No se puede saber'], l: 'Pensar <b>paso a paso con pistas</b> te va a servir en todas las materias.' },
+  { id: 'bucle', e: '🔁', t: 'bucle: el algoritmo te conoce', r: 'Descubrimos cómo una app elige qué videos mostrarte.', q: '¿Por qué una app te muestra cada vez más videos parecidos?', o: ['Porque un algoritmo aprende de lo que mirás', 'Por pura casualidad', 'Porque se le terminaron los videos'], l: '<b>Vos tenés el control</b>: buscá cosas nuevas y cortá el bucle cuando quieras.' },
+  { id: 'rumor', e: '📣', t: 'El rumor', r: 'Vimos lo rápido que viaja un mensaje… y cómo se frena.', q: 'Te llega un mensaje rarísimo. ¿Qué hacés antes de reenviarlo?', o: ['Me fijo quién lo dice y si otra fuente lo confirma', 'Lo mando rápido a todos', 'Le agrego algo para que sea más gracioso'], l: 'En el liceo vas a buscar mucha información. <b>Comparar fuentes</b> es un superpoder.' },
+  { id: 'voz', e: '🎙️', t: 'Pensar en voz alta', r: 'Lola te entrevistó y grabamos un podcast.', q: '¿Para qué sirve contar en voz alta cómo pensaste algo?', o: ['Para ordenar las ideas y que otros te entiendan', 'Para terminar más rápido', 'No sirve para nada'], l: 'En los <b>orales y trabajos en equipo</b>, explicar cómo pensaste vale tanto como la respuesta.' },
+  { id: 'cartero', e: '📮', t: 'El cartero chismoso', r: 'La sala de escape del Correo, llena de códigos secretos.', q: 'Cifrado César +1: cada letra se corre un lugar. ¿Qué dice “IPMB”?', o: ['HOLA', 'CHAU', 'GOLA'], l: 'Internet protege tus mensajes con <b>cifrado</b>: la misma idea, pero muchísimo más difícil.' },
+  { id: 'fabrica', e: '🕹️', t: 'Fábrica de juegos', r: '¡Hicimos nuestros propios juegos y los jugaron los demás!', q: '¿Qué necesita sí o sí un juego?', o: ['Un objetivo y reglas', 'Gráficos carísimos', 'Muchos botones'], l: '<b>Crear</b> es mucho mejor que solo mirar. ¡Seguí inventando cosas!' },
+  { id: 'foto', e: '📸', t: 'Cuarto oscuro y la salida al parque', r: 'Fotos, planos, ángulos… y la salida al Parque Durieux.', q: 'Regla de los tercios: ¿dónde conviene poner lo importante?', o: ['Sobre una línea o un cruce de la cuadrícula', 'Siempre pegado al borde', 'Chiquito, bien chiquito'], l: 'Una buena foto <b>cuenta una historia</b>. Seguí mirando el mundo con ojos de fotógrafo/a.' },
+  { id: 'futbol', e: '⚽', t: 'Fútbol Byte', r: 'Partidos con poderes, VAR y preguntas de informática.', q: 'Ordená de menor a mayor:', o: ['KB < MB < GB', 'GB < KB < MB', 'MB < GB < KB'], l: 'Así vas a saber si un archivo <b>entra</b> en el pendrive o en un correo.' }
+];
+var MOCHI = [
+  { e: '🔐', t: 'Contraseñas fuertes que no presto', ok: 'Tus cuentas del liceo, protegidas.' },
+  { e: '📁', t: 'Carpetas con nombres claros', ok: '“Mate_Practico3” se encuentra; “nuevo(2)” no.' },
+  { e: '📧', t: 'Mandar un mail con asunto y adjunto', ok: 'Muchos profes te van a pedir los trabajos por mail o plataforma.' },
+  { e: '🔎', t: 'Buscar bien y comparar 2 fuentes', ok: 'Si dos fuentes serias coinciden, vas mejor.' },
+  { e: '⌨️', t: 'Ctrl+C, Ctrl+V y Ctrl+Z', ok: 'Copiar, pegar y deshacer: los tres mejores amigos.' },
+  { e: '☁️', t: 'Copia de seguridad', ok: 'Si se rompe el pendrive, el trabajo sigue vivo.' },
+  { e: '🙋', t: 'Pedir ayuda cuando algo no sale', ok: 'Preguntar es de inteligentes. Siempre.' },
+  { e: '⏸️', t: 'Pausas de pantalla', ok: 'Ojos, cuerpo y cabeza te lo agradecen.' },
+  { e: '🙈', t: 'Creer todo lo que dice un video', mal: 'Mejor chequear: ¿quién lo dice? ¿hay otra fuente?' },
+  { e: '🔑', t: '“1234” para todas mis cuentas', mal: '¡Es la primera que prueba cualquiera!' },
+  { e: '📤', t: 'Subir fotos de otros sin permiso', mal: 'La imagen de cada uno es suya. Siempre se pregunta.' },
+  { e: '🌙', t: 'Pantalla hasta las 3 de la mañana', mal: 'Dormir bien también es estudiar.' }
+];
+var COLORES = ['#ffffff', '#ffd9a8', '#ffc2d6', '#c9e7ff', '#d7c8ff', '#c8f2d3'];
+
+/* ---------- sonido: piano suave generativo ---------- */
+var AC = null, master, musG, sfxG;
+function au() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = S.mute ? 0 : .8; master.connect(AC.destination); musG = AC.createGain(); musG.gain.value = .5; musG.connect(master); sfxG = AC.createGain(); sfxG.gain.value = .6; sfxG.connect(master); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume(); }
+function nota(f, d, v, type, w, dest) {
+  if (!AC) return; var t = AC.currentTime + (w || 0), o = AC.createOscillator(), gn = AC.createGain();
+  o.type = type || 'triangle'; o.frequency.value = f; gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(v, t + .02); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(gn); gn.connect(dest || musG); o.start(t); o.stop(t + d + .05);
+}
+function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+// Fa maj7 – Mi m7 – Re m7 – Do maj7: nostálgico, como un final de película
+var ACORDES = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]];
+var ESCALA = [72, 74, 76, 79, 81, 84, 86, 88];
+var mus = { on: false, b: 0, id: null };
+function musica(on) {
+  if (mus.id) clearInterval(mus.id); mus.id = null; if (!on) return;
+  mus.id = setInterval(function () {
+    if (!AC) return; var b = mus.b++, ac = ACORDES[(b >> 3) % 4], paso = b % 8;
+    if (paso === 0) { nota(mf(ac[0] - 12), 3.6, .09, 'sine'); ac.forEach(function (m, i) { nota(mf(m), 3.2, .025, 'sine', i * .03); }); }
+    var arp = [0, 2, 1, 3, 2, 1, 3, 2]; if (paso % 2 === 0 || Math.random() < .4) nota(mf(ac[arp[paso]] + 12), 1.6, .045);
+    if (Math.random() < .28) nota(mf(ESCALA[(Math.random() * ESCALA.length) | 0]), 2.2, .03, 'sine');
+  }, 400);
+}
+function chime(i) { var p = [72, 74, 76, 79, 81, 84]; nota(mf(p[i % 6] + 12), 1.2, .08, 'sine', 0, sfxG); nota(mf(p[i % 6] + 24), .6, .02, 'sine', 0, sfxG); }
+function sfxBien() { [76, 79, 84].forEach(function (m, i) { nota(mf(m), .9, .09, 'triangle', i * .09, sfxG); }); }
+function sfxSuave() { nota(mf(64), .5, .06, 'sine', 0, sfxG); }
+function sfxWhoosh() { if (!AC) return; var b = AC.createBuffer(1, AC.sampleRate * .6, AC.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length); var s = AC.createBufferSource(), f = AC.createBiquadFilter(), gn = AC.createGain(); f.type = 'bandpass'; f.frequency.value = 900; gn.gain.value = .25; s.buffer = b; s.connect(f); f.connect(gn); gn.connect(sfxG); s.start(); }
+$('mute').onclick = function () { au(); S.mute = !S.mute; guardar(); if (master) master.gain.value = S.mute ? 0 : .8; this.textContent = S.mute ? '🔇' : '🔊'; };
+$('mute').textContent = S.mute ? '🔇' : '🔊';
+
+/* ---------- mundo ---------- */
+var modo = 'inicio', T = 0, last = 0, scroll = 0;
+var avion = { y: 330, ty: 330, vy: 0 }, estela = [], luces = [], nubes = [], globo = null, linternas = [], estrellas = [];
+var libre = false, cielo = 0, cieloObj = 0, pausa = false;
+for (var i = 0; i < 9; i++) nubes.push({ x: Math.random() * W, y: 40 + Math.random() * 300, s: .6 + Math.random() * .9, v: .25 + Math.random() * .35 });
+for (i = 0; i < 120; i++) estrellas.push({ x: Math.random() * W, y: Math.random() * 460, r: Math.random() * 1.8 + .4, f: Math.random() * 6 });
+function mezcla(a, b, k) { var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); var r = (pa >> 16) + ((pb >> 16) - (pa >> 16)) * k, gg = ((pa >> 8) & 255) + (((pb >> 8) & 255) - ((pa >> 8) & 255)) * k, bb = (pa & 255) + ((pb & 255) - (pa & 255)) * k; return 'rgb(' + (r | 0) + ',' + (gg | 0) + ',' + (bb | 0) + ')'; }
+// tarde → atardecer → anochecer → noche
+var CIELOS = [['#7cc6f2', '#ffe6c2'], ['#ff9f7a', '#ffd98a'], ['#6b4c9a', '#ff8a7a'], ['#0e1238', '#3b2a6e']];
+function colCielo(k) { var i = Math.min(2, Math.floor(k * 3)), f = k * 3 - i; return [mezcla(CIELOS[i][0], CIELOS[i + 1][0], f), mezcla(CIELOS[i][1], CIELOS[i + 1][1], f)]; }
+function colina(base, amp, fr, off, col) { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (var x = 0; x <= W; x += 20) g.lineTo(x, base + Math.sin((x + off) * fr) * amp + Math.sin((x + off) * fr * 2.7) * amp * .35); g.lineTo(W, H); g.fill(); }
+function nube(x, y, s, a) { g.fillStyle = 'rgba(255,255,255,' + a + ')'; g.beginPath(); g.ellipse(x, y, 70 * s, 24 * s, 0, 0, 7); g.ellipse(x - 40 * s, y + 6 * s, 40 * s, 18 * s, 0, 0, 7); g.ellipse(x + 30 * s, y - 14 * s, 44 * s, 26 * s, 0, 0, 7); g.fill(); }
+function fondo(dt) {
+  cielo += (cieloObj - cielo) * Math.min(1, dt * .5);
+  var c = colCielo(cielo), gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, c[0]); gr.addColorStop(.75, c[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  var noche = Math.max(0, (cielo - .55) / .45);
+  if (noche > 0) estrellas.forEach(function (s) { g.globalAlpha = noche * (.5 + .5 * Math.sin(T * 1.5 + s.f)); g.fillStyle = '#fff'; g.fillRect(s.x, s.y, s.r, s.r); }); g.globalAlpha = 1;
+  // sol que baja y luna que sube
+  var sy = 140 + cielo * 520; var sg = g.createRadialGradient(980, sy, 10, 980, sy, 160); sg.addColorStop(0, 'rgba(255,240,200,.95)'); sg.addColorStop(.3, 'rgba(255,200,140,.5)'); sg.addColorStop(1, 'rgba(255,180,120,0)'); g.fillStyle = sg; g.fillRect(800, sy - 170, 360, 340);
+  if (noche > 0) { g.globalAlpha = noche; g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(230, 120, 38, 0, 7); g.fill(); g.globalAlpha = 1; }
+  nubes.forEach(function (n) { n.x -= n.v * 60 * dt * (pausa ? .2 : 1); if (n.x < -160) { n.x = W + 160; n.y = 40 + Math.random() * 300; } nube(n.x, n.y, n.s, .55 - noche * .35); });
+  var off = scroll;
+  colina(560, 40, .004, off * .2, mezcla('#8a7fc0', '#1d1845', cielo));
+  colina(610, 30, .007, off * .45, mezcla('#5f8f7a', '#141133', cielo));
+  colina(660, 22, .011, off * .9, mezcla('#3e6b57', '#0b0a22', cielo));
+  // escuelita a lo lejos
+  var ex = 1400 - ((off * .45) % 2600); if (ex > -200 && ex < W + 100) { g.fillStyle = mezcla('#e9d6b8', '#2a2450', cielo); g.fillRect(ex, 560, 120, 60); g.beginPath(); g.moveTo(ex - 10, 562); g.lineTo(ex + 60, 520); g.lineTo(ex + 130, 562); g.fill(); g.fillStyle = noche > .3 ? '#ffd27a' : mezcla('#7aa4d6', '#3a3470', cielo); for (var w = 0; w < 4; w++) g.fillRect(ex + 12 + w * 27, 578, 14, 14); }
+}
+function pintaAvion(x, y, rot, s, col) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.moveTo(54, 14); g.lineTo(-40, -8); g.lineTo(-30, 30); g.fill();
+  g.fillStyle = col; g.strokeStyle = 'rgba(60,40,80,.35)'; g.lineWidth = 1.5; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(50, 0); g.lineTo(-44, -26); g.lineTo(-24, 0); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = mezcla(col, '#b8a6d9', .3); g.beginPath(); g.moveTo(50, 0); g.lineTo(-24, 0); g.lineTo(-36, 18); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(50, 0); g.lineTo(-30, 6); g.stroke();
+  g.restore();
+}
+function pintaGlobo(G) {
+  var x = G.x, y = G.y + Math.sin(T * 1.6) * 10, R = REC[G.i];
+  g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + 64); g.quadraticCurveTo(x + 10, y + 100, x, y + 130); g.stroke();
+  var gl = g.createRadialGradient(x, y, 10, x, y, 120); gl.addColorStop(0, 'rgba(255,230,180,.55)'); gl.addColorStop(1, 'rgba(255,230,180,0)'); g.fillStyle = gl; g.fillRect(x - 120, y - 120, 240, 240);
+  var bg = g.createRadialGradient(x - 18, y - 22, 6, x, y, 70); bg.addColorStop(0, '#fff'); bg.addColorStop(1, ['#ffb3c7', '#ffd59a', '#bfe3ff', '#d5c4ff'][G.i % 4]); g.fillStyle = bg;
+  g.beginPath(); g.ellipse(x, y, 58, 66, 0, 0, 7); g.fill();
+  g.font = '50px "Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(R.e, x, y + 2); g.textBaseline = 'alphabetic';
+  g.font = '800 18px Nunito,Segoe UI,sans-serif'; g.lineWidth = 5; g.strokeStyle = 'rgba(60,30,90,.55)'; g.strokeText(R.t, x, y + 158); g.fillStyle = '#fff'; g.fillText(R.t, x, y + 158);
+}
+function siguiente() { for (var i = 0; i < REC.length; i++) if (S.vistos.indexOf(REC[i].id) < 0) return i; return -1; }
+var hastaGlobo = 3;
+function update(dt) {
+  if (pausa) dt *= .15;
+  var vel = libre ? 260 : 230; scroll += vel * dt;
+  avion.vy = (avion.ty - avion.y) * 3.2; avion.y += avion.vy * dt; avion.y = Math.max(60, Math.min(600, avion.y));
+  if (teclas.up) avion.ty -= 380 * dt; if (teclas.down) avion.ty += 380 * dt; avion.ty = Math.max(60, Math.min(600, avion.ty));
+  estela.push({ x: 300, y: avion.y }); estela.forEach(function (p) { p.x -= vel * dt; }); estela = estela.filter(function (p) { return p.x > -10; });
+  // luces (recuerdos chiquitos)
+  if (Math.random() < dt * 2.2) luces.push({ x: W + 20, y: 80 + Math.random() * 480, f: Math.random() * 6 });
+  luces.forEach(function (l) { l.x -= vel * dt * .9; if (!l.ok && Math.abs(l.x - 300) < 34 && Math.abs(l.y - avion.y) < 34) { l.ok = 1; S.luces++; chime(S.luces); } });
+  luces = luces.filter(function (l) { return l.x > -20 && !l.ok; });
+  // globos de recuerdos
+  if (!libre) {
+    if (!globo) { hastaGlobo -= dt; var i = siguiente(); if (hastaGlobo <= 0 && i >= 0) globo = { i: i, x: W + 80, y: 170 + Math.random() * 300 }; if (i < 0 && !pausa) { pausa = true; setTimeout(mochila, 1200); } }
+    else { globo.x -= vel * dt * .8; if (Math.abs(globo.x - 300) < 64 && Math.abs(globo.y - avion.y) < 80) { abrir(globo.i); globo = null; hastaGlobo = 7; } else if (globo.x < -100) { globo = null; hastaGlobo = 1.5; } }
+  }
+  if (libre && Math.random() < dt * .8) linternas.push({ x: Math.random() * W, y: H + 20, v: 20 + Math.random() * 30, f: Math.random() * 6 });
+}
+function pintaLinternas(dt) {
+  linternas.forEach(function (l) { l.y -= l.v * dt; var x = l.x + Math.sin(T + l.f) * 12; var gl = g.createRadialGradient(x, l.y, 2, x, l.y, 40); gl.addColorStop(0, 'rgba(255,200,120,.7)'); gl.addColorStop(1, 'rgba(255,160,80,0)'); g.fillStyle = gl; g.fillRect(x - 40, l.y - 40, 80, 80); g.fillStyle = '#ffcf7a'; g.beginPath(); g.moveTo(x - 9, l.y - 12); g.lineTo(x + 9, l.y - 12); g.lineTo(x + 7, l.y + 12); g.lineTo(x - 7, l.y + 12); g.fill(); });
+  linternas = linternas.filter(function (l) { return l.y > -60; });
+}
+function loop(ts) {
+  var dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; T += dt;
+  fondo(dt);
+  if (modo === 'vuelo') {
+    update(dt);
+    luces.forEach(function (l) { var a = .6 + .4 * Math.sin(T * 4 + l.f), gl = g.createRadialGradient(l.x, l.y, 1, l.x, l.y, 18); gl.addColorStop(0, 'rgba(255,250,200,' + a + ')'); gl.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = gl; g.fillRect(l.x - 18, l.y - 18, 36, 36); g.fillStyle = 'rgba(255,255,235,' + a + ')'; g.beginPath(); g.arc(l.x, l.y, 4.5, 0, 7); g.fill(); });
+    if (globo) pintaGlobo(globo);
+    g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 2; g.setLineDash([6, 8]); g.beginPath(); estela.forEach(function (p, i) { if (i) g.lineTo(p.x - 40, p.y + 4); else g.moveTo(p.x - 40, p.y + 4); }); g.stroke(); g.setLineDash([]);
+    pintaAvion(300, avion.y, Math.max(-.4, Math.min(.4, avion.vy / 500)), 1, COLORES[S.color]);
+    $('hud').textContent = libre ? '✦ ' + S.luces + ' luces · vuelo libre' : '✦ ' + S.luces + ' luces · ' + S.vistos.length + '/' + REC.length + ' recuerdos';
+  } else if (modo === 'inicio' || modo === 'bloqueo') {
+    scroll += 40 * dt; pintaAvion(640 + Math.sin(T * .7) * 200, 600 + Math.sin(T * 1.3) * 30, Math.cos(T * .7) * .15, 1.2, COLORES[S.color]);
+  } else if (modo === 'cierre') { scroll += 30 * dt; pintaLinternas(dt); if (Math.random() < dt * 1.5) linternas.push({ x: Math.random() * W, y: H + 20, v: 25 + Math.random() * 30, f: Math.random() * 6 }); if (cierreAvion) { cierreAvion.t += dt; var k = cierreAvion.t / 4; pintaAvion(200 + k * 1200, 520 - k * 500 + Math.sin(k * 9) * 30, -.3, 1.4 - k * .8, COLORES[S.color]); if (k > 1) cierreAvion = null; } }
+  requestAnimationFrame(loop);
+}
+var cierreAvion = null;
+var teclas = {};
+addEventListener('keydown', function (e) { au(); if (e.key === 'ArrowUp' || e.key === 'w') teclas.up = 1; if (e.key === 'ArrowDown' || e.key === 's') teclas.down = 1; });
+addEventListener('keyup', function (e) { if (e.key === 'ArrowUp' || e.key === 'w') teclas.up = 0; if (e.key === 'ArrowDown' || e.key === 's') teclas.down = 0; });
+cv.addEventListener('mousemove', function (e) { var r = cv.getBoundingClientRect(); avion.ty = (e.clientY - r.top) * H / r.height; });
+
+/* ---------- pantallas ---------- */
+function mostrar(id) { ['bloqueo', 'inicio', 'carta', 'final'].forEach(function (x) { $(x).hidden = x !== id; }); }
+function pinta(id, html) { $(id).innerHTML = html; mostrar(id); }
+function inicio() {
+  modo = 'inicio'; mostrar('inicio'); cieloObj = .3;
+  $('colores').innerHTML = COLORES.map(function (c, i) { return '<button class="fav' + (i === S.color ? ' on' : '') + '" data-c="' + i + '" style="background:' + c + '" title="Color del avión"></button>'; }).join('');
+  $('bVolar').textContent = S.vistos.length ? '✈ Seguir volando' : '✈ Despegar';
+}
+$('colores').onclick = function (e) { var b = e.target.closest('[data-c]'); if (!b) return; au(); S.color = +b.dataset.c; guardar(); sfxSuave(); inicio(); };
+$('bVolar').onclick = function () { au(); musica(true); sfxWhoosh(); if (siguiente() < 0 && S.termino) return final(); volar(); };
+function volar() { modo = 'vuelo'; mostrar(null); $('hud').hidden = false; pausa = false; cieloObj = S.vistos.length / REC.length * .78; }
+function abrir(i) {
+  var R = REC[i]; pausa = true; sfxWhoosh();
+  pinta('carta', '<div class="vel" style="width:760px"><div class="emo">' + R.e + '</div><div class="chip">Recuerdo ' + (S.vistos.length + 1) + ' de ' + REC.length + '</div><h2>' + R.t + '</h2><p>' + R.r + '</p><p style="font-weight:900;margin-top:16px">' + R.q + '</p><div class="ops">' +
+    mezclar(R.o.map(function (o, k) { return [o, k]; })).map(function (p) { return '<button class="op" data-k="' + p[1] + '">' + esc(p[0]) + '</button>'; }).join('') + '</div><div id="tras"></div></div>');
+  $('carta').querySelector('.ops').onclick = function (e) {
+    var b = e.target.closest('.op'); if (!b || this.dataset.ya) return; this.dataset.ya = 1; var k = +b.dataset.k;
+    if (R.libre || k === 0) { b.classList.add('si'); sfxBien(); } else { b.classList.add('no'); this.querySelector('[data-k="0"]').classList.add('si'); sfxSuave(); }
+    S.resp[R.id] = R.libre ? R.o[k] : k === 0; if (S.vistos.indexOf(R.id) < 0) S.vistos.push(R.id); guardar();
+    $('tras').innerHTML = '<div class="liceo">🎒 <b>Para el liceo:</b> ' + R.l + '</div><button class="btn" id="bSeguir">Seguir volando ✈</button>';
+    $('bSeguir').onclick = function () { sfxWhoosh(); volar(); cieloObj = S.vistos.length / REC.length * .78; };
+  };
+}
+function mezclar(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function mochila() {
+  pausa = true; cieloObj = .8; var dentro = 0, buenos = MOCHI.filter(function (m) { return m.ok; }).length;
+  pinta('carta', '<div class="vel" style="width:900px"><div class="chip">Antes de aterrizar</div><h2>🎒 La mochila para el liceo</h2><p>Elegí lo que te llevás de la compu al liceo. Ojo: hay cosas que <b>no</b> entran.</p><div class="mochi">' +
+    mezclar(MOCHI.map(function (m, i) { return i; })).map(function (i) { var m = MOCHI[i]; return '<button class="it" data-i="' + i + '"><span>' + m.e + '</span>' + m.t + '</button>'; }).join('') +
+    '</div><div class="bolsa"><span class="m" id="mm">🎒</span><span id="mc">0 de ' + buenos + '</span></div><div class="dice" id="md">Tocá una tarjeta.</div><div id="mfin"></div></div>');
+  $('carta').querySelector('.mochi').onclick = function (e) {
+    var b = e.target.closest('.it'); if (!b) return; var m = MOCHI[+b.dataset.i];
+    if (m.ok) { b.classList.add('en'); dentro++; sfxBien(); $('md').innerHTML = '✅ <b>' + m.t + ':</b> ' + m.ok; $('mm').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 300 }); $('mc').textContent = dentro + ' de ' + buenos; }
+    else { b.classList.remove('tr'); void b.offsetWidth; b.classList.add('tr'); sfxSuave(); $('md').innerHTML = '🚫 <b>Eso no entra:</b> ' + m.mal; }
+    if (dentro === buenos && !$('mfin').innerHTML) $('mfin').innerHTML = '<button class="btn" id="bCarta" style="margin-top:12px">¡Mochila lista! Aterrizar ✈</button>';
+    var bc = $('bCarta'); if (bc) bc.onclick = carta;
+  };
+}
+function carta() {
+  sfxWhoosh(); cieloObj = 1; var c = S.carta;
+  pinta('carta', '<div class="vel" style="width:820px;text-align:left"><div class="chip">Último paso</div><h2 style="text-align:center">✉ Carta a mi yo del liceo</h2>' +
+    '<p style="text-align:center;font-size:18px">Escribile a quien vas a ser el año que viene. Es tuya: queda en tu postal.</p>' +
+    '<label>Lo que más me gustó de este año fue…</label><textarea id="c1" rows="2" maxlength="140">' + esc(c.a || '') + '</textarea>' +
+    '<label>Algo que aprendí y me quiero llevar…</label><textarea id="c2" rows="2" maxlength="140">' + esc(c.b || '') + '</textarea>' +
+    '<label>Para el liceo te deseo…</label><textarea id="c3" rows="2" maxlength="140">' + esc(c.c || '') + '</textarea>' +
+    '<label>Mi juego favorito del año:</label><div class="favs" id="favs">' + REC.map(function (R, i) { return '<button class="fav' + (S.fav === i ? ' on' : '') + '" data-f="' + i + '" title="' + esc(R.t) + '">' + R.e + '</button>'; }).join('') + '</div>' +
+    '<div style="text-align:center;margin-top:14px"><button class="btn" id="bLanzar">Doblar la carta y lanzarla ✈</button></div></div>');
+  $('favs').onclick = function (e) { var b = e.target.closest('[data-f]'); if (!b) return; S.fav = +b.dataset.f; guardar(); sfxSuave(); [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); };
+  $('bLanzar').onclick = function () {
+    S.carta = { a: $('c1').value.trim(), b: $('c2').value.trim(), c: $('c3').value.trim() }; guardar();
+    if (!S.carta.a && !S.carta.b && !S.carta.c) { $('c1').focus(); $('c1').placeholder = 'Escribí al menos una cosita ✏'; return; }
+    S.termino = true; guardar(); final(true);
+  };
+}
+function final(lanzar) {
+  modo = 'cierre'; $('hud').hidden = true; mostrar(null); cieloObj = 1;
+  if (lanzar) { cierreAvion = { t: 0 }; sfxWhoosh(); for (var i = 0; i < 30; i++) linternas.push({ x: Math.random() * W, y: H + Math.random() * 300, v: 25 + Math.random() * 30, f: Math.random() * 6 }); }
+  setTimeout(function () {
+    var nom = apodo(), url = postal();
+    pinta('final', '<div class="vel" style="width:880px;padding:24px 30px"><h2>Tu postal del último vuelo</h2><img src="' + url + '" style="width:100%;max-height:440px;object-fit:contain;border-radius:16px;margin:8px 0 12px;box-shadow:0 8px 24px rgba(0,0,0,.2)">' +
+      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" download="mi-ultimo-vuelo' + (nom ? '-' + nom.replace(/[^\wáéíóúñ]+/gi, '') : '') + '.png" href="' + url + '" style="text-decoration:none">⬇ Guardar mi postal</a><button class="btn sec" id="bProfe">💌 Mensaje para el profe</button><button class="btn sec" id="bPase">Ver mi premio 🎟</button></div><div id="prof"></div></div>');
+    $('bPase').onclick = pase; $('bProfe').onclick = mensajeProfe;
+  }, lanzar ? 3600 : 200);
+}
+function mensajeProfe() {
+  $('prof').innerHTML = '<div style="text-align:left;margin-top:12px"><label>Un mensajito para el profe Gastón (le llega con tu nombre y tu avatar):</label><textarea id="pm" rows="2" maxlength="300"></textarea><div style="text-align:center;margin-top:8px"><button class="btn" id="bMandar">Mandar 💌</button> <span id="pmm" style="font-weight:800"></span></div></div>';
+  $('bMandar').onclick = function () {
+    var t = $('pm').value.trim(); if (!t) return $('pm').focus();
+    var R = window.RINCON; if (!R || !R.form) { $('pmm').textContent = 'Se manda desde el Rincón Digital (abrilo desde el portal).'; return; }
+    var fd = new FormData(), val = { tipo: 'Opinión', clase: 'SCJM 6.º', idea: '[El último vuelo] ' + t + quienSoy() };
+    Object.keys(R.campos).forEach(function (k) { if (R.campos[k]) fd.append('entry.' + R.campos[k], val[k] || ''); });
+    this.disabled = true;
+    fetch('https://docs.google.com/forms/d/e/' + R.form + '/formResponse', { method: 'POST', mode: 'no-cors', body: fd }).then(function () { $('prof').innerHTML = '<p style="font-weight:900;color:#d0566f">💌 ¡Le llegó al profe! Gracias.</p>'; sfxBien(); }, function () { $('bMandar').disabled = false; $('pmm').textContent = 'No se pudo. Probá de nuevo.'; });
+  };
+}
+function pase() {
+  sfxBien(); var nom = apodo();
+  pinta('final', '<div class="pase"><div class="gr">🎟</div><div><small style="font-weight:900;letter-spacing:3px">PASE DORADO · 6.º 2026</small><b>Clase libre</b><div style="font-size:20px;font-weight:800">Jueves 17 de diciembre · Informática</div><div style="font-size:16px;margin-top:4px">' + (nom ? 'A nombre de <b style="display:inline;font-size:16px">' + esc(nom) + '</b> · ' : '') + 'Ganado volando 12 recuerdos</div></div></div>' +
+    '<div style="display:flex;gap:10px;margin-top:30px"><button class="btn" id="bCred">Ver los créditos del año 🎬</button><button class="btn sec" id="bLibre">Volar libre ✈</button></div>');
+  $('bCred').onclick = creditos; $('bLibre').onclick = function () { libre = true; sfxWhoosh(); volar(); cieloObj = 1; };
+}
+function creditos() {
+  mostrar(null); var nom = apodo(), d = document.createElement('div'); d.id = 'creditos';
+  d.innerHTML = '<h3>El último vuelo</h3><small>Informática · 6.º · Colegio del Sagrado Corazón · Rosario · 2026</small>' +
+    '<h3>Este año jugamos, creamos y aprendimos con</h3>' + REC.map(function (R) { return '<div>' + R.e + ' ' + R.t + '</div>'; }).join('') + '<div>🔮 …y un montón de ideas que trajeron ustedes</div>' +
+    '<h3>Protagonistas</h3><div>' + (nom ? esc(nom) + ' y ' : '') + 'todo 6.º</div>' +
+    '<h3>Lo más importante</h3><div>Que pensaron, se equivocaron, volvieron a probar<br>y se ayudaron entre todos.</div>' +
+    '<h3>Para el liceo</h3><div>Lleven la curiosidad.<br>Pregunten siempre.<br>Y no dejen de crear.</div>' +
+    '<h3 style="margin-top:80px">Gracias por este año ❤</h3><div>Profe Gastón</div><div style="height:200px"></div>';
+  $('stage').appendChild(d);
+  var alto = 0; requestAnimationFrame(function () { alto = d.offsetHeight + H; d.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-' + alto + 'px)' }], { duration: 52000, easing: 'linear' }).onfinish = function () { d.remove(); pase(); }; });
+  d.onclick = function () { d.getAnimations().forEach(function (a) { a.finish(); }); };
+}
+function postal() {
+  var c = document.createElement('canvas'); c.width = 1200; c.height = 675; var p = c.getContext('2d'), old = g; g = p;
+  var gr = p.createLinearGradient(0, 0, 0, 675); gr.addColorStop(0, '#2a2060'); gr.addColorStop(.6, '#ff8a7a'); gr.addColorStop(1, '#ffd98a'); p.fillStyle = gr; p.fillRect(0, 0, 1200, 675);
+  for (var i = 0; i < 60; i++) { p.fillStyle = 'rgba(255,255,255,' + (.3 + Math.random() * .6) + ')'; p.fillRect(Math.random() * 1200, Math.random() * 280, 2, 2); }
+  p.fillStyle = 'rgba(30,20,60,.55)'; p.beginPath(); p.moveTo(0, 675); for (var x = 0; x <= 1200; x += 20) p.lineTo(x, 600 + Math.sin(x * .006) * 30); p.lineTo(1200, 675); p.fill();
+  pintaAvion(980, 150, -.25, 1.6, COLORES[S.color]);
+  p.fillStyle = 'rgba(255,250,240,.93)'; p.beginPath(); p.roundRect ? p.roundRect(60, 60, 700, 555, 26) : p.rect(60, 60, 700, 555); p.fill();
+  p.fillStyle = '#a26bd6'; p.font = '800 18px Nunito,Segoe UI,sans-serif'; p.fillText('6.º · SCJM · INFORMÁTICA · 2026', 100, 110);
+  p.fillStyle = '#3a2250'; p.font = '44px Georgia,serif'; p.fillText('El último vuelo', 100, 165);
+  p.font = '900 30px Nunito,Segoe UI,sans-serif'; p.fillStyle = '#d0566f'; p.fillText(apodo() || 'Egresado/a 2026', 100, 212);
+  var y = 262; function linea(tit, txt) { if (!txt) return; p.fillStyle = '#6a3d8f'; p.font = '900 17px Nunito,Segoe UI,sans-serif'; p.fillText(tit, 100, y); y += 26; p.fillStyle = '#3a2250'; p.font = '700 20px Nunito,Segoe UI,sans-serif'; var pal = txt.split(' '), l = ''; pal.forEach(function (w) { if (p.measureText(l + w).width > 610) { p.fillText(l, 100, y); y += 26; l = ''; } l += w + ' '; }); p.fillText(l, 100, y); y += 40; }
+  linea('LO QUE MÁS ME GUSTÓ', S.carta.a); linea('LO QUE ME LLEVO', S.carta.b); linea('PARA MI YO DEL LICEO', S.carta.c);
+  p.font = '800 18px Nunito,Segoe UI,sans-serif'; p.fillStyle = '#8a6aa8';
+  p.fillText('✦ ' + S.luces + ' luces · ' + S.vistos.length + (S.vistos.length === 1 ? ' recuerdo' : ' recuerdos') + (S.fav != null ? ' · favorito: ' + REC[S.fav].e + ' ' + REC[S.fav].t : ''), 100, 590);
+  p.fillStyle = '#fff'; p.font = 'italic 26px Georgia,serif'; p.textAlign = 'center'; p.fillText('¡Buen vuelo al liceo!', 980, 560);
+  g = old; return c.toDataURL('image/png');
+}
+
+/* ---------- regalo cerrado hasta la hora de la clase ---------- */
+function bloqueo() {
+  modo = 'bloqueo'; mostrar('bloqueo'); cieloObj = cielo = .78;
+  var id = setInterval(function () {
+    var s = Math.max(0, Math.floor((ABRE - Date.now()) / 1000));
+    $('cuenta').textContent = (s >= 86400 ? Math.floor(s / 86400) + 'd ' : '') + String(Math.floor(s / 3600) % 24).padStart(2, '0') + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    if (s <= 0) { clearInterval(id); $('regalo').classList.add('abre'); au(); sfxBien(); setTimeout(inicio, 1600); }
+  }, 250);
+}
+if (Q.has('test')) window.__V = { S: S, abrir: abrir, mochila: mochila, carta: carta, final: final, pase: pase, creditos: creditos, get modo() { return modo; } };
+// el formulario de ideas del Rincón (config.js del portal), para el mensaje al profe
+(function () { var s = document.createElement('script'); s.src = '/config.js'; s.onerror = function () { }; document.head.appendChild(s); })();
+if (Date.now() < ABRE && !Q.has('profe')) bloqueo(); else inicio();
+requestAnimationFrame(loop);
+})();
+</script>
+<script src="/volver.js" data-pos="bl"></script>
+<script src="/idea.js"></script>
+</body>
+</html>
