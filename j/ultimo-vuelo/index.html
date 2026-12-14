@@ -182,31 +182,90 @@ function mezcla(a, b, k) { var pa = parseInt(a.slice(1), 16), pb = parseInt(b.sl
 // tarde → atardecer → anochecer → noche
 var CIELOS = [['#7cc6f2', '#ffe6c2'], ['#ff9f7a', '#ffd98a'], ['#6b4c9a', '#ff8a7a'], ['#0e1238', '#3b2a6e']];
 function colCielo(k) { var i = Math.min(2, Math.floor(k * 3)), f = k * 3 - i; return [mezcla(CIELOS[i][0], CIELOS[i + 1][0], f), mezcla(CIELOS[i][1], CIELOS[i + 1][1], f)]; }
-function colina(base, amp, fr, off, col) { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (var x = 0; x <= W; x += 20) g.lineTo(x, base + Math.sin((x + off) * fr) * amp + Math.sin((x + off) * fr * 2.7) * amp * .35); g.lineTo(W, H); g.fill(); }
-function nube(x, y, s, a) { g.fillStyle = 'rgba(255,255,255,' + a + ')'; g.beginPath(); g.ellipse(x, y, 70 * s, 24 * s, 0, 0, 7); g.ellipse(x - 40 * s, y + 6 * s, 40 * s, 18 * s, 0, 0, 7); g.ellipse(x + 30 * s, y - 14 * s, 44 * s, 26 * s, 0, 0, 7); g.fill(); }
+function hx2(c) { if (c[0] === '#') return c; var m = c.match(/\d+/g); return '#' + m.slice(0, 3).map(function (v) { return (+v).toString(16).padStart(2, '0'); }).join(''); }
+function mz(a, b, k) { return mezcla(hx2(a), hx2(b), Math.max(0, Math.min(1, k))); }
+function hy(base, amp, fr, x, off) { return base + Math.sin((x + off) * fr) * amp + Math.sin((x + off) * fr * 2.7) * amp * .35; }
+function colina(base, amp, fr, off, cTop, cBot, borde) {
+  var gr = g.createLinearGradient(0, base - amp * 1.4, 0, H); gr.addColorStop(0, cTop); gr.addColorStop(1, cBot); g.fillStyle = gr;
+  g.beginPath(); g.moveTo(0, H); for (var x = 0; x <= W; x += 10) g.lineTo(x, hy(base, amp, fr, x, off)); g.lineTo(W, H); g.fill();
+  if (borde) { g.strokeStyle = borde; g.lineWidth = 2.5; g.beginPath(); for (x = 0; x <= W; x += 10) g.lineTo(x, hy(base, amp, fr, x, off) + 1); g.stroke(); }
+}
+function arboles(base, amp, fr, off, col, paso, esc) {
+  g.fillStyle = col; var o = off % paso;
+  for (var x = -o - paso; x < W + paso; x += paso) {
+    var k = Math.floor((x + off) / paso), h = (Math.sin(k * 12.9898) * 43758.5453) % 1; h = h < 0 ? -h : h; if (h < .35) continue;
+    var ax = x + h * paso * .6, ay = hy(base, amp, fr, ax, off) + 4, s = esc * (.7 + h * .6);
+    g.fillRect(ax - 2 * s, ay - 14 * s, 4 * s, 16 * s);
+    if (h > .7) { g.beginPath(); g.moveTo(ax, ay - 52 * s); g.lineTo(ax + 15 * s, ay - 10 * s); g.lineTo(ax - 15 * s, ay - 10 * s); g.fill(); }
+    else { [[0, -24, 14], [-9, -16, 10], [9, -16, 10]].forEach(function (q) { g.beginPath(); g.arc(ax + q[0] * s, ay + q[1] * s, q[2] * s, 0, 7); g.fill(); }); }
+  }
+}
+function puffs() { var p = [], n = 5 + (Math.random() * 3 | 0); for (var i = 0; i < n; i++) { var k = Math.sin(i / (n - 1) * Math.PI); p.push({ x: (i - (n - 1) / 2) * 30 + Math.random() * 12 - 6, y: -k * 20 + Math.random() * 6, r: 18 + k * 20 + Math.random() * 7 }); } return p; }
+function nube(n, a, sombra, luz) {
+  var s = n.s, x = n.x, y = n.y; if (!n.p) n.p = puffs();
+  g.globalAlpha = a;
+  g.fillStyle = sombra; g.beginPath();
+  n.p.forEach(function (p) { g.moveTo(x + p.x * s + p.r * s, y + (p.y + 7) * s); g.arc(x + p.x * s, y + (p.y + 7) * s, p.r * s, 0, 7); });
+  g.ellipse(x, y + 16 * s, (n.p.length * 15 + 16) * s, 14 * s, 0, 0, 7); g.fill();
+  var gr = g.createLinearGradient(0, y - 46 * s, 0, y + 22 * s); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, luz); g.fillStyle = gr; g.beginPath();
+  n.p.forEach(function (p) { g.moveTo(x + p.x * s + p.r * .9 * s, y + (p.y - 1) * s); g.arc(x + p.x * s, y + (p.y - 1) * s, p.r * .9 * s, 0, 7); });
+  g.fill(); g.globalAlpha = 1;
+}
+var pajaros = [];
+function niebla(y, a, col) { var gr = g.createLinearGradient(0, y, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); g.globalAlpha = a; gr.addColorStop(.35, col); gr.addColorStop(1, col); g.fillStyle = gr; g.fillRect(0, y, W, H - y); g.globalAlpha = 1; }
 function fondo(dt) {
   cielo += (cieloObj - cielo) * Math.min(1, dt * .5);
-  var c = colCielo(cielo), gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, c[0]); gr.addColorStop(.75, c[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  var noche = Math.max(0, (cielo - .55) / .45);
-  if (noche > 0) estrellas.forEach(function (s) { g.globalAlpha = noche * (.5 + .5 * Math.sin(T * 1.5 + s.f)); g.fillStyle = '#fff'; g.fillRect(s.x, s.y, s.r, s.r); }); g.globalAlpha = 1;
-  // sol que baja y luna que sube
-  var sy = 140 + cielo * 520; var sg = g.createRadialGradient(980, sy, 10, 980, sy, 160); sg.addColorStop(0, 'rgba(255,240,200,.95)'); sg.addColorStop(.3, 'rgba(255,200,140,.5)'); sg.addColorStop(1, 'rgba(255,180,120,0)'); g.fillStyle = sg; g.fillRect(800, sy - 170, 360, 340);
-  if (noche > 0) { g.globalAlpha = noche; g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(230, 120, 38, 0, 7); g.fill(); g.globalAlpha = 1; }
-  nubes.forEach(function (n) { n.x -= n.v * 60 * dt * (pausa ? .2 : 1); if (n.x < -160) { n.x = W + 160; n.y = 40 + Math.random() * 300; } nube(n.x, n.y, n.s, .55 - noche * .35); });
-  var off = scroll;
-  colina(560, 40, .004, off * .2, mezcla('#8a7fc0', '#1d1845', cielo));
-  colina(610, 30, .007, off * .45, mezcla('#5f8f7a', '#141133', cielo));
-  colina(660, 22, .011, off * .9, mezcla('#3e6b57', '#0b0a22', cielo));
+  var c = colCielo(cielo), noche = Math.max(0, (cielo - .55) / .45), off = scroll;
+  var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, c[0]); gr.addColorStop(.62, mz(c[0], c[1], .7)); gr.addColorStop(.8, c[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  if (noche > 0) estrellas.forEach(function (s) { g.globalAlpha = noche * (.5 + .5 * Math.sin(T * 1.5 + s.f)); g.fillStyle = '#fff'; g.beginPath(); g.arc(s.x, s.y, s.r * .7, 0, 7); g.fill(); }); g.globalAlpha = 1;
+  // sol con halo que baja; luna con brillo
+  var sy = 140 + cielo * 520, sc = mz('#fff6d8', '#ff9a5a', cielo * 1.6);
+  var sg = g.createRadialGradient(980, sy, 20, 980, sy, 300); sg.addColorStop(0, 'rgba(255,235,190,.55)'); sg.addColorStop(.4, 'rgba(255,190,130,.18)'); sg.addColorStop(1, 'rgba(255,170,120,0)'); g.fillStyle = sg; g.fillRect(680, sy - 300, 600, 600);
+  g.fillStyle = sc; g.globalAlpha = .95; g.beginPath(); g.arc(980, sy, 46, 0, 7); g.fill(); g.globalAlpha = 1;
+  if (noche > 0) {
+    var lg = g.createRadialGradient(230, 120, 30, 230, 120, 140); lg.addColorStop(0, 'rgba(255,246,220,' + .35 * noche + ')'); lg.addColorStop(1, 'rgba(255,246,220,0)'); g.fillStyle = lg; g.fillRect(90, -20, 280, 280);
+    g.globalAlpha = noche; g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(230, 120, 38, 0, 7); g.fill(); g.fillStyle = 'rgba(200,190,170,.35)'; [[218, 110, 8], [242, 132, 6], [240, 104, 4]].forEach(function (q) { g.beginPath(); g.arc(q[0], q[1], q[2], 0, 7); g.fill(); }); g.globalAlpha = 1;
+  }
+  // nubes en capas: las lejanas chicas y lentas, las cercanas grandes
+  var sombra = mz(mz('#c8bfe6', '#f3a58f', cielo * 1.8), '#2a2458', noche), luz = mz(mz('#eef3ff', '#ffd9b8', cielo * 1.8), '#5a4f8f', noche);
+  nubes.forEach(function (n) { n.x -= n.v * 60 * dt * (pausa ? .2 : 1); if (n.x < -220) { n.x = W + 220; n.y = 40 + Math.random() * 300; n.p = null; } nube(n, (.95 - noche * .62) * (.55 + n.s * .3), sombra, luz); });
+  // pájaros de día
+  if (cielo < .5 && Math.random() < dt * .15 && pajaros.length < 6) for (var b = 0; b < 3; b++) pajaros.push({ x: W + 30 + b * 26, y: 90 + Math.random() * 120 + b * 12, f: Math.random() * 6 });
+  g.strokeStyle = 'rgba(60,50,90,' + (.55 - cielo) + ')'; g.lineWidth = 2; g.lineCap = 'round';
+  pajaros.forEach(function (p) { p.x -= 70 * dt; var a = Math.sin(T * 9 + p.f) * 5; g.beginPath(); g.moveTo(p.x - 8, p.y - a); g.quadraticCurveTo(p.x - 3, p.y - 3, p.x, p.y); g.quadraticCurveTo(p.x + 3, p.y - 3, p.x + 8, p.y - a); g.stroke(); });
+  pajaros = pajaros.filter(function (p) { return p.x > -20; });
+  // cerros con bruma entre capas
+  var bruma = c[1];
+  colina(548, 44, .0035, off * .15, mz('#a597d4', '#25204f', cielo), mz('#8c80c0', '#1a1640', cielo), 'rgba(255,255,255,' + (.18 - noche * .12) + ')');
+  niebla(470, .3, bruma);
   // escuelita a lo lejos
-  var ex = 1400 - ((off * .45) % 2600); if (ex > -200 && ex < W + 100) { g.fillStyle = mezcla('#e9d6b8', '#2a2450', cielo); g.fillRect(ex, 560, 120, 60); g.beginPath(); g.moveTo(ex - 10, 562); g.lineTo(ex + 60, 520); g.lineTo(ex + 130, 562); g.fill(); g.fillStyle = noche > .3 ? '#ffd27a' : mezcla('#7aa4d6', '#3a3470', cielo); for (var w = 0; w < 4; w++) g.fillRect(ex + 12 + w * 27, 578, 14, 14); }
+  var ex = 1400 - ((off * .3) % 2600);
+  if (ex > -200 && ex < W + 100) {
+    var by = hy(600, 32, .006, ex + 60, off * .3) - 50, pared = mz('#f1e2c6', '#2e2858', cielo), techo = mz('#c8645a', '#3a2c5c', cielo);
+    g.fillStyle = pared; g.fillRect(ex, by, 120, 62); g.fillStyle = techo; g.beginPath(); g.moveTo(ex - 10, by + 2); g.lineTo(ex + 60, by - 38); g.lineTo(ex + 130, by + 2); g.fill();
+    g.fillStyle = pared; g.fillRect(ex + 52, by - 52, 16, 22); g.fillStyle = techo; g.beginPath(); g.moveTo(ex + 48, by - 52); g.lineTo(ex + 60, by - 64); g.lineTo(ex + 72, by - 52); g.fill();
+    g.strokeStyle = mz('#5a4a6a', '#151030', cielo); g.lineWidth = 2; g.beginPath(); g.moveTo(ex + 60, by - 64); g.lineTo(ex + 60, by - 86); g.stroke();
+    g.fillStyle = '#7fc4ff'; g.fillRect(ex + 60, by - 86, 14, 4); g.fillStyle = '#fff'; g.fillRect(ex + 60, by - 82, 14, 4); g.fillStyle = '#7fc4ff'; g.fillRect(ex + 60, by - 78, 14, 4);
+    g.fillStyle = noche > .3 ? '#ffd27a' : mz('#7aa4d6', '#3a3470', cielo); for (var w = 0; w < 4; w++) { if (w === 2) continue; g.fillRect(ex + 10 + w * 28, by + 16, 16, 16); }
+    g.fillStyle = mz('#8a5a3a', '#1c1430', cielo); g.fillRect(ex + 66, by + 30, 18, 32);
+    if (noche > .3) { var vg = g.createRadialGradient(ex + 60, by + 30, 4, ex + 60, by + 30, 90); vg.addColorStop(0, 'rgba(255,210,120,' + .3 * noche + ')'); vg.addColorStop(1, 'rgba(255,210,120,0)'); g.fillStyle = vg; g.fillRect(ex - 40, by - 60, 200, 180); }
+  }
+  colina(600, 32, .006, off * .3, mz('#7fae8e', '#1c1a44', cielo), mz('#5d8c72', '#141133', cielo), 'rgba(255,255,255,' + (.14 - noche * .1) + ')');
+  arboles(600, 32, .006, off * .3, mz('#4f8068', '#120f2c', cielo), 70, .55);
+  niebla(560, .22, bruma);
+  colina(662, 22, .011, off * .9, mz('#4f8a64', '#0f0d28', cielo), mz('#2f5c44', '#07061a', cielo), 'rgba(255,240,200,' + (.22 - noche * .16) + ')');
+  arboles(662, 22, .011, off * .9, mz('#2f5f45', '#06051a', cielo), 95, 1);
 }
 function pintaAvion(x, y, rot, s, col) {
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
-  g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.moveTo(54, 14); g.lineTo(-40, -8); g.lineTo(-30, 30); g.fill();
-  g.fillStyle = col; g.strokeStyle = 'rgba(60,40,80,.35)'; g.lineWidth = 1.5; g.lineJoin = 'round';
+  g.fillStyle = 'rgba(30,20,60,.16)'; g.beginPath(); g.moveTo(54, 16); g.lineTo(-40, -6); g.lineTo(-30, 34); g.fill();
+  g.strokeStyle = 'rgba(60,40,80,.4)'; g.lineWidth = 1.5; g.lineJoin = 'round';
+  var a1 = g.createLinearGradient(-44, -26, 30, 0); a1.addColorStop(0, mezcla(col, '#ffffff', .6)); a1.addColorStop(1, col); g.fillStyle = a1;
   g.beginPath(); g.moveTo(50, 0); g.lineTo(-44, -26); g.lineTo(-24, 0); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = mezcla(col, '#b8a6d9', .3); g.beginPath(); g.moveTo(50, 0); g.lineTo(-24, 0); g.lineTo(-36, 18); g.closePath(); g.fill(); g.stroke();
-  g.beginPath(); g.moveTo(50, 0); g.lineTo(-30, 6); g.stroke();
+  var a2 = g.createLinearGradient(0, 0, -30, 18); a2.addColorStop(0, mezcla(col, '#b8a6d9', .25)); a2.addColorStop(1, mezcla(col, '#8a76b8', .5)); g.fillStyle = a2;
+  g.beginPath(); g.moveTo(50, 0); g.lineTo(-24, 0); g.lineTo(-36, 18); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = mezcla(col, '#6a5a98', .45); g.beginPath(); g.moveTo(50, 0); g.lineTo(-24, 0); g.lineTo(-30, 6); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(46, -1); g.lineTo(-38, -22); g.stroke();
   g.restore();
 }
 function pintaGlobo(G) {
@@ -401,7 +460,7 @@ function bloqueo() {
     if (s <= 0) { clearInterval(id); $('regalo').classList.add('abre'); au(); sfxBien(); setTimeout(inicio, 1600); }
   }, 250);
 }
-if (Q.has('test')) window.__V = { S: S, abrir: abrir, mochila: mochila, carta: carta, final: final, pase: pase, creditos: creditos, get modo() { return modo; } };
+if (Q.has('test')) window.__V = { cs: function (k) { cielo = cieloObj = k; }, S: S, abrir: abrir, mochila: mochila, carta: carta, final: final, pase: pase, creditos: creditos, get modo() { return modo; } };
 // el formulario de ideas del Rincón (config.js del portal), para el mensaje al profe
 (function () { var s = document.createElement('script'); s.src = '/config.js'; s.onerror = function () { }; document.head.appendChild(s); })();
 if (Date.now() < ABRE && !Q.has('profe')) bloqueo(); else inicio();
