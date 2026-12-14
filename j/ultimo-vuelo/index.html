@@ -227,6 +227,8 @@ function rompeNube(n, dt) {
   });
 }
 var pajaros = [];
+// bandera de Uruguay: 9 franjas (5 blancas, 4 azules) y el Sol de Mayo en el cuadro blanco
+function banderaUy(x, y, w, h) { var f = h / 9; g.fillStyle = '#fff'; g.fillRect(x, y, w, h); g.fillStyle = '#0038a8'; for (var i = 1; i < 9; i += 2) g.fillRect(x, y + i * f, w, f); g.fillStyle = '#fff'; g.fillRect(x, y, w * .42, f * 5); var cx = x + w * .21, cy = y + f * 2.5, r = f * 1.6; g.fillStyle = '#fcd116'; g.beginPath(); for (var k = 0; k < 32; k++) { var an = k * Math.PI / 16, q = k % 2 ? r * .62 : r; g.lineTo(cx + Math.cos(an) * q, cy + Math.sin(an) * q); } g.fill(); g.beginPath(); g.arc(cx, cy, r * .45, 0, 7); g.fill(); g.strokeStyle = 'rgba(120,90,20,.6)'; g.lineWidth = .5; g.stroke(); }
 function niebla(y, a, col) { var gr = g.createLinearGradient(0, y, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); g.globalAlpha = a; gr.addColorStop(.35, col); gr.addColorStop(1, col); g.fillStyle = gr; g.fillRect(0, y, W, H - y); g.globalAlpha = 1; }
 function fondo(dt) {
   cielo += (cieloObj - cielo) * Math.min(1, dt * .5);
@@ -260,7 +262,7 @@ function fondo(dt) {
     g.fillStyle = pared; g.fillRect(ex, by, 120, 62); g.fillStyle = techo; g.beginPath(); g.moveTo(ex - 10, by + 2); g.lineTo(ex + 60, by - 38); g.lineTo(ex + 130, by + 2); g.fill();
     g.fillStyle = pared; g.fillRect(ex + 52, by - 52, 16, 22); g.fillStyle = techo; g.beginPath(); g.moveTo(ex + 48, by - 52); g.lineTo(ex + 60, by - 64); g.lineTo(ex + 72, by - 52); g.fill();
     g.strokeStyle = mz('#5a4a6a', '#151030', cielo); g.lineWidth = 2; g.beginPath(); g.moveTo(ex + 60, by - 64); g.lineTo(ex + 60, by - 86); g.stroke();
-    g.fillStyle = '#7fc4ff'; g.fillRect(ex + 60, by - 86, 14, 4); g.fillStyle = '#fff'; g.fillRect(ex + 60, by - 82, 14, 4); g.fillStyle = '#7fc4ff'; g.fillRect(ex + 60, by - 78, 14, 4);
+    banderaUy(ex + 60, by - 86, 24, 16);
     g.fillStyle = noche > .3 ? '#ffd27a' : mz('#7aa4d6', '#3a3470', cielo); for (var w = 0; w < 4; w++) { if (w === 2) continue; g.fillRect(ex + 10 + w * 28, by + 16, 16, 16); }
     g.fillStyle = mz('#8a5a3a', '#1c1430', cielo); g.fillRect(ex + 66, by + 30, 18, 32);
     if (noche > .3) { var vg = g.createRadialGradient(ex + 60, by + 30, 4, ex + 60, by + 30, 90); vg.addColorStop(0, 'rgba(255,210,120,' + .3 * noche + ')'); vg.addColorStop(1, 'rgba(255,210,120,0)'); g.fillStyle = vg; g.fillRect(ex - 40, by - 60, 200, 180); }
