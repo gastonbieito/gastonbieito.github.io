@@ -203,13 +203,28 @@ function arboles(base, amp, fr, off, col, paso, esc) {
 function puffs() { var p = [], n = 5 + (Math.random() * 3 | 0); for (var i = 0; i < n; i++) { var k = Math.sin(i / (n - 1) * Math.PI); p.push({ x: (i - (n - 1) / 2) * 30 + Math.random() * 12 - 6, y: -k * 20 + Math.random() * 6, r: 18 + k * 20 + Math.random() * 7 }); } return p; }
 function nube(n, a, sombra, luz) {
   var s = n.s, x = n.x, y = n.y; if (!n.p) n.p = puffs();
-  g.globalAlpha = a;
-  g.fillStyle = sombra; g.beginPath();
-  n.p.forEach(function (p) { g.moveTo(x + p.x * s + p.r * s, y + (p.y + 7) * s); g.arc(x + p.x * s, y + (p.y + 7) * s, p.r * s, 0, 7); });
-  g.ellipse(x, y + 16 * s, (n.p.length * 15 + 16) * s, 14 * s, 0, 0, 7); g.fill();
-  var gr = g.createLinearGradient(0, y - 46 * s, 0, y + 22 * s); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, luz); g.fillStyle = gr; g.beginPath();
-  n.p.forEach(function (p) { g.moveTo(x + p.x * s + p.r * .9 * s, y + (p.y - 1) * s); g.arc(x + p.x * s, y + (p.y - 1) * s, p.r * .9 * s, 0, 7); });
-  g.fill(); g.globalAlpha = 1;
+  if (!n.rota) {
+    g.globalAlpha = a; g.fillStyle = sombra; g.beginPath();
+    n.p.forEach(function (p) { g.moveTo(x + p.x * s + p.r * s, y + (p.y + 7) * s); g.arc(x + p.x * s, y + (p.y + 7) * s, p.r * s, 0, 7); });
+    g.ellipse(x, y + 16 * s, (n.p.length * 15 + 16) * s, 14 * s, 0, 0, 7); g.fill();
+  }
+  var gr = g.createLinearGradient(0, y - 46 * s, 0, y + 22 * s); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, luz);
+  n.p.forEach(function (p) {
+    var k = 1 - (p.d || 0); if (k <= 0) return; var px = x + (p.x + (p.ox || 0)) * s, py = y + (p.y + (p.oy || 0)) * s, rr = p.r * s * (1 + (p.d || 0) * .8);
+    if (n.rota) { g.globalAlpha = a * k * k; g.fillStyle = sombra; g.beginPath(); g.arc(px, py + 7 * s, rr, 0, 7); g.fill(); }
+    g.globalAlpha = a * k * k; g.fillStyle = gr; g.beginPath(); g.arc(px, py - s, rr * .9, 0, 7); g.fill();
+  });
+  g.globalAlpha = 1;
+}
+// el avión desarma las nubes que atraviesa
+function rompeNube(n, dt) {
+  n.p.forEach(function (p) {
+    var px = n.x + (p.x + (p.ox || 0)) * n.s, py = n.y + (p.y + (p.oy || 0)) * n.s;
+    if (!p.d && modo === 'vuelo' && Math.abs(px - 300) < p.r * n.s + 30 && Math.abs(py - avion.y) < p.r * n.s + 16) {
+      p.d = .01; p.ox = 0; p.oy = 0; p.vx = -30 - Math.random() * 50; p.vy = (py < avion.y ? -1 : 1) * (25 + Math.random() * 35); n.rota = true;
+    }
+    if (p.d) { p.d = Math.min(1, p.d + dt * .55); p.ox += p.vx * dt / n.s; p.oy += p.vy * dt / n.s; }
+  });
 }
 var pajaros = [];
 function niebla(y, a, col) { var gr = g.createLinearGradient(0, y, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); g.globalAlpha = a; gr.addColorStop(.35, col); gr.addColorStop(1, col); g.fillStyle = gr; g.fillRect(0, y, W, H - y); g.globalAlpha = 1; }
@@ -228,7 +243,7 @@ function fondo(dt) {
   }
   // nubes en capas: las lejanas chicas y lentas, las cercanas grandes
   var sombra = mz(mz('#c8bfe6', '#f3a58f', cielo * 1.8), '#2a2458', noche), luz = mz(mz('#eef3ff', '#ffd9b8', cielo * 1.8), '#5a4f8f', noche);
-  nubes.forEach(function (n) { n.x -= n.v * 60 * dt * (pausa ? .2 : 1); if (n.x < -220) { n.x = W + 220; n.y = 40 + Math.random() * 300; n.p = null; } nube(n, (.95 - noche * .62) * (.55 + n.s * .3), sombra, luz); });
+  nubes.forEach(function (n) { n.x -= n.v * 60 * dt * (pausa ? .2 : 1); if (n.x < -220) { n.x = W + 220; n.y = 40 + Math.random() * 300; n.p = null; n.rota = false; } if (n.p) rompeNube(n, dt); nube(n, (.95 - noche * .62) * (.55 + n.s * .3), sombra, luz); });
   // pájaros de día
   if (cielo < .5 && Math.random() < dt * .15 && pajaros.length < 6) for (var b = 0; b < 3; b++) pajaros.push({ x: W + 30 + b * 26, y: 90 + Math.random() * 120 + b * 12, f: Math.random() * 6 });
   g.strokeStyle = 'rgba(60,50,90,' + (.55 - cielo) + ')'; g.lineWidth = 2; g.lineCap = 'round';
@@ -268,6 +283,97 @@ function pintaAvion(x, y, rot, s, col) {
   g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(46, -1); g.lineTo(-38, -22); g.stroke();
   g.restore();
 }
+/* ---------- aves uruguayas para esquivar (nunca cuando viene un recuerdo) ---------- */
+var aves = [], plumas = [], hastaAve = 7, golpe = 0, avesVistas = 0;
+function graznido(tipo) {
+  if (!AC) return;
+  if (tipo === 'tero') { [0, .22].forEach(function (w) { nota(1900, .09, .05, 'triangle', w, sfxG); nota(1500, .12, .045, 'triangle', w + .08, sfxG); }); }
+  else { nota(330, .3, .05, 'sine', 0, sfxG); nota(290, .45, .045, 'sine', .28, sfxG); }
+}
+function actualizaAves(dt) {
+  var tranqui = pausa || globo || (!libre && hastaGlobo < 3 && siguiente() >= 0);
+  hastaAve -= dt;
+  if (hastaAve <= 0 && !tranqui) {
+    hastaAve = 3.5 + Math.random() * 4;
+    var tipo = Math.random() < .55 ? 'tero' : 'paloma', y = Math.max(90, Math.min(560, avion.y + Math.random() * 180 - 90));
+    aves.push({ tipo: tipo, x: W + 50, y: y, y0: y, v: tipo === 'tero' ? 290 : 240, f: Math.random() * 6, cartel: avesVistas++ < 2 });
+  }
+  aves.forEach(function (a) {
+    a.x -= a.v * dt; a.y = a.y0 + Math.sin(T * 2.2 + a.f) * 22;
+    if (!a.ok && Math.abs(a.x - 300) < 52 && Math.abs(a.y - avion.y) < 30) {
+      a.ok = 1; golpe = .9; sfxSuave(); if (S.luces > 0) S.luces--;
+      for (var i = 0; i < 10; i++) plumas.push({ x: 300, y: avion.y, vx: -60 + Math.random() * 120, vy: -80 + Math.random() * 100, r: Math.random() * 6, v: 1, c: a.tipo === 'tero' ? (i % 2 ? '#fff' : '#8f8b7c') : (i % 2 ? '#c9ccd6' : '#8d93a3') });
+    }
+  });
+  aves = aves.filter(function (a) { return a.x > -70; });
+  golpe = Math.max(0, golpe - dt);
+}
+function ala(fl, base, punta, atras) {
+  var k = atras ? .7 : 1;
+  g.fillStyle = base; g.beginPath(); g.moveTo(-8, -2); g.quadraticCurveTo(-10, -2 - 30 * fl * k, 8, -2 - 46 * fl * k); g.quadraticCurveTo(20, -2 - 24 * fl * k, 14, -1); g.closePath(); g.fill();
+  g.fillStyle = punta; g.beginPath(); g.moveTo(-3, -2 - 32 * fl * k); g.quadraticCurveTo(0, -2 - 43 * fl * k, 8, -2 - 46 * fl * k); g.quadraticCurveTo(15, -2 - 36 * fl * k, 11, -2 - 27 * fl * k); g.closePath(); g.fill();
+}
+function pintaAve(a) {
+  var tero = a.tipo === 'tero', fl = Math.sin(T * (tero ? 13 : 10) + a.f);
+  g.save(); g.translate(a.x, a.y); g.scale(1.5, 1.5); if (a.ok) { g.rotate(-.5); g.globalAlpha = .8; }
+  if (tero) {
+    g.strokeStyle = '#e0566a'; g.lineWidth = 2.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(16, 3); g.lineTo(36, 6); g.moveTo(16, 5); g.lineTo(35, 10); g.stroke();
+    ala(fl, '#5e5b50', '#141414', true);
+    g.fillStyle = '#8f8b7c'; g.beginPath(); g.ellipse(4, 0, 21, 9, 0, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(8, 4, 15, 5, 0, 0, 7); g.fill();
+    g.fillStyle = '#1c1c1c'; g.beginPath(); g.ellipse(-10, 2, 7, 7, 0, 0, 7); g.fill();
+    g.fillStyle = '#a9a79c'; g.beginPath(); g.arc(-18, -4, 7, 0, 7); g.fill();
+    g.fillStyle = '#1c1c1c'; g.beginPath(); g.arc(-22, -1, 4, 0, 7); g.fill();
+    g.strokeStyle = '#1c1c1c'; g.lineWidth = 2; g.beginPath(); g.moveTo(-16, -10); g.quadraticCurveTo(-8, -16, -2, -15); g.stroke();
+    g.fillStyle = '#e0303e'; g.beginPath(); g.arc(-19, -6, 1.8, 0, 7); g.fill();
+    g.fillStyle = '#e0566a'; g.beginPath(); g.moveTo(-24, -5); g.lineTo(-34, -3); g.lineTo(-24, -1); g.fill(); g.fillStyle = '#1c1c1c'; g.beginPath(); g.moveTo(-30, -4); g.lineTo(-34, -3); g.lineTo(-30, -2); g.fill();
+    ala(fl, '#7a7666', '#141414', false); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(-2, -3, 10, 2);
+  } else {
+    ala(fl, '#6d7386', '#3c4152', true);
+    g.fillStyle = '#8d93a3'; g.beginPath(); g.ellipse(4, 0, 19, 9, 0, 0, 7); g.fill();
+    g.beginPath(); g.moveTo(17, -2); g.lineTo(34, -8); g.quadraticCurveTo(37, 0, 34, 7); g.lineTo(17, 3); g.fill(); g.fillStyle = '#3c4152'; g.beginPath(); g.moveTo(31, -7); g.lineTo(34, -8); g.quadraticCurveTo(37, 0, 34, 7); g.lineTo(31, 6); g.fill();
+    g.fillStyle = '#5e9e8a'; g.beginPath(); g.ellipse(-10, -2, 6, 6, 0, 0, 7); g.fill(); g.fillStyle = '#9a6fa8'; g.beginPath(); g.ellipse(-9, 1, 5, 4, 0, 0, 7); g.fill();
+    g.fillStyle = '#6f7588'; g.beginPath(); g.arc(-17, -5, 6.5, 0, 7); g.fill();
+    g.fillStyle = '#ff8a3a'; g.beginPath(); g.arc(-19, -6, 1.8, 0, 7); g.fill();
+    g.fillStyle = '#3a3a3a'; g.beginPath(); g.moveTo(-22, -5); g.lineTo(-28, -3); g.lineTo(-22, -2); g.fill();
+    ala(fl, '#9aa0b0', '#4a5062', false); g.fillStyle = '#3c4152'; g.fillRect(-2, -3, 12, 2);
+  }
+  g.restore();
+  if (a.cartel && !a.ok) { g.font = '800 15px Nunito,Segoe UI,sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(40,20,70,.6)'; var t = tero ? '¡Un tero! Esquivalo' : '¡Una paloma! Esquivala'; g.strokeText(t, a.x, a.y - 52); g.fillStyle = '#fff'; g.fillText(t, a.x, a.y - 52); }
+}
+function pintaPlumas(dt) {
+  plumas.forEach(function (p) { p.vy += 120 * dt; p.x += p.vx * dt - 60 * dt; p.y += p.vy * dt; p.r += dt * 4; p.v -= dt * .8; g.globalAlpha = Math.max(0, p.v); g.fillStyle = p.c; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.beginPath(); g.ellipse(0, 0, 6, 2.5, 0, 0, 7); g.fill(); g.restore(); });
+  g.globalAlpha = 1; plumas = plumas.filter(function (p) { return p.v > 0; });
+}
+/* ---------- ambiente: pajaritos de día, grillos de noche, aves que suenan según lo cerca que están ---------- */
+function pio(f0, f1, d, v, w, pan, tipo) {
+  if (!AC || v <= .0005) return; var t = AC.currentTime + (w || 0), o = AC.createOscillator(), gn = AC.createGain(), dest = gn;
+  o.type = tipo || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+  gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(v, t + Math.min(.015, d / 3)); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(gn); if (AC.createStereoPanner && pan) { var p = AC.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); gn.connect(p); dest = p; } dest.connect(sfxG); o.start(t); o.stop(t + d + .05);
+}
+var amb = { grillos: [{ t: 0, f: 4300, r: .9 }, { t: .3, f: 4650, r: 1.15 }, { t: .6, f: 3950, r: .75 }], pajaro: 2, bicho: 3 };
+function ambiente(dt) {
+  if (!AC || S.mute || AC.state !== 'running') return;
+  var noche = Math.max(0, Math.min(1, (cielo - .45) / .45)), dia = Math.max(0, 1 - cielo * 2);
+  // grillos: cri-cri-cri, más grillos y más fuerte cuanto más de noche
+  amb.grillos.forEach(function (gr, i) {
+    gr.t -= dt; if (gr.t > 0) return; gr.t = gr.r * (.85 + Math.random() * .3);
+    if (noche < .08 * (i + 1)) return; var v = .012 * noche, pan = [-.6, .5, .1][i];
+    for (var k = 0; k < 3; k++) pio(gr.f, gr.f * .97, .035, v, k * .055, pan, 'triangle');
+  });
+  // bichitos de noche: un zumbido corto de vez en cuando
+  amb.bicho -= dt; if (amb.bicho <= 0) { amb.bicho = 2 + Math.random() * 4; if (noche > .4) pio(900, 700, .5, .006 * noche, 0, Math.random() * 2 - 1, 'sawtooth'); }
+  // pajaritos de día, lejos
+  amb.pajaro -= dt; if (amb.pajaro <= 0) { amb.pajaro = 1.2 + Math.random() * 3; if (dia > .05) { var f = 2600 + Math.random() * 1200, n = 2 + (Math.random() * 3 | 0), pn = Math.random() * 1.6 - .8; for (var k = 0; k < n; k++) pio(f, f * (1.25 + Math.random() * .2), .07, .02 * dia, k * .11, pn); } }
+  // las aves de verdad: cantan más fuerte cuanto más cerca del avión, y suenan del lado en que vienen
+  aves.forEach(function (a) {
+    a.canto = (a.canto || 0) - dt; if (a.canto > 0 || a.ok) return; a.canto = a.tipo === 'tero' ? .7 : 1;
+    var cerca = Math.max(.08, 1 - Math.abs(a.x - 300) / 900), v = .07 * cerca * cerca, pan = (a.x - 640) / 640;
+    if (a.tipo === 'tero') { pio(2000, 1700, .1, v, 0, pan, 'triangle'); pio(2000, 1600, .12, v, .14, pan, 'triangle'); }
+    else { pio(340, 300, .28, v * .9, 0, pan); pio(320, 270, .4, v * .8, .3, pan); }
+  });
+}
 function pintaGlobo(G) {
   var x = G.x, y = G.y + Math.sin(T * 1.6) * 10, R = REC[G.i];
   g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + 64); g.quadraticCurveTo(x + 10, y + 100, x, y + 130); g.stroke();
@@ -289,6 +395,7 @@ function update(dt) {
   if (Math.random() < dt * 2.2) luces.push({ x: W + 20, y: 80 + Math.random() * 480, f: Math.random() * 6 });
   luces.forEach(function (l) { l.x -= vel * dt * .9; if (!l.ok && Math.abs(l.x - 300) < 34 && Math.abs(l.y - avion.y) < 34) { l.ok = 1; S.luces++; chime(S.luces); } });
   luces = luces.filter(function (l) { return l.x > -20 && !l.ok; });
+  actualizaAves(dt);
   // globos de recuerdos
   if (!libre) {
     if (!globo) { hastaGlobo -= dt; var i = siguiente(); if (hastaGlobo <= 0 && i >= 0) globo = { i: i, x: W + 80, y: 170 + Math.random() * 300 }; if (i < 0 && !pausa) { pausa = true; setTimeout(mochila, 1200); } }
@@ -303,13 +410,14 @@ function pintaLinternas(dt) {
 function loop(ts) {
   var dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; T += dt;
   g.setTransform(R, 0, 0, R, 0, 0);
-  fondo(dt);
+  fondo(dt); ambiente(dt);
   if (modo === 'vuelo') {
     update(dt);
     luces.forEach(function (l) { var a = .6 + .4 * Math.sin(T * 4 + l.f), gl = g.createRadialGradient(l.x, l.y, 1, l.x, l.y, 18); gl.addColorStop(0, 'rgba(255,250,200,' + a + ')'); gl.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = gl; g.fillRect(l.x - 18, l.y - 18, 36, 36); g.fillStyle = 'rgba(255,255,235,' + a + ')'; g.beginPath(); g.arc(l.x, l.y, 4.5, 0, 7); g.fill(); });
     if (globo) pintaGlobo(globo);
+    aves.forEach(pintaAve); pintaPlumas(dt);
     g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 2; g.setLineDash([6, 8]); g.beginPath(); estela.forEach(function (p, i) { if (i) g.lineTo(p.x - 40, p.y + 4); else g.moveTo(p.x - 40, p.y + 4); }); g.stroke(); g.setLineDash([]);
-    pintaAvion(300, avion.y, Math.max(-.4, Math.min(.4, avion.vy / 500)), 1, COLORES[S.color]);
+    pintaAvion(300, avion.y, Math.max(-.4, Math.min(.4, avion.vy / 500)) + Math.sin(T * 28) * golpe * .45, 1, COLORES[S.color]);
     $('hud').textContent = libre ? '✦ ' + S.luces + ' luces · vuelo libre' : '✦ ' + S.luces + ' luces · ' + S.vistos.length + '/' + REC.length + ' recuerdos';
   } else if (modo === 'inicio' || modo === 'bloqueo') {
     scroll += 40 * dt; pintaAvion(640 + Math.sin(T * .7) * 200, 600 + Math.sin(T * 1.3) * 30, Math.cos(T * .7) * .15, 1.2, COLORES[S.color]);
@@ -460,7 +568,7 @@ function bloqueo() {
     if (s <= 0) { clearInterval(id); $('regalo').classList.add('abre'); au(); sfxBien(); setTimeout(inicio, 1600); }
   }, 250);
 }
-if (Q.has('test')) window.__V = { cs: function (k) { cielo = cieloObj = k; }, S: S, abrir: abrir, mochila: mochila, carta: carta, final: final, pase: pase, creditos: creditos, get modo() { return modo; } };
+if (Q.has('test')) window.__V = { cs: function (k) { cielo = cieloObj = k; }, ave: function (t, dy) { aves.push({ tipo: t, x: 520, y: avion.y + dy, y0: avion.y + dy, v: 0, f: 0, cartel: true }); }, S: S, abrir: abrir, mochila: mochila, carta: carta, final: final, pase: pase, creditos: creditos, get modo() { return modo; } };
 // el formulario de ideas del Rincón (config.js del portal), para el mensaje al profe
 (function () { var s = document.createElement('script'); s.src = '/config.js'; s.onerror = function () { }; document.head.appendChild(s); })();
 if (Date.now() < ABRE && !Q.has('profe')) bloqueo(); else inicio();
