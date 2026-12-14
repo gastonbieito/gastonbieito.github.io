@@ -305,7 +305,8 @@ function choca(a) { a.ok = 1; golpe = .9; sfxSuave(); racha = 0; if (S.luces > 0
 function actualizaAves(dt) {
   var tranqui = pausa || globo || (!libre && hastaGlobo < 3 && siguiente() >= 0);
   hastaAve -= dt; turbo = Math.max(0, turbo - dt);
-  if (hastaAve <= 0 && !tranqui && !aves.some(function (a) { return a.tipo === 'gaviota' && a.fase < 2; })) {
+  // de a uno: no sale otro hasta que el anterior ya pasó al avión (y la gaviota se fue)
+  if (hastaAve <= 0 && !tranqui && !aves.some(function (a) { return (a.tipo === 'gaviota' && a.fase < 2) || (a.x > 240 && a.fase !== 2); })) {
     hastaAve = 3.5 + Math.random() * 4; var tot = 0; TIPOS.forEach(function (t) { tot += t[1]; }); var r = Math.random() * tot;
     for (var i = 0; i < TIPOS.length; i++) { r -= TIPOS[i][1]; if (r <= 0) { nace(TIPOS[i][0]); break; } }
   }
@@ -685,7 +686,7 @@ function bloqueo() {
     if (s <= 0) { clearInterval(id); $('regalo').classList.add('abre'); au(); sfxBien(); setTimeout(inicio, 1600); }
   }, 250);
 }
-if (Q.has('test')) window.__V = { cs: function (k) { cielo = cieloObj = k; }, ave: function (t) { var a = nace(t, true); a.v = 0; return a.tipo; }, S: S, abrir: abrir, mochila: mochila, carta: carta, final: final, pase: pase, creditos: creditos, get modo() { return modo; } };
+if (Q.has('test')) window.__V = { libre: function () { libre = true; volar(); }, nAves: function () { return aves.filter(function (a) { return a.x > 240 && a.fase !== 2; }).length; }, cs: function (k) { cielo = cieloObj = k; }, ave: function (t) { var a = nace(t, true); a.v = 0; return a.tipo; }, S: S, abrir: abrir, mochila: mochila, carta: carta, final: final, pase: pase, creditos: creditos, get modo() { return modo; } };
 // el formulario de ideas del Rincón (config.js del portal), para el mensaje al profe
 (function () { var s = document.createElement('script'); s.src = '/config.js'; s.onerror = function () { }; document.head.appendChild(s); })();
 if (Date.now() < ABRE && !Q.has('profe')) bloqueo(); else inicio();
