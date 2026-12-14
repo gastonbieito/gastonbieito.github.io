@@ -191,9 +191,9 @@ function colina(base, amp, fr, off, cTop, cBot, borde) {
   if (borde) { g.strokeStyle = borde; g.lineWidth = 2.5; g.beginPath(); for (x = 0; x <= W; x += 10) g.lineTo(x, hy(base, amp, fr, x, off) + 1); g.stroke(); }
 }
 function arboles(base, amp, fr, off, col, paso, esc) {
-  g.fillStyle = col; var o = off % paso;
-  for (var x = -o - paso; x < W + paso; x += paso) {
-    var k = Math.floor((x + off) / paso), h = (Math.sin(k * 12.9898) * 43758.5453) % 1; h = h < 0 ? -h : h; if (h < .35) continue;
+  g.fillStyle = col; var k0 = Math.floor(off / paso);
+  for (var k = k0 - 1; k * paso - off < W + paso; k++) {
+    var x = k * paso - off, h = (Math.sin(k * 12.9898) * 43758.5453) % 1; h = h < 0 ? -h : h; if (h < .35) continue;
     var ax = x + h * paso * .6, ay = hy(base, amp, fr, ax, off) + 4, s = esc * (.7 + h * .6);
     g.fillRect(ax - 2 * s, ay - 14 * s, 4 * s, 16 * s);
     if (h > .7) { g.beginPath(); g.moveTo(ax, ay - 52 * s); g.lineTo(ax + 15 * s, ay - 10 * s); g.lineTo(ax - 15 * s, ay - 10 * s); g.fill(); }
