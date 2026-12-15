@@ -130,6 +130,13 @@ window.JUEGOS = {
      "color": "#4fc3f7",
      "juegos": [
       {
+       "slug": "la-capsula-digital-de-2026",
+       "titulo": "La cápsula digital de 2026",
+       "desc": "Guardá nuestros recuerdos y desbloqueá la sorpresa final.",
+       "href": "j/la-capsula-digital-de-2026/",
+       "nuevo": "2026-12-14"
+      },
+      {
        "slug": "pasaporte-plaza",
        "titulo": "Pasaporte Plaza",
        "desc": "Salida de foto a la plaza: retos, sellos y tu recuerdo.",
