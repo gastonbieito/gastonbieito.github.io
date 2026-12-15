@@ -52,6 +52,13 @@ window.JUEGOS = {
      "color": "#ffc93c",
      "juegos": [
       {
+       "slug": "el-museo-de-nuestros-logros",
+       "titulo": "El museo de nuestros logros",
+       "desc": "Abrí cuatro salas y festejá todo lo que aprendimos.",
+       "href": "j/el-museo-de-nuestros-logros/",
+       "nuevo": "2026-12-14"
+      },
+      {
        "slug": "noches-jugueteria",
        "titulo": "Las 5 noches de la juguetería",
        "desc": "Cuidá la juguetería de Lawl: cámaras, puertas y letras.",

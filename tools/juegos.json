@@ -12,6 +12,7 @@
       "id": "scjm", "nombre": "SCJM", "lugar": "Rosario", "color": "#2a5fc4",
       "clases": [
         { "id": "inicial", "nombre": "Multigrado", "detalle": "Lunes y martes", "grados": "Inicial, 1.º y 2.º", "color": "#ffc93c", "juegos": [
+          { "slug": "el-museo-de-nuestros-logros", "titulo": "El museo de nuestros logros", "desc": "Abrí cuatro salas y festejá todo lo que aprendimos.", "src": "2026-12-14_Rosario_Inicial_1_2_El_museo_de_nuestros_logros/El_museo_de_nuestros_logros.html", "nuevo": "2026-12-14" },
           { "slug": "noches-jugueteria", "titulo": "Las 5 noches de la juguetería", "desc": "Cuidá la juguetería de Lawl: cámaras, puertas y letras.", "src": "2026-12-14_Rosario_Inicial_1_2_Las_5_Noches_De_La_Jugueteria/Las_5_Noches.html", "nuevo": "2026-12-14" },
           { "slug": "navidad-magica", "titulo": "La Navidad mágica", "desc": "Abrí las 8 ventanitas y prepará la Nochebuena.", "src": "2026-12-08_Rosario_Inicial_1_2_La_Navidad_Magica/La_Navidad_Magica.html", "nuevo": "2026-12-08" },
           { "slug": "zombis-recreo", "titulo": "Zombis en el recreo", "desc": "Corré, juntá monedas y zafate de los zombis.", "src": "2026-12-07_Rosario_Inicial_1_2_Zombis_En_El_Recreo/Zombis_En_El_Recreo.html", "nuevo": "2026-12-07" },
