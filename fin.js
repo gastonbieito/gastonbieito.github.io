@@ -10,14 +10,14 @@
   var INI = new Date(2026, 2, 2);
   var DIAS = [
     { d: 14, n: 'Lun', t: 'Acto cultural 🎭', s: '6.º: El último vuelo ✈' },
-    { d: 15, n: 'Mar', t: 'Última de Multigrado 🎈', k: 'inicial' },
-    { d: 16, n: 'Mié', t: 'Última de informática 3.º-5.º ⭐', k: '345' },
+    { d: 15, n: 'Mar', t: 'Última de Multigrado 🎈', s: 'El museo de nuestros logros 🏛', k: 'inicial' },
+    { d: 16, n: 'Mié', t: 'Última de informática 3.º-5.º ⭐', s: 'La cápsula digital 💾', k: '345' },
     { d: 17, n: 'Jue', t: 'Última de informática 6.º 🎟', k: '6' },
     { d: 18, n: 'Vie', t: 'Última de fotografía 📸', s: '¡Último día!' }
   ];
   var CLASE = {
-    inicial: { e: '🎈', h: '¡Última semana de juegos!', p: 'El <b>martes 15</b> es nuestra última clase de informática. ¡Gracias por todas las ideas, Multigrado! (¡La juguetería de Lawl fue idea de ustedes!)' },
-    '345': { e: '⭐', h: '¡Qué año, 3.º, 4.º y 5.º!', p: '<b>Miércoles 16</b>: última clase de informática · <b>Viernes 18</b>: última de fotografía. Aprovechen los juegos que más les gustaron.' },
+    inicial: { e: '🎈', h: '¡Última semana de juegos!', p: 'El <b>martes 15</b> es nuestra última clase de informática: ¡vamos a recorrer <b>El museo de nuestros logros</b>! ¡Gracias por todas las ideas, Multigrado! (¡La juguetería de Lawl fue idea de ustedes!)' },
+    '345': { e: '⭐', h: '¡Qué año, 3.º, 4.º y 5.º!', p: '<b>Miércoles 16</b>: última clase de informática, con <b>La cápsula digital de 2026</b> · <b>Viernes 18</b>: última de fotografía. Aprovechen los juegos que más les gustaron.' },
     '6': { e: '🎓', h: 'Egresados 2026', p: 'Se termina el colegio y empieza el liceo. Gracias por este viaje.', fila: [['Lun 14', 'El último vuelo ✈', '11:00'], ['Jue 17', 'Sorpresa 🎁', 'se revela el lunes', 'Clase libre 🎟', '¡ganada!'], ['Vie 18', 'Última de fotografía 📸', 'cierre']] }
   };
   function colegio() { try { return JSON.parse(localStorage.getItem('portalMiColegio') || '""'); } catch (e) { return ''; } }
