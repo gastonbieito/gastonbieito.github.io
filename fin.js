@@ -13,7 +13,7 @@
     { d: 15, n: 'Mar', t: 'Última de Multigrado 🎈', s: 'El museo de nuestros logros 🏛', k: 'inicial' },
     { d: 16, n: 'Mié', t: 'Última de informática 3.º-5.º ⭐', s: 'La cápsula digital 💾', k: '345' },
     { d: 17, n: 'Jue', t: 'Última de informática 6.º 🎟', k: '6' },
-    { d: 18, n: 'Vie', t: 'Última de fotografía 📸', s: '¡Último día!' }
+    { d: 18, n: 'Vie', t: 'Acto de fin de año 🎉', s: 'Última de fotografía 📸 · ¡Último día!' }
   ];
   var CLASE = {
     inicial: { e: '🎈', h: '¡Última semana de juegos!', p: 'El <b>martes 15</b> es nuestra última clase de informática: ¡vamos a recorrer <b>El museo de nuestros logros</b>! ¡Gracias por todas las ideas, Multigrado! (¡La juguetería de Lawl fue idea de ustedes!)' },
