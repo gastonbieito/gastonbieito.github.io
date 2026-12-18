@@ -10,6 +10,7 @@
 <style>
 @font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-weight:600;font-style:italic;font-display:swap;src:url(fonts/fraunces-latin-600-italic.woff2) format('woff2')}
 :root{--ink:#24204a;--dim:#6b6790;--bg:#eef3ff;--card:#fff;--line:#d6def5}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
@@ -460,6 +461,27 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
 @keyframes glitchT{0%,86%,100%{transform:none}88%{transform:translate(3px,-2px) skewX(12deg)}90%{transform:translate(-4px,1px)}92%{transform:translate(2px,2px) skewX(-8deg);opacity:.6}94%{transform:none}}
 .klass.bug-k .big{animation:glitchT 3.2s steps(1) infinite;text-shadow:2px 0 #ff2a6d,-2px 0 #05d9e8}
 .klass.bug-k::after{content:'⚠ señal rara';position:absolute;right:12px;top:12px;padding:3px 9px;border-radius:999px;background:#120c24;color:#7fffd4;font:700 11px ui-monospace,Consolas,monospace;animation:glitchT 2s steps(1) infinite}
+
+/* Portadas especiales de la última clase de fotografía (18/12/2026) */
+.game .cover.port{display:block;padding:0}.game .cover.port::after{display:none}.game .cover.port::before{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 40%)}
+.game .cover.port-egr{background:radial-gradient(120% 95% at 82% 18%,#2c4a94,#0c1733 58%,#060c1f)}
+.pe-mar{position:absolute;inset:3.4cqw;border:1px solid rgba(217,178,95,.6);border-radius:1.6cqw;pointer-events:none}
+.pe-sup{position:absolute;left:7.5cqw;top:8.5cqw;font:800 3.3cqw/1 Nunito,'Segoe UI',sans-serif;letter-spacing:.55cqw;color:#e3bd68;text-transform:uppercase}
+.pe-t{position:absolute;left:7.5cqw;bottom:8.5cqw;width:42cqw;font:600 italic 9.2cqw/1.02 Fraunces,Georgia,serif;color:#f6edd9;text-shadow:0 .6cqw 2cqw rgba(0,0,0,.5)}
+.pe-pol{position:absolute;width:19cqw;height:23.5cqw;padding:1.5cqw 1.5cqw 4.6cqw;background:#fbfaf6;box-shadow:0 1.2cqw 2.8cqw rgba(0,0,0,.55);transition:transform .55s cubic-bezier(.2,1.5,.4,1)}
+.pe-pol i{display:block;width:100%;height:100%}
+.pe-pol.p1{right:29cqw;top:17cqw;transform:rotate(-13deg)}.pe-pol.p1 i{background:radial-gradient(circle at 70% 32%,#fff2b8 0 2.2cqw,transparent 2.4cqw),linear-gradient(#ff9b73,#ffcf7a 55%,#6db7d6 56%,#3b86b0)}
+.pe-pol.p2{right:16cqw;top:8cqw;transform:rotate(3deg);z-index:2}.pe-pol.p2 i{background:radial-gradient(circle at 35% 62%,#ffd9b3 0 2.6cqw,transparent 2.8cqw),radial-gradient(circle at 66% 58%,#f0c09a 0 2.6cqw,transparent 2.8cqw),radial-gradient(ellipse at 35% 105%,#ff6f91 0 6cqw,transparent 6.2cqw),radial-gradient(ellipse at 66% 102%,#5f7cff 0 6cqw,transparent 6.2cqw),linear-gradient(#b8e0ff,#e9f4ff)}
+.pe-pol.p3{right:4cqw;top:19cqw;transform:rotate(14deg)}.pe-pol.p3 i{background:linear-gradient(transparent 62%,#7a5230 62% 70%,transparent 70%),linear-gradient(90deg,transparent 18%,#8a6138 18% 24%,transparent 24% 76%,#8a6138 76% 82%,transparent 82%) bottom/100% 30% no-repeat,linear-gradient(#f3e3c4,#e2c79a)}
+.pe-st{position:absolute;color:#e3bd68;font-size:3cqw;line-height:1}.pe-st.s1{right:47cqw;top:9cqw}.pe-st.s2{right:6cqw;top:8cqw;font-size:2.2cqw}.pe-st.s3{right:13cqw;bottom:6cqw;font-size:2.6cqw}
+.game:hover .pe-pol.p1{transform:rotate(-19deg) translate(-2.5cqw,-1cqw)}.game:hover .pe-pol.p2{transform:rotate(0) translateY(-2cqw) scale(1.05)}.game:hover .pe-pol.p3{transform:rotate(20deg) translate(2cqw,-1cqw)}
+.game .cover.port-fm{background:linear-gradient(rgba(0,0,0,.35),transparent 30%,transparent 70%,rgba(0,0,0,.45)),repeating-linear-gradient(90deg,#7a1020 0 4.6cqw,#a11d31 4.6cqw 8.4cqw,#650b18 8.4cqw 11cqw)}
+.pf-c{position:absolute;left:7cqw;top:15cqw;padding:2.2cqw 3.2cqw 2cqw;background:#1a0b12;border:.7cqw solid #e8b04a;border-radius:2.2cqw;outline:1.1cqw dotted #ffe9a8;outline-offset:1.3cqw;font:800 6.4cqw/1 Nunito,'Segoe UI',sans-serif;letter-spacing:.4cqw;color:#ffe28a;text-shadow:0 0 1.6cqw #ffb84a}
+.pf-s{position:absolute;left:7cqw;top:34cqw;width:46cqw;text-align:center;font:800 3.6cqw/1.2 Nunito,'Segoe UI',sans-serif;color:#ffd9a8}
+.pf-tira{position:absolute;right:8cqw;top:-3cqw;width:17cqw;padding:1.3cqw;background:#fbf8f1;display:flex;flex-direction:column;gap:1.1cqw;transform:rotate(7deg);box-shadow:0 1.4cqw 3cqw rgba(0,0,0,.55);transition:transform .6s cubic-bezier(.2,1.4,.4,1)}
+.pf-tira i{display:grid;place-items:center;height:10.2cqw;border-radius:.6cqw;font:normal 6cqw/1 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;background:linear-gradient(135deg,#ffd36b,#ff7aa2)}
+.pf-tira i:nth-child(2){background:linear-gradient(135deg,#7ee0ff,#6b7cff)}.pf-tira i:nth-child(3){background:linear-gradient(135deg,#9dffb0,#2fb5a0)}.pf-tira i:nth-child(4){background:linear-gradient(135deg,#ffb36b,#e2408a)}
+.game:hover .pf-tira{transform:rotate(3deg) translateY(4cqw)}
 /* sorpresa envuelta (regalo): otra forma de esperar, sin glitch */
 .game.regalo .cover{background:radial-gradient(circle at 50% 40%,#3a2a6e,#140f30);background-image:radial-gradient(circle at 50% 40%,#3a2a6e,#140f30)}
 .game.regalo .rg{position:absolute;left:50%;top:44%;width:96px;height:86px;transform:translate(-50%,-50%);animation:rgLate 2.8s ease-in-out infinite}
@@ -591,6 +613,8 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
   function cover(j) {
     if (j.bug && j.sorpresa === 'regalo') return '<div class="cover"><span class="rg"><i class="rg-c"></i><i class="rg-t"></i><i class="rg-v"></i><i class="rg-h"></i><b class="rg-l">🎀</b></span><span class="bug-t" data-abre="' + j.bug + '"></span></div>';
     if (j.bug) return '<div class="cover"><span class="ct" data-t="ERR0R" style="--k:15">ERR0R</span><span class="bug-t" data-abre="' + j.bug + '"></span></div>';
+    if (j.portada === 'egresados') return '<div class="cover port port-egr"><span class="pe-mar"></span><span class="pe-sup">Egresados 2026</span><span class="pe-st s1">✦</span><span class="pe-st s2">✦</span><span class="pe-st s3">✦</span><span class="pe-pol p1"><i></i></span><span class="pe-pol p2"><i></i></span><span class="pe-pol p3"><i></i></span><span class="pe-t">' + esc(j.titulo) + '</span></div>';
+    if (j.portada === 'fotomaton') return '<div class="cover port port-fm"><span class="pf-c">FOTOMATÓN</span><span class="pf-s">✨ último día de clases ✨</span><span class="pf-tira"><i>😎</i><i>🎉</i><i>👯</i><i>😜</i></span></div>';
     return '<div class="cover" style="--c:' + j.color + '"><span class="ct" style="--k:' + fitK(j.titulo) + '">' + esc(j.titulo) + '</span></div>';
   }
   function setCrumbs(list) { crumbs.innerHTML = list.map(function (c, i) { return '<a class="crumb' + (i === list.length - 1 ? ' on' : '') + '" href="' + c[1] + '">' + (c[2] || '') + esc(c[0]) + '</a>'; }).join(''); }

@@ -130,6 +130,15 @@ window.JUEGOS = {
      "color": "#4fc3f7",
      "juegos": [
       {
+       "slug": "fotomaton",
+       "titulo": "Fotomatón",
+       "desc": "Una ficha, cuatro poses y tu tira de fotos del último día.",
+       "href": "j/fotomaton/",
+       "nuevo": "2026-12-18",
+       "celu": true,
+       "portada": "fotomaton"
+      },
+      {
        "slug": "la-capsula-digital-de-2026",
        "titulo": "La cápsula digital de 2026",
        "desc": "Guardá nuestros recuerdos y desbloqueá la sorpresa final.",
@@ -231,6 +240,15 @@ window.JUEGOS = {
      "detalle": "Lunes y jueves",
      "color": "#9b7bff",
      "juegos": [
+      {
+       "slug": "lo-que-me-llevo",
+       "titulo": "Lo que me llevo",
+       "desc": "Tu último día de cole en 5 fotos que importan.",
+       "href": "j/lo-que-me-llevo/",
+       "nuevo": "2026-12-18",
+       "celu": true,
+       "portada": "egresados"
+      },
       {
        "slug": "ultimo-vuelo",
        "titulo": "El último vuelo",
