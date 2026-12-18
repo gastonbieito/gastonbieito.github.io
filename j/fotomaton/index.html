@@ -89,6 +89,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .velo .fila{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .velo a{text-decoration:none}
 .aviso{position:fixed;left:50%;bottom:calc(170px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:#fff;color:#111;padding:10px 16px;border-radius:999px;font-size:15px;font-weight:700;white-space:nowrap}
+#volver-portal{display:none!important}
+.rincon{position:absolute;z-index:3;font-size:14px;color:#ffd9a8;text-decoration:none;padding:7px 12px;border-radius:999px;background:#0007}
+#cabina .rincon{left:12px;bottom:calc(8px + env(safe-area-inset-bottom))}
+.pan .rincon{position:static;background:#ffffff14;display:inline-flex;align-items:center}
 .qr{display:none}
 @media (min-width:820px) and (hover:hover){
   body{background:radial-gradient(80% 80% at 50% 30%,#4a1020,#100306)}
@@ -103,7 +107,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="centro"><button class="ficha" id="ficha" aria-label="Poner la ficha"><div><span>★</span>1 FICHA</div></button>
     <div class="toca" id="toca">👆 Tocá la ficha para entrar</div></div>
     <div class="ranura"><div class="boca"></div><b>4 poses · 1 tira de fotos</b><small>Para llevarte el último día en el celu</small></div>
-    <div class="telon izq"></div><div class="telon der"></div>
+    <a class="rincon" href="/">← Rincón</a><div class="telon izq"></div><div class="telon der"></div>
   </section>
   <section id="datos" class="scr oculto">
     <div style="font-size:54px">🎟️</div><h2>¿Cómo te llamás?</h2>
@@ -119,7 +123,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <section id="tira" class="scr oculto">
     <div class="impresora"></div><div class="salida"><canvas id="cv" width="600" height="1800"></canvas></div>
     <div class="pan"><h4>DISEÑO</h4><div class="ops" id="dis"></div><h4>FILTRO</h4><div class="ops" id="fil"></div>
-      <div class="acc"><button class="sec" id="otra">🔁 Otra tira</button><button class="boton" id="guardar">⬇ Guardar</button></div></div>
+      <div class="acc"><a class="rincon" href="/" aria-label="Volver al Rincón">←</a><button class="sec" id="otra">🔁 Otra tira</button><button class="boton" id="guardar">⬇ Guardar</button></div></div>
   </section>
 </div>
 <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h35v35H0z"/><path stroke="#000000" d="M1 1.5h7m3 0h1m5 0h1m1 0h4m1 0h1m2 0h7M1 2.5h1m5 0h1m3 0h3m2 0h2m1 0h1m2 0h1m4 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m3 0h5m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h3m7 0h2m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m4 0h4m3 0h1m1 0h1m3 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m1 0h5m2 0h1m1 0h1m2 0h3m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h2m2 0h1m1 0h1m2 0h3m1 0h1M1 9.5h1m1 0h5m6 0h1m3 0h1m1 0h1m2 0h3m1 0h5M1 10.5h2m2 0h1m2 0h1m1 0h2m1 0h2m2 0h4m3 0h1m2 0h2m1 0h2m1 0h1M3 11.5h1m3 0h2m1 0h1m2 0h4m1 0h1m2 0h1m1 0h1m1 0h1m3 0h1m1 0h2M10 12.5h2m1 0h2m2 0h5m4 0h1m2 0h5M4 13.5h1m1 0h4m2 0h1m2 0h1m1 0h1m2 0h4m1 0h2m1 0h3m1 0h2M3 14.5h1m5 0h3m2 0h1m1 0h1m1 0h2m2 0h1m2 0h3m2 0h4M2 15.5h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m4 0h2m4 0h1M1 16.5h1m2 0h1m1 0h1m5 0h1m3 0h1m5 0h1m1 0h1m1 0h2m1 0h3M1 17.5h4m1 0h4m5 0h2m1 0h1m4 0h2m1 0h1m1 0h2m3 0h1M1 18.5h1m1 0h2m1 0h1m4 0h1m2 0h2m4 0h3m1 0h1m2 0h2m1 0h2m1 0h1M2 19.5h4m1 0h2m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m3 0h1m1 0h2m1 0h1M2 20.5h3m3 0h1m1 0h1m1 0h2m7 0h5m2 0h4m1 0h1M1 21.5h1m2 0h4m1 0h2m1 0h1m3 0h1m2 0h1m2 0h1m2 0h2m1 0h3m2 0h1M1 22.5h1m6 0h2m2 0h1m3 0h2m3 0h1m1 0h3m1 0h1m2 0h1m2 0h1M1 23.5h1m3 0h3m1 0h1m1 0h4m5 0h1m1 0h1m2 0h2m2 0h2m1 0h1M1 24.5h1m2 0h1m3 0h3m3 0h2m1 0h1m1 0h6m1 0h2m1 0h5M1 25.5h1m2 0h1m2 0h1m1 0h3m1 0h3m2 0h1m1 0h2m1 0h8m2 0h1M9 26.5h1m1 0h1m1 0h1m1 0h1m1 0h5m2 0h2m3 0h1m1 0h1m1 0h1M1 27.5h7m3 0h8m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2M1 28.5h1m5 0h1m1 0h1m1 0h1m4 0h4m4 0h2m3 0h5M1 29.5h1m1 0h3m1 0h1m1 0h1m1 0h3m2 0h2m2 0h4m1 0h6m1 0h2M1 30.5h1m1 0h3m1 0h1m1 0h4m3 0h1m1 0h2m2 0h1m1 0h3m2 0h3m1 0h1M1 31.5h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h2m1 0h1m1 0h3m1 0h1m1 0h2m2 0h1M1 32.5h1m5 0h1m3 0h3m1 0h2m2 0h1m2 0h2m2 0h2m1 0h3M1 33.5h7m1 0h2m2 0h6m4 0h6m3 0h1"/></svg>
@@ -274,6 +278,8 @@ $('#guardar').onclick = guardarImg;
 $('#otra').onclick = () => { son.tic(); empezar(); };
 
 /* ---------- arranque ---------- */
+document.querySelectorAll('a.rincon').forEach(a => { let c = ''; try { c = JSON.parse(localStorage.getItem('portalClase') || '""'); } catch (e) { } a.href = '/' + (c ? '#/' + c : ''); a.onclick = e => e.stopPropagation(); });
+
 (async () => {
   try { await Promise.all(['500 20px Fredoka', '700 20px Fredoka', '400 20px RMono', '700 20px Caveat'].map(f => document.fonts.load(f))); } catch (e) { }
   if (st.fotos && st.fotos.length === 4 && st.nombre) abrirTira(false);
