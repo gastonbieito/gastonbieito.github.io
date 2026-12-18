@@ -26,7 +26,7 @@
   var css = document.createElement('style');
   css.textContent =
     // guirnalda de banderines arriba de todo y fondo con destellos dorados quietos
-    'html.fin26 header{position:relative}' +
+    'html.fin26 header{position:relative;padding-top:24px}@media (max-width:560px){html.fin26 header{padding-top:22px}}' +
     'html.fin26 header::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;pointer-events:none;z-index:1;background:linear-gradient(135deg,#ff5d8f 25%,transparent 25%) 0 0/36px 14px,linear-gradient(225deg,#ff5d8f 25%,transparent 25%) 0 0/36px 14px,linear-gradient(135deg,#ffd23f 25%,transparent 25%) 18px 0/36px 14px,linear-gradient(225deg,#ffd23f 25%,transparent 25%) 18px 0/36px 14px;opacity:.85}' +
     'html.fin26 body{background-image:radial-gradient(circle at 8% 22%,rgba(255,210,63,.16) 0 2px,transparent 3px),radial-gradient(circle at 92% 30%,rgba(255,93,143,.16) 0 2px,transparent 3px),radial-gradient(circle at 80% 78%,rgba(79,195,247,.18) 0 2px,transparent 3px),radial-gradient(circle at 15% 85%,rgba(142,229,155,.2) 0 2px,transparent 3px);background-size:180px 180px,220px 220px,200px 200px,240px 240px}' +
     '.fin{position:relative;margin:4px 0 22px;padding:22px 26px 20px;border-radius:26px;background:var(--glass,linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.6)));box-shadow:var(--rim,inset 0 0 0 1px rgba(255,255,255,.6)),var(--soft,0 10px 30px rgba(36,32,74,.12));overflow:hidden;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}' +
