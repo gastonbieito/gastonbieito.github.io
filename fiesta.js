@@ -33,7 +33,7 @@
     '.fiesta p{margin:6px 0 0;font-weight:700;color:#e4dcff;font-size:16px;line-height:1.35}' +
     '.fiesta .fb{position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;padding:10px 20px;border:0;border-radius:999px;font:800 16px Nunito,"Segoe UI",sans-serif;color:#3a2208;background:linear-gradient(135deg,#ffe39a,#ffb02e);box-shadow:0 6px 18px rgba(255,176,46,.45);cursor:pointer}' +
     '.fiesta .fb:active{transform:scale(.96)}' +
-    '@media (max-width:480px){.fiesta{padding:18px 16px}.fiesta .fc{flex-direction:column;align-items:flex-start;gap:8px}.fiesta .fe{font-size:42px}.fiesta p{font-size:15px}.fiesta .fb{width:100%;justify-content:center}}' +
+    '@media (max-width:480px){.fiesta{padding:16px;margin-bottom:16px;border-radius:22px}.fiesta .fc{align-items:flex-start;gap:10px}.fiesta .fe{font-size:32px}.fiesta h2{font-size:20px}.fiesta p{font-size:14px;margin-top:4px}.fiesta .fb{width:100%;justify-content:center;margin-top:10px;margin-left:-42px;width:calc(100% + 42px)}}' +
     '.fuegos{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}';
   document.head.appendChild(css);
 

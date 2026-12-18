@@ -65,7 +65,7 @@
     '.finK.egre .fila small{display:block;color:#ffe39a;font-size:12px;letter-spacing:2px;text-transform:uppercase}' +
     '.finK.egre .fila span{display:block;color:#a99be0;font-size:13px;font-weight:700}' +
     '.finK.egre .fila div.hoy{background:linear-gradient(135deg,rgba(255,227,154,.3),rgba(255,227,154,.12));box-shadow:inset 0 0 0 2px #ffe39a}' +
-    '@media (max-width:700px){.fin .semana{grid-template-columns:1fr 1fr}.fin .reloj{margin-left:0;text-align:left}.finK.egre .fila{grid-template-columns:1fr}.finK.egre h3{font-size:34px}}';
+    '.fin .dia .s{display:block}' +'html.oscuro .fin{background:linear-gradient(160deg,#211a4d,#151236 70%);box-shadow:inset 0 0 0 1px rgba(255,210,63,.28),0 0 26px rgba(255,176,46,.12),0 14px 30px rgba(0,0,0,.4)}' +'html.oscuro .fin::before{background:radial-gradient(circle at 100% 0,rgba(255,210,63,.16),transparent 40%),radial-gradient(circle at 0 100%,rgba(255,93,143,.12),transparent 45%)}' +'html.oscuro .fin .dia{background:rgba(255,255,255,.07);color:#b9b2e6}html.oscuro .fin .dia b,html.oscuro .fin .dia i{color:#eef0ff}' +'html.oscuro .fin .dia.ya{opacity:.45}' +'html.oscuro .fin .dia.hoy{background:linear-gradient(135deg,#ffd23f,#ffb02e);color:#4a2e08;box-shadow:0 0 22px rgba(255,190,60,.45)}html.oscuro .fin .dia.hoy b,html.oscuro .fin .dia.hoy i{color:#2e1a04}' +'html.oscuro .fin .barra{background:rgba(255,255,255,.1)}' +'.finK.egre .fila div.ya{opacity:.5}' +'@media (max-width:700px){' +'.fin{padding:16px 16px 14px;margin-bottom:18px;border-radius:22px}.fin .top{gap:4px 12px;flex-wrap:wrap;align-items:center}.fin .top>div:not(.reloj){flex:1 1 0;min-width:0}.fin .num{font-size:46px;min-width:0}.fin h2{font-size:19px;line-height:1.2}.fin .sub2{display:none}' +'.fin .reloj{position:relative;flex:1 0 100%;margin:6px 0 0;text-align:left;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px}.fin .reloj b{display:inline;font-size:18px}' +'.fin .semana{display:flex;gap:8px;margin-top:12px}.fin .dia{flex:1 1 0;min-width:0;padding:9px 11px}.fin .dia.ya{display:none}.fin .dia .s{display:none}.fin .dia:hover{transform:none}' +'.fin.ultimo .semana{display:none}.fin .barra{margin-top:14px;height:8px}.fin .barra em{font-size:18px;top:-9px}.fin .pie{display:none}' +'.finK{padding:14px 16px;gap:12px}.finK .e{font-size:34px}.finK h3{font-size:18px}.finK p{font-size:14px}' +'.finK.egre{padding:18px 16px}.finK.egre .cab{gap:12px}.finK.egre .e{font-size:38px}.finK.egre h3{font-size:30px}.finK.egre p{font-size:14px}' +'.finK.egre .fila{display:flex;gap:8px;margin-top:14px}.finK.egre .fila div{flex:1 1 0;min-width:0;padding:10px 11px;font-size:14px}.finK.egre .fila div.ya{display:none}.finK.egre .fila small{font-size:10px;letter-spacing:1px}.finK.egre .fila span{font-size:12px}' +'}';
   document.head.appendChild(css);
 
   function diasQuedan(h) { var n = 0; DIAS.forEach(function (x) { if (new Date(2026, 11, x.d, 23, 59) >= h) n++; }); return n; }
@@ -74,7 +74,7 @@
   function cartelInicio() {
     var h = ahora(), q = diasQuedan(h), pct = Math.min(100, (h - INI) / (VAC - INI) * 100), d = hoyD(h), clase = '';
     try { clase = (JSON.parse(localStorage.getItem('portalClase') || '""') || '').split('/')[1] || ''; } catch (e) { }
-    var el = document.createElement('section'); el.className = 'fin';
+    var el = document.createElement('section'); el.className = 'fin' + (q <= 1 ? ' ultimo' : '');
     if (h >= VAC) {
       el.innerHTML = '<div class="top"><span class="num">❤</span><div><h2>¡Terminamos el 2026!</h2><div class="sub2">Gracias por cada clase, cada idea y cada juego. ¡Felices vacaciones!</div></div></div>';
       return el;
@@ -82,7 +82,7 @@
     el.innerHTML = '<div class="top"><span class="num">' + q + '</span><div><h2>' + (q === 1 ? '¡Hoy es el último día de clases!' : 'Quedan ' + q + ' días de clase') + '</h2><div class="sub2">No es para estar tristes: ¡es para festejar todo lo que hicimos este año! 🎉</div></div>' +
       '<div class="reloj">Para las vacaciones 🏖<b data-fin-reloj>' + reloj(h) + '</b></div></div>' +
       '<div class="semana">' + DIAS.map(function (x) {
-        return '<div class="dia' + (x.d === d ? ' hoy' : x.d < d ? ' ya' : '') + (x.k && x.k === clase ? ' mia' : '') + '"><b>' + x.n + ' ' + x.d + (x.d === d ? ' · hoy' : '') + '</b><i>' + x.t + '</i>' + (x.s ? x.s : '') + '</div>';
+        return '<div class="dia' + (x.d === d ? ' hoy' : x.d < d ? ' ya' : '') + (x.k && x.k === clase ? ' mia' : '') + '"><b>' + x.n + ' ' + x.d + (x.d === d ? ' · hoy' : '') + '</b><i>' + x.t + '</i>' + (x.s ? '<span class="s">' + x.s + '</span>' : '') + '</div>';
       }).join('') + '</div>' +
       '<div class="barra"><span style="width:0"></span><em style="left:0">✈</em></div>' +
       '<div class="pie">El año de clases va por el <b>' + pct.toFixed(1).replace('.', ',') + '%</b>. ¡Último tramo!</div>';
@@ -94,7 +94,7 @@
     if (id === '6') {
       el.className = 'finK egre';
       el.innerHTML = '<div class="cab"><span class="e">' + C.e + '</span><div><h3>' + C.h + '</h3><p>' + C.p + '</p></div></div><div class="fila">' +
-        C.fila.map(function (f) { return '<div' + (+f[0].slice(4) === d ? ' class="hoy"' : '') + '><small>' + f[0] + (+f[0].slice(4) === d ? ' · hoy' : '') + '</small>' + (f[3] && ahora() >= new Date(2026, 11, 14, 12, 0) ? f[3] + '<span>' + f[4] : f[1] + '<span>' + f[2]) + '</span></div>'; }).join('') + '</div>';
+        C.fila.map(function (f) { return '<div' + (+f[0].slice(4) === d ? ' class="hoy"' : +f[0].slice(4) < d ? ' class="ya"' : '') + '><small>' + f[0] + (+f[0].slice(4) === d ? ' · hoy' : '') + '</small>' + (f[3] && ahora() >= new Date(2026, 11, 14, 12, 0) ? f[3] + '<span>' + f[4] : f[1] + '<span>' + f[2]) + '</span></div>'; }).join('') + '</div>';
     } else { el.className = 'finK'; el.style.setProperty('--kc', color); el.innerHTML = '<span class="e">' + C.e + '</span><div><h3>' + C.h + '</h3><p>' + C.p + '</p></div>'; }
     return el;
   }
