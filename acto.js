@@ -84,7 +84,7 @@
     var sub = app.querySelector('.sub'); if (!sub) return;
     var el = app.querySelector('.acto'), fiesta = app.querySelector('.fiesta');
     // Primero de todo, arriba de la fiesta y la cuenta regresiva. Sin cuenta regresiva la fiesta pide ir pegada al subtítulo: ahí va debajo de ella.
-    var antes = app.querySelector('.galK') || app.querySelector('.verK') || (fiesta && !app.querySelector('.fin') ? fiesta : sub); // en verano, debajo de Cortitos y de la galería
+    var antes = app.querySelector('.verK') || app.querySelector('.galK') || (fiesta && !app.querySelector('.fin') ? fiesta : sub); // debajo de la galería y de Cortitos
     if (el && el.previousSibling === antes) return;
     antes.parentNode.insertBefore(el || crear(), antes.nextSibling);
   }

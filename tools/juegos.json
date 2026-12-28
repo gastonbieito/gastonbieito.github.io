@@ -1,7 +1,7 @@
 {
   "baulDesde": "",
   "verano": { "desde": "2026-12-28", "hasta": "2027-03-01" },
-  "galeria": { "url": "" },
+  "galeria": { "url": "/galeria/", "texto": "111 fotos sacadas en el taller.", "tapas": ["/galeria/f/9586f9d32aa7-c.webp", "/galeria/f/38ef4372ec88-c.webp", "/galeria/f/12bbc0544d8b-c.webp"] },
   "origen": "C:/Users/gasto/OneDrive/Escritorio/Clases de Informatica",
   "minijuegos": [
     { "slug": "teclas-bit", "top": "lluvia", "topX": 124, "titulo": "Las teclas de Bit", "desc": "Escribí sin mirar el teclado y superá tu récord.", "src": "Mecanografia/Las_Teclas_De_Bit.html", "nuevo": "2026-11-24" },

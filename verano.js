@@ -59,7 +59,7 @@
   // En el inicio, también antes de elegir colegio: cualquiera que entre puede jugar.
   function poner() {
     var app = document.getElementById('app'); if (!app || location.hash.replace(/^#\/?/, '')) return;
-    var sub = app.querySelector('.sub'); if (sub && !app.querySelector('.verK')) sub.parentNode.insertBefore(cartel(), sub.nextSibling);
+    var sub = app.querySelector('.galK') || app.querySelector('.sub'); if (sub && !app.querySelector('.verK')) sub.parentNode.insertBefore(cartel(), sub.nextSibling);
   }
   function arrancar() { var app = document.getElementById('app'); if (!app) return; new MutationObserver(poner).observe(app, { childList: true }); poner(); }
   arrancar();
