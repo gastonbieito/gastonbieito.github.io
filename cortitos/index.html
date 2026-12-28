@@ -20,10 +20,16 @@ button:focus-visible,a:focus-visible{outline:4px solid #ffe06b;outline-offset:3p
 #av{flex:1;display:flex;gap:5px}
 #av i{flex:1;height:7px;border-radius:9px;background:rgba(255,255,255,.32)}
 #av i.si{background:#fff}#av i.ya{box-shadow:0 0 0 2px rgba(255,255,255,.75)}
-/* el feed */
-#feed{height:100vh;height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+/* El feed. En el celu la barra del navegador se esconde al deslizar y cambia el alto de la pantalla. Por eso las tarjetas miden
+   siempre lo mismo (--s, pantalla con barra) y el color va en una capa aparte y quieta (--l, pantalla sin barra). */
+:root{--s:100vh;--l:100vh}@supports (height:100svh){:root{--s:100svh;--l:100lvh}}
+#fondo{position:fixed;top:0;left:0;right:0;height:var(--l);transform:translateZ(0);pointer-events:none}
+#fondo i{position:absolute;inset:0;opacity:0;transition:opacity .3s;background:linear-gradient(170deg,var(--a),var(--b))}#fondo i.on{opacity:1}
+#feed{position:fixed;top:0;left:0;right:0;height:var(--l);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
 #feed::-webkit-scrollbar{display:none}
-.c{position:relative;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:calc(66px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(170deg,var(--a),var(--b));overflow:hidden}
+.c{position:relative;height:var(--s);scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:calc(66px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));overflow:hidden}
+/* lugar para que la última también pueda quedar arriba de todo */
+#feed::after{content:'';display:block;height:calc(var(--l) - var(--s))}
 .w{position:relative;width:min(460px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.2vh,20px);text-align:center}
 .tipo{font-weight:800;font-size:15px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.2)}
 .c h2{margin:0;font-size:clamp(22px,3.7vh,33px);line-height:1.18;font-weight:800;text-wrap:balance}
@@ -39,7 +45,7 @@ button:disabled{cursor:default;opacity:1;color:#1d1a33}
 .pan{width:100%;padding:14px 16px;border-radius:22px;background:rgba(0,0,0,.3);display:grid;gap:10px;justify-items:center;animation:sube .35s cubic-bezier(.2,1.3,.4,1)}
 .pan b{font-size:21px}.pan button,.gran{padding:13px 26px;border-radius:999px;background:#ffe06b}
 @keyframes sube{from{transform:translateY(26px);opacity:0}}
-.tab{--l:min(78vw,40vh,340px);width:var(--l);height:var(--l);display:grid;gap:5px;padding:8px;border-radius:24px;background:rgba(0,0,0,.24);position:relative}
+.tab{--t:min(78vw,40vh,340px);width:var(--t);height:var(--t);display:grid;gap:5px;padding:8px;border-radius:24px;background:rgba(0,0,0,.24);position:relative}
 .tab button{padding:0;border-radius:12px;background:rgba(255,255,255,.9);min-width:0;min-height:0}
 .tab.px{gap:6px}.tab.px button{background:var(--c)}.tab.px button.raro{background:var(--r)}.tab.px button.mal{opacity:.4;background:var(--c)!important}
 .tab.px.fin button:not(.raro){opacity:.35}.tab.px.fin .raro{outline:5px solid #fff}
@@ -83,14 +89,15 @@ button:disabled{cursor:default;opacity:1;color:#1d1a33}
 #pc{display:none}
 @media (hover:hover) and (min-width:760px){#pc{position:fixed;z-index:5;right:26px;top:50%;transform:translateY(-50%);display:grid;gap:12px}#pc button{width:56px;height:56px;border-radius:50%;font-size:26px;background:rgba(255,255,255,.92)}.ops button:hover,.pasos button:hover{filter:brightness(.95)}}
 /* pantallas bajas: al contestar se guarda la consigna para que entre la explicación */
-@media (max-height:640px){.w{gap:9px;overflow-y:auto;scrollbar-width:none}.hecho .tipo,.hecho .ord,.hecho .robo,.hecho .baja{display:none}.tab{--l:min(74vw,38vh)}.hecho .tab{--l:min(70vw,32vh)}.pan{padding:10px 12px;gap:7px}.pan p{font-size:15px;line-height:1.25}.pan button{padding:10px 24px}.ops{gap:8px;padding-bottom:5px}.ops button,.pasos button{min-height:46px;padding:7px 14px;font-size:16px}.hecho .ops button,.hecho .pasos button{min-height:38px}.pasos{gap:7px;padding-bottom:4px}.dato{padding:14px;font-size:18px}.figu{width:120px}.mis{padding:9px 12px}.c p{font-size:15px}.meta{font-size:46px}.hecho .meta{font-size:34px}}
+@media (max-height:640px){.w{gap:9px;overflow-y:auto;scrollbar-width:none}.hecho .tipo,.hecho .ord,.hecho .robo,.hecho .baja{display:none}.tab{--t:min(74vw,38vh)}.hecho .tab{--t:min(70vw,32vh)}.pan{padding:10px 12px;gap:7px}.pan p{font-size:15px;line-height:1.25}.pan button{padding:10px 24px}.ops{gap:8px;padding-bottom:5px}.ops button,.pasos button{min-height:46px;padding:7px 14px;font-size:16px}.hecho .ops button,.hecho .pasos button{min-height:38px}.pasos{gap:7px;padding-bottom:4px}.dato{padding:14px;font-size:18px}.figu{width:120px}.mis{padding:9px 12px}.c p{font-size:15px}.meta{font-size:46px}.hecho .meta{font-size:34px}}
 /* celu acostado o pantalla muy baja: que se pueda correr con el dedo adentro */
-@media (max-height:520px){.w{overflow-y:auto;gap:9px;justify-content:flex-start}.c h2{font-size:20px}.robo{display:none}.tab{--l:min(52vh,260px)}.meta{font-size:44px}.baja{display:none}.figu{width:110px}}
+@media (max-height:520px){.w{overflow-y:auto;gap:9px;justify-content:flex-start}.c h2{font-size:20px}.robo{display:none}.tab{--t:min(52vh,260px)}.meta{font-size:44px}.baja{display:none}.figu{width:110px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <nav id="top"><a href="/#/" id="vol">← Rincón</a><div id="av" role="img"></div><button type="button" id="alb">Álbum</button></nav>
+<div id="fondo" aria-hidden="true"><i></i><i></i></div>
 <main id="feed" tabindex="-1"></main>
 <div id="pc"><button type="button" data-ir="-1" aria-label="Reto anterior">↑</button><button type="button" data-ir="1" aria-label="Reto siguiente">↓</button></div>
 <div class="hoja" id="hoja" hidden></div>
@@ -177,9 +184,12 @@ function deHoy(g) {
   return [T.vf(saca(R.vf, 'vf', 1, 0)), T.robot(r(1), 5, 0, true), T.opcion(o[0], o[1], o[2], r(2), '', 'Elegí una'), T.pixel(r(3), 5, 7), T.dato(), T.luces(r(5)), T.memoria(r(6), 6), T.ordenar(saca(R.orden, 'orden', 1, 0), r(7))];
 }
 const COL = [['#0b7fab', '#0a4f78'], ['#c2410c', '#8a2c0d'], ['#6d3bd1', '#43208f'], ['#0a7a5c', '#07543f'], ['#b8225f', '#7a1440'], ['#1f56c9', '#163a86'], ['#a34a07', '#6f2f06'], ['#0f6f73', '#0b4a52'], ['#d2452f', '#7a2350']];
-const feed = $('#feed'); let cartas = [], aca = 0;
+const feed = $('#feed'); let cartas = [], aca = 0, pintado = -1;
+// Funde el color de una tarjeta con el de la siguiente.
+function pinta(i) { if (i === pintado) return; pintado = i; const on = $('#fondo .on'), x = $('#fondo i:not(.on)'); x.style.setProperty('--a', COL[i][0]); x.style.setProperty('--b', COL[i][1]); x.classList.add('on'); if (on) on.classList.remove('on'); }
+if (!CSS.supports('height', '100svh')) document.documentElement.style.setProperty('--s', innerHeight + 'px'); // celus viejos
 const clave = i => G.g + i, cuantos = () => cartas.filter((_, i) => G.r[clave(i)] != null).length;
-function barra() { $('#av').innerHTML = cartas.map((_, i) => '<i class="' + (G.r[clave(i)] != null ? 'si' : '') + (i === aca ? ' ya' : '') + '"></i>').join(''); $('#av').setAttribute('aria-label', cuantos() + ' de ' + cartas.length + ' retos de hoy'); }
+function barra() { pinta(aca); $('#av').innerHTML = cartas.map((_, i) => '<i class="' + (G.r[clave(i)] != null ? 'si' : '') + (i === aca ? ' ya' : '') + '"></i>').join(''); $('#av').setAttribute('aria-label', cuantos() + ' de ' + cartas.length + ' retos de hoy'); }
 function ir(i) { const s = $$('.c')[Math.max(0, Math.min(cartas.length, i))]; if (s) feed.scrollTo({ top: s.offsetTop, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
 function panel(s, i, ok, nuevo) {
   s.classList.add('hecho');
@@ -198,13 +208,13 @@ function final() {
 }
 function armar() {
   cartas = deHoy(G.g); aca = 0;
-  feed.innerHTML = cartas.map((c, i) => '<section class="c" style="--a:' + COL[i][0] + ';--b:' + COL[i][1] + '" aria-label="Reto ' + (i + 1) + '"><div class="w"><span class="tipo">' + c.tipo + '</span>' + c.html + '</div>' + (i ? '' : '<span class="baja">Resolvé y deslizá ↑</span>') + '</section>').join('') + '<section class="c" style="--a:' + COL[8][0] + ';--b:' + COL[8][1] + '" aria-label="Final"><div class="w"></div></section>';
+  feed.innerHTML = cartas.map((c, i) => '<section class="c" aria-label="Reto ' + (i + 1) + '"><div class="w"><span class="tipo">' + c.tipo + '</span>' + c.html + '</div>' + (i ? '' : '<span class="baja">Resolvé y deslizá ↑</span>') + '</section>').join('') + '<section class="c" aria-label="Final"><div class="w"></div></section>';
   $$('.c').forEach((s, i) => {
     vigia.observe(s); if (i === cartas.length) return;
     if (G.r[clave(i)] != null) return panel(s, i, G.r[clave(i)], false);
     let ya = false; cartas[i].vivo(s, ok => { if (ya) return; ya = true; G.r[clave(i)] = ok ? 1 : 0; guarda(); nota(ok ? [523, 659, 784] : [330, 262]); panel(s, i, ok, true); barra(); final(); });
   });
-  barra(); final(); feed.scrollTop = 0; const p = cartas.findIndex((_, i) => G.r[clave(i)] == null); if (p) setTimeout(() => ir(p < 0 ? cartas.length : p), 60);
+  barra(); final(); feed.scrollTop = 0; alto = $('.c').offsetHeight; const p = cartas.findIndex((_, i) => G.r[clave(i)] == null); if (p) setTimeout(() => ir(p < 0 ? cartas.length : p), 60);
 }
 const vigia = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { aca = $$('.c').indexOf(e.target); barra(); } }), { root: feed, threshold: .6 });
 const hoja = $('#hoja'); let volvio;
@@ -220,7 +230,8 @@ function quien() {
 }
 $('#alb').onclick = album; $$('#pc button').forEach(b => b.onclick = () => ir(aca + +b.dataset.ir));
 addEventListener('keydown', e => { if (!hoja.hidden) { if (e.key === 'Escape' && G.g) cierra(); return; } if (['ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); ir(aca + 1); } if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); ir(aca - 1); } });
-addEventListener('resize', () => { const s = $$('.c')[aca]; if (s) feed.scrollTop = s.offsetTop; });
+// Reacomoda solo si cambió la tarjeta de verdad (girar el celu, achicar la ventana), no cuando se esconde la barra.
+let alto = 0; addEventListener('resize', () => { const s = $$('.c')[aca]; if (!s || s.offsetHeight === alto) return; alto = s.offsetHeight; feed.scrollTop = s.offsetTop; });
 if (location.protocol === 'file:') $('#vol').href = '../index.html';
 window.__c = { get cartas() { return cartas; }, G, deHoy, T, azar };
 if (G.g) armar(); else quien();

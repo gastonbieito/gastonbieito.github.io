@@ -15,7 +15,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:600 16px/1.35 Nunito,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
-.blobs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+/* Alto fijo (lvh): si dependiera del borde de abajo, saltaría cada vez que el celu esconde la barra del navegador */
+.blobs{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;transform:translateZ(0);z-index:0;pointer-events:none;overflow:hidden}
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 20px;background:rgba(238,243,255,.85);backdrop-filter:blur(8px);flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--ink);text-decoration:none;background:#fff;padding:8px 16px 8px 10px;border-radius:999px;box-shadow:0 4px 0 var(--line)}
 .logo svg{width:38px;height:38px}
