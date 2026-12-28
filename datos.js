@@ -7,12 +7,7 @@ window.JUEGOS = {
  },
  "galeria": {
   "url": "/galeria/",
-  "texto": "111 fotos sacadas en el taller.",
-  "tapas": [
-   "/galeria/f/9586f9d32aa7-c.webp",
-   "/galeria/f/38ef4372ec88-c.webp",
-   "/galeria/f/12bbc0544d8b-c.webp"
-  ]
+  "texto": "111 fotos en seis salas<i> para recorrer</i>"
  },
  "minijuegos": [
   {
