@@ -1,5 +1,13 @@
 // Generado por tools/armar.mjs a partir de tools/juegos.json
 window.JUEGOS = {
+ "baulDesde": "",
+ "verano": {
+  "desde": "2026-12-28",
+  "hasta": "2027-03-01"
+ },
+ "galeria": {
+  "url": ""
+ },
  "minijuegos": [
   {
    "slug": "teclas-bit",
@@ -56,7 +64,8 @@ window.JUEGOS = {
        "titulo": "El museo de nuestros logros",
        "desc": "Abrí cuatro salas y festejá todo lo que aprendimos.",
        "href": "j/el-museo-de-nuestros-logros/",
-       "nuevo": "2026-12-14"
+       "nuevo": "2026-12-14",
+       "baul": 2026
       },
       {
        "slug": "noches-jugueteria",
@@ -70,7 +79,8 @@ window.JUEGOS = {
        "titulo": "La Navidad mágica",
        "desc": "Abrí las 8 ventanitas y prepará la Nochebuena.",
        "href": "j/navidad-magica/",
-       "nuevo": "2026-12-08"
+       "nuevo": "2026-12-08",
+       "baul": 2026
       },
       {
        "slug": "zombis-recreo",
@@ -136,6 +146,7 @@ window.JUEGOS = {
        "href": "j/fotomaton/",
        "nuevo": "2026-12-18",
        "celu": true,
+       "baul": 2026,
        "portada": "fotomaton"
       },
       {
@@ -143,7 +154,8 @@ window.JUEGOS = {
        "titulo": "La cápsula digital de 2026",
        "desc": "Guardá nuestros recuerdos y desbloqueá la sorpresa final.",
        "href": "j/la-capsula-digital-de-2026/",
-       "nuevo": "2026-12-14"
+       "nuevo": "2026-12-14",
+       "baul": 2026
       },
       {
        "slug": "pasaporte-plaza",
@@ -152,6 +164,7 @@ window.JUEGOS = {
        "href": "j/pasaporte-plaza/",
        "nuevo": "2026-12-11",
        "celu": true,
+       "baul": 2026,
        "abre": "2026-12-11T10:00:00-03:00"
       },
       {
@@ -159,7 +172,8 @@ window.JUEGOS = {
        "titulo": "Navidad.exe",
        "desc": "Hacé andar el taller de Papá Noel: memoria, red y procesador.",
        "href": "j/navidad-exe/",
-       "nuevo": "2026-12-08"
+       "nuevo": "2026-12-08",
+       "baul": 2026
       },
       {
        "slug": "cazafotos",
@@ -247,6 +261,7 @@ window.JUEGOS = {
        "href": "j/lo-que-me-llevo/",
        "nuevo": "2026-12-18",
        "celu": true,
+       "baul": 2026,
        "portada": "egresados"
       },
       {
@@ -255,6 +270,7 @@ window.JUEGOS = {
        "desc": "Volá por todo el año, armá tu mochila para el liceo y ganá tu pase.",
        "href": "j/ultimo-vuelo/",
        "nuevo": "2026-12-14",
+       "baul": 2026,
        "abre": "2026-12-14T11:00:00-03:00",
        "sorpresa": "regalo"
       },
@@ -265,6 +281,7 @@ window.JUEGOS = {
        "href": "j/bitacora-parque/",
        "nuevo": "2026-12-11",
        "celu": true,
+       "baul": 2026,
        "abre": "2026-12-11T11:00:00-03:00"
       },
       {

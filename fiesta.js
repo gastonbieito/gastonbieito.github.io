@@ -7,6 +7,7 @@
   var m = /[?&]fecha=([\d\-T:]+)/.exec(location.search), forzar = /[?&]fiesta\b/.test(location.search);
   var H = m ? new Date(m[1].length > 10 ? m[1] : m[1] + 'T09:00') : new Date();
   var ES_ACTO = forzar || (H.getFullYear() === 2026 && H.getMonth() === 11 && H.getDate() === 18);
+  if (window.VERANO && !forzar) return;
   if (!ES_ACTO && (H < new Date(2026, 11, 18) || H >= new Date(2027, 0, 1))) return;
   var QUIETO = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var COL = ['#ff5d8f', '#ffd23f', '#4fc3f7', '#8ee59b', '#b48cff', '#ff9a3c'];

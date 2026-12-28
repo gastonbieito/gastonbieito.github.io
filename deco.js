@@ -93,8 +93,9 @@
     'El símbolo @ se lee "arroba".',
     'Pong, uno de los primeros videojuegos famosos, salió en 1972.'
   ];
-  var DIC = HOY.getMonth() === 11, PATRIA = { '5-19': 1, '6-18': 1, '7-25': 1 }[HOY.getMonth() + '-' + HOY.getDate()];
+  var DIC = !window.VERANO && HOY.getMonth() === 11, PATRIA = { '5-19': 1, '6-18': 1, '7-25': 1 }[HOY.getMonth() + '-' + HOY.getDate()];
   var GORRO = DIC ? '<path d="M14 13 Q24 -6 40 8 L36 14 Z" fill="#ef476f"/><circle cx="41" cy="7" r="3.4" fill="#fff"/><rect x="12" y="12" width="28" height="5" rx="2.5" fill="#fff"/>' : '';
+  if (window.VERANO) GORRO = '<path d="M13 20.5H39V24Q38 30.500 32 30.500Q27 30.500 26 24.500Q25 30.500 20 30.500Q14 30.500 13 24Z" fill="#24204a"/><path d="M17 23l3 3M30 23l3 3" stroke="#7fd3ff" stroke-width="1.600" stroke-linecap="round"/>'; // lentes de sol
   var ROBO = '<svg viewBox="0 0 52 52"><g class="ant"><line x1="26" y1="12" x2="26" y2="4" stroke="#24204a" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="4" r="3.2" fill="#ffd23f" stroke="#24204a" stroke-width="1.5"/></g>' +
     '<rect class="cuerpo" x="8" y="12" width="36" height="28" rx="11" fill="#9b7bff" stroke="#24204a" stroke-width="2.5"/><rect x="13" y="17" width="26" height="17" rx="7" fill="#fff"/>' +
     '<g class="ojos"><circle class="ojo" cx="20" cy="25.5" r="3.6" fill="#24204a"/><circle class="ojo" cx="32" cy="25.5" r="3.6" fill="#24204a"/></g>' +

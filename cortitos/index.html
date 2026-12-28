@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b6e99">
+<title>Cortitos · Rincón Digital</title>
+<style>
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(../fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2')}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b6e99}
+body{font:600 17px/1.35 Nunito,'Segoe UI',system-ui,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent}
+button{font:800 18px/1.2 Nunito,'Segoe UI',sans-serif;border:0;cursor:pointer;color:#1d1a33;background:#fff;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:4px solid #ffe06b;outline-offset:3px}
+/* barra de arriba: volver, avance del día y álbum */
+#top{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px 8px}
+#top a,#top button{flex:none;display:grid;place-items:center;height:44px;padding:0 14px;border-radius:999px;background:rgba(0,0,0,.28);color:#fff;text-decoration:none;font-weight:800;font-size:16px}
+#av{flex:1;display:flex;gap:5px}
+#av i{flex:1;height:7px;border-radius:9px;background:rgba(255,255,255,.32)}
+#av i.si{background:#fff}#av i.ya{box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+/* el feed */
+#feed{height:100vh;height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+#feed::-webkit-scrollbar{display:none}
+.c{position:relative;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:calc(66px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(170deg,var(--a),var(--b));overflow:hidden}
+.w{position:relative;width:min(460px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.2vh,20px);text-align:center}
+.tipo{font-weight:800;font-size:15px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.2)}
+.c h2{margin:0;font-size:clamp(22px,3.7vh,33px);line-height:1.18;font-weight:800;text-wrap:balance}
+.c p{margin:0;font-size:clamp(16px,2.3vh,19px);text-wrap:pretty}
+.ops{display:grid;gap:11px;width:100%}
+.ops button{min-height:56px;padding:10px 18px;border-radius:20px;box-shadow:0 5px 0 rgba(0,0,0,.24)}
+.ops button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.24)}
+.ops.dos,.ops.tres{grid-template-columns:1fr 1fr}.ops.tres{grid-template-columns:repeat(3,1fr)}
+.ops.tres button{padding:6px;font-size:clamp(40px,8vh,62px);min-height:clamp(84px,14vh,120px)}
+button.bien{background:#6ee7a0!important}button.mal{background:#ffb1a6!important}
+button:disabled{cursor:default;opacity:1;color:#1d1a33}
+.ops button:disabled:not(.bien):not(.mal){opacity:.45}
+.pan{width:100%;padding:14px 16px;border-radius:22px;background:rgba(0,0,0,.3);display:grid;gap:10px;justify-items:center;animation:sube .35s cubic-bezier(.2,1.3,.4,1)}
+.pan b{font-size:21px}.pan button,.gran{padding:13px 26px;border-radius:999px;background:#ffe06b}
+@keyframes sube{from{transform:translateY(26px);opacity:0}}
+.tab{--l:min(78vw,40vh,340px);width:var(--l);height:var(--l);display:grid;gap:5px;padding:8px;border-radius:24px;background:rgba(0,0,0,.24);position:relative}
+.tab button{padding:0;border-radius:12px;background:rgba(255,255,255,.9);min-width:0;min-height:0}
+.tab.px{gap:6px}.tab.px button{background:var(--c)}.tab.px button.raro{background:var(--r)}.tab.px button.mal{opacity:.4;background:var(--c)!important}
+.tab.px.fin button:not(.raro){opacity:.35}.tab.px.fin .raro{outline:5px solid #fff}
+.bit{position:absolute;left:8px;top:8px;pointer-events:none;transition:transform .26s ease-in-out;display:grid;place-items:center}
+.bit svg{width:84%;height:84%}
+.ord{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;font-weight:800;font-size:clamp(20px,3.4vh,28px)}
+.ord i{font-style:normal;min-width:44px;padding:4px 8px;border-radius:12px;background:rgba(255,255,255,.95);color:#1d1a33}
+.ord em{font-style:normal;display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:16px;background:rgba(0,0,0,.28);font-size:18px}
+.luz{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.luz button{display:grid;gap:4px;justify-items:center;padding:12px 4px;border-radius:20px;background:rgba(0,0,0,.34);color:#fff;font-size:25px}
+.luz button svg{width:clamp(38px,7vh,56px);fill:rgba(255,255,255,.28)}
+.luz button.on{background:#fff3bf;color:#1d1a33}.luz button.on svg{fill:#ffb800}
+.luz button:disabled{color:#fff}.luz button.on:disabled{color:#1d1a33}
+.meta{font-size:clamp(56px,11vh,92px);font-weight:800;line-height:1}
+.emo{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;font-size:clamp(42px,8vh,64px);line-height:1.15}
+.emo u{text-decoration:none;display:inline-grid;place-items:center;width:1.25em;height:1.25em;border-radius:16px;border:4px dashed rgba(255,255,255,.7);font-size:.8em}
+.pasos{display:grid;gap:10px;width:100%}
+.pasos button{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 16px;border-radius:18px;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.pasos button::before{content:attr(data-n);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e8e5f5;color:#1d1a33}
+.tiembla{animation:tiem .14s 3}@keyframes tiem{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.dato{padding:22px 20px;border-radius:26px;background:#fff;color:#1d1a33;font-size:clamp(20px,3.2vh,27px);font-weight:800;line-height:1.25}
+.robo{width:clamp(80px,15vh,130px)}
+.baja{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-weight:800;pointer-events:none;animation:baja 1.3s ease-in-out 4}
+@keyframes baja{50%{transform:translateY(-9px)}}
+.figu{width:min(200px,27vh);aspect-ratio:4/5;padding:9px;border-radius:20px;background:#fff;color:#1d1a33;display:flex;flex-direction:column;box-shadow:0 16px 34px rgba(0,0,0,.35);animation:gira .8s cubic-bezier(.2,1.2,.4,1)}
+@keyframes gira{from{transform:rotateY(180deg) scale(.4)}}
+.figu span{flex:1;min-height:0;border-radius:13px;background:var(--f);display:grid;place-items:center;overflow:hidden}.figu svg{width:90%;height:100%}.figu b{padding-top:6px;font-size:17px;line-height:1.1}
+.mis{padding:12px 16px;border-radius:20px;background:rgba(0,0,0,.28)}
+.fila{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.fila a,.fila button{display:inline-block;padding:12px 20px;border-radius:999px;font-weight:800;font-size:17px;text-decoration:none;background:rgba(255,255,255,.95);color:#1d1a33}
+.link{background:none;color:#fff;text-decoration:underline;font-size:16px;padding:8px}
+/* álbum y elegir quién juega */
+.hoja{position:fixed;inset:0;z-index:9;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 30px;background:linear-gradient(170deg,#0b6e99,#134e6f);text-align:center}
+.hoja[hidden]{display:none}.hoja h2{margin:6px 0 4px;font-size:30px}
+.alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px;max-width:720px;margin:18px auto}
+.alb .figu{width:100%;animation:none;box-shadow:0 6px 14px rgba(0,0,0,.25);border-radius:16px;padding:7px}.alb .figu b{font-size:14px}
+.alb .no{background:rgba(255,255,255,.16);color:#fff}.alb .no span{background:rgba(0,0,0,.2);font-size:36px;font-weight:800}
+#que{min-height:52px;max-width:460px;margin:0 auto 12px;font-size:18px}
+.quien{min-height:100%;display:grid;place-content:center;gap:16px;justify-items:center}
+.quien button.g{width:min(330px,86vw);padding:20px;border-radius:26px;box-shadow:0 6px 0 rgba(0,0,0,.25);font-size:25px}.quien .g small{display:block;font-size:16px;font-weight:600;margin-top:4px}
+#pc{display:none}
+@media (hover:hover) and (min-width:760px){#pc{position:fixed;z-index:5;right:26px;top:50%;transform:translateY(-50%);display:grid;gap:12px}#pc button{width:56px;height:56px;border-radius:50%;font-size:26px;background:rgba(255,255,255,.92)}.ops button:hover,.pasos button:hover{filter:brightness(.95)}}
+/* pantallas bajas: al contestar se guarda la consigna para que entre la explicación */
+@media (max-height:640px){.w{gap:9px;overflow-y:auto;scrollbar-width:none}.hecho .tipo,.hecho .ord,.hecho .robo,.hecho .baja{display:none}.tab{--l:min(74vw,38vh)}.hecho .tab{--l:min(70vw,32vh)}.pan{padding:10px 12px;gap:7px}.pan p{font-size:15px;line-height:1.25}.pan button{padding:10px 24px}.ops{gap:8px;padding-bottom:5px}.ops button,.pasos button{min-height:46px;padding:7px 14px;font-size:16px}.hecho .ops button,.hecho .pasos button{min-height:38px}.pasos{gap:7px;padding-bottom:4px}.dato{padding:14px;font-size:18px}.figu{width:120px}.mis{padding:9px 12px}.c p{font-size:15px}.meta{font-size:46px}.hecho .meta{font-size:34px}}
+/* celu acostado o pantalla muy baja: que se pueda correr con el dedo adentro */
+@media (max-height:520px){.w{overflow-y:auto;gap:9px;justify-content:flex-start}.c h2{font-size:20px}.robo{display:none}.tab{--l:min(52vh,260px)}.meta{font-size:44px}.baja{display:none}.figu{width:110px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="top"><a href="/#/" id="vol">← Rincón</a><div id="av" role="img"></div><button type="button" id="alb">Álbum</button></nav>
+<main id="feed" tabindex="-1"></main>
+<div id="pc"><button type="button" data-ir="-1" aria-label="Reto anterior">↑</button><button type="button" data-ir="1" aria-label="Reto siguiente">↓</button></div>
+<div class="hoja" id="hoja" hidden></div>
+<script src="../bit-datos.js"></script>
+<script src="retos.js"></script>
+<script>
+'use strict';
+const $ = (s, e) => (e || document).querySelector(s), $$ = (s, e) => [...(e || document).querySelectorAll(s)], R = window.RETOS, FIG = window.FIGUS;
+const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+const esc = s => String(s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+// Los mismos retos para todos en el mismo día. Probar otro día: ?fecha=2027-01-05
+const F = /[?&]fecha=(\d{4})-(\d\d)-(\d\d)/.exec(location.search), H = F ? new Date(+F[1], F[2] - 1, +F[3]) : new Date();
+const HOY = H.getFullYear() + '-' + String(H.getMonth() + 1).padStart(2, '0') + '-' + String(H.getDate()).padStart(2, '0');
+const DIA = Math.max(0, Math.round((Date.UTC(H.getFullYear(), H.getMonth(), H.getDate()) - Date.UTC(2026, 11, 28)) / 864e5));
+let G = Object.assign({ g: '', d: '', r: {}, hechos: [] }, ls.get('cortitos', {})); if (G.d !== HOY) { G.d = HOY; G.r = {}; }
+const guarda = () => ls.set('cortitos', G);
+function azar(t) { let h = 1779033703; for (const c of t) { h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19; } return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const n = (r, k) => Math.floor(r() * k), baraja = (l, r) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = n(r, i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+// Recorre la lista entera, en un orden mezclado, antes de repetir.
+function saca(lista, nombre, porDia, k) { const i = DIA * porDia + k; return baraja(lista, azar(nombre + Math.floor(i / lista.length)))[i % lista.length]; }
+// Soniditos cortos; respetan el silencio del Rincón.
+let ac; function nota(fs) { if (ls.get('portalMute', false)) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const v = .12 * ls.get('portalVolSfx', 1); if (!(v > 0)) return; fs.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .08; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .24); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .26); }); } catch (e) { } }
+const BIT = '<svg class="robo" viewBox="0 0 52 48" aria-hidden="true"><path d="M26 12V5" stroke="#1d1a33" stroke-width="2.5"/><circle cx="26" cy="4.500" r="3.200" fill="#ffd23f" stroke="#1d1a33" stroke-width="1.500"/><rect x="8" y="12" width="36" height="28" rx="11" fill="#ff7a59" stroke="#1d1a33" stroke-width="2.500"/><rect x="13" y="17" width="26" height="17" rx="7" fill="#fff"/><path d="M13 21H39V24Q38 30 32 30Q27 30 26 24Q25 30 20 30Q14 30 13 24Z" fill="#1d1a33"/><path d="M17 23L20 26M30 23L33 26" stroke="#7fd3ff" stroke-width="1.600" stroke-linecap="round"/><path d="M21 40v5M31 40v5" stroke="#1d1a33" stroke-width="2.500" stroke-linecap="round"/></svg>';
+const PLAYA = ['🏖️', '🐚', '🦀', '🍉', '🍦', '⛵', '🐟', '🌊', '☀️', '🪁', '🐢', '🍍', '🩴', '🏐', '🐬', '🥥'];
+
+/* Cada tipo de reto devuelve { tipo, html, e (explicación), vivo(sección, listo) }. listo(true/false) lo da por hecho. */
+const T = {
+  opcion(q, ops, e, r, clase, tipo) {
+    const m = baraja(ops, r);
+    return { tipo, e, html: '<h2>' + esc(q) + '</h2><div class="ops ' + clase + '">' + m.map(o => '<button type="button">' + esc(o) + '</button>').join('') + '</div>',
+      vivo(s, listo) { const b = $$('.ops button', s); b.forEach((x, i) => x.onclick = () => { const ok = m[i] === ops[0]; b.forEach(y => y.disabled = true); b[m.indexOf(ops[0])].classList.add('bien'); if (!ok) x.classList.add('mal'); listo(ok); }); } };
+  },
+  vf([q, si, e]) {
+    return { tipo: '¿Verdad o mentira?', e, html: '<h2>' + esc(q) + '</h2><div class="ops dos"><button type="button">Verdad</button><button type="button">Mentira</button></div>',
+      vivo(s, listo) { const b = $$('.ops button', s); b.forEach((x, i) => x.onclick = () => { const ok = (i === 0) === si; b.forEach(y => y.disabled = true); b[si ? 0 : 1].classList.add('bien'); if (!ok) x.classList.add('mal'); listo(ok); }); } };
+  },
+  pixel(r, lado, dif) {
+    const h = n(r, 360), k = n(r, lado * lado), mas = r() < .5 ? dif : -dif;
+    return { tipo: 'Ojo de píxel', e: 'Cada color de la pantalla es un número. Ese tenía uno apenas distinto.', html: '<h2>Tocá el que es distinto</h2><div class="tab px" style="grid-template-columns:repeat(' + lado + ',1fr);--c:hsl(' + h + ' 68% 56%);--r:hsl(' + h + ' 68% ' + (56 + mas) + '%)">' + Array.from({ length: lado * lado }, (_, i) => '<button type="button"' + (i === k ? ' class="raro"' : '') + ' aria-label="Cuadrado ' + (i + 1) + '"></button>').join('') + '</div>',
+      vivo(s, listo) { let err = 0; $$('.tab button', s).forEach((x, i) => x.onclick = () => { if (i === k) { $('.tab', s).classList.add('fin'); $$('.tab button', s).forEach(y => y.disabled = true); listo(err < 2); } else { err++; x.classList.add('mal'); x.disabled = true; nota([220]); } }); } };
+  },
+  robot(r, lado, largo, rep) {
+    const D = { '→': [1, 0], '←': [-1, 0], '↓': [0, 1], '↑': [0, -1] }, Q = Object.keys(D); let ini, ord, cam, txt;
+    for (let v = 0; v < 900; v++) {
+      const a = Array.from({ length: rep ? 2 : largo }, () => Q[n(r, 4)]), k = 2 + n(r, 2), z = Q[n(r, 4)];
+      ord = rep ? [...Array.from({ length: k }, () => a).flat(), z] : a; ini = [n(r, lado), n(r, lado)]; let p = ini; cam = [ini];
+      const ok = ord.every((o, i) => { p = [p[0] + D[o][0], p[1] + D[o][1]]; cam.push(p); return p[0] >= 0 && p[1] >= 0 && p[0] < lado && p[1] < lado && !(i && D[o][0] === -D[ord[i - 1]][0] && D[o][1] === -D[ord[i - 1]][1]); });
+      txt = rep ? '<em>REPETIR ' + k + ' ' + a.map(o => '<i>' + o + '</i>').join('') + '</em><i>' + z + '</i>' : a.map(o => '<i>' + o + '</i>').join('');
+      if (ok && new Set(cam.map(String)).size === cam.length) break;
+    }
+    const fin = cam[cam.length - 1], c = 100 / lado;
+    return { tipo: 'Programá a Bit', e: rep ? 'REPETIR ahorra escribir lo mismo muchas veces. En programación se llama bucle.' : 'Bit hace las órdenes de a una y en orden.', html: '<h2>¿En qué cuadrado termina Bit?</h2><div class="ord">' + txt + '</div><div class="tab rb" style="grid-template-columns:repeat(' + lado + ',1fr)">' + Array.from({ length: lado * lado }, (_, i) => '<button type="button" aria-label="Columna ' + (i % lado + 1) + ', fila ' + (Math.floor(i / lado) + 1) + '"></button>').join('') + '<span class="bit" style="width:calc((100% - 16px)/' + lado + ');height:calc((100% - 16px)/' + lado + ');transform:translate(' + ini[0] * 100 + '%,' + ini[1] * 100 + '%)">' + BIT.replace('class="robo"', '') + '</span></div>',
+      vivo(s, listo) { const b = $$('.tab button', s), bit = $('.bit', s); b.forEach((x, i) => x.onclick = () => { const ok = i === fin[1] * lado + fin[0]; b.forEach(y => y.disabled = true); if (!ok) x.classList.add('mal'); cam.forEach((p, k) => setTimeout(() => { bit.style.transform = 'translate(' + p[0] * 100 + '%,' + p[1] * 100 + '%)'; if (k) nota([440 + k * 40]); }, k * 300)); setTimeout(() => { b[fin[1] * lado + fin[0]].classList.add('bien'); listo(ok); }, cam.length * 300); }); } };
+  },
+  luces(r) {
+    const m = 3 + n(r, 13), V = [8, 4, 2, 1], bin = V.map(v => m & v ? 1 : 0).join('');
+    return { tipo: 'Luces binarias', e: 'Prendida es 1 y apagada es 0: en binario, ' + m + ' se escribe ' + bin + '.', html: '<h2>Prendé las luces que suman</h2><div class="meta">' + m + '</div><div class="luz">' + V.map(v => '<button type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.700V17h8v-2.300A7 7 0 0 0 12 2zM9 19h6v1.500a1.500 1.500 0 0 1-1.500 1.500h-3A1.500 1.500 0 0 1 9 20.500z"/></svg>' + v + '</button>').join('') + '</div><p>Van: <b class="va">0</b></p>',
+      vivo(s, listo) { let t = 0; const b = $$('.luz button', s); b.forEach((x, i) => x.onclick = () => { const on = x.classList.toggle('on'); x.setAttribute('aria-pressed', on); t += on ? V[i] : -V[i]; $('.va', s).textContent = t; nota([on ? 660 : 440]); if (t === m) { b.forEach(y => y.disabled = true); listo(true); } }); } };
+  },
+  memoria(r, k) {
+    const m = baraja(PLAYA, r), v = m.slice(0, k), f = v[n(r, k)], ops = [f, m[k], m[k + 1]], q = baraja(v.filter(x => x !== f), r), o = baraja(ops, r);
+    return { tipo: 'Memoria', e: 'Decir los nombres en voz baja ayuda a acordarse.', html: '<h2>Mirá bien estas cosas</h2><div class="emo">' + v.map(x => '<span>' + x + '</span>').join('') + '</div><button type="button" class="gran">¡Ya las vi!</button>',
+      vivo(s, listo) { $('.gran', s).onclick = e => { e.target.remove(); $('h2', s).textContent = '¿Cuál falta?'; $('.emo', s).innerHTML = q.map(x => '<span>' + x + '</span>').join('') + '<u>?</u>'; $('.emo', s).insertAdjacentHTML('afterend', '<div class="ops tres">' + o.map(x => '<button type="button">' + x + '</button>').join('') + '</div>'); const b = $$('.ops button', s); b.forEach((x, i) => x.onclick = () => { const ok = o[i] === f; b.forEach(y => y.disabled = true); b[o.indexOf(f)].classList.add('bien'); if (!ok) x.classList.add('mal'); $('.emo u', s).textContent = f; listo(ok); }); }; } };
+  },
+  patron(r) {
+    const e3 = baraja(PLAYA, r).slice(0, 3), mol = [[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2]][n(r, 4)], sec = Array.from({ length: 6 }, (_, i) => e3[mol[i % mol.length]]), ok = e3[mol[6 % mol.length]];
+    const c = T.opcion('¿Cuál sigue?', [ok, ...e3.filter(x => x !== ok)], '¡Encontraste el patrón! Es algo que se repite.', r, 'tres', 'Patrones'); c.html = c.html.replace('</h2>', '</h2><div class="emo" style="font-size:clamp(32px,6vh,48px)">' + sec.map(x => '<span>' + x + '</span>').join('') + '<u>?</u></div>'); return c;
+  },
+  ordenar([t, pasos, e], r) {
+    let m = baraja(pasos, r); if (m.join() === pasos.join()) m = [...m.slice(1), m[0]];
+    return { tipo: 'Ordená los pasos', e, html: '<h2>' + esc(t) + '</h2><p>Tocalos en orden.</p><div class="pasos">' + m.map(x => '<button type="button" data-n="">' + esc(x) + '</button>').join('') + '</div>',
+      vivo(s, listo) { let k = 0, err = 0; $$('.pasos button', s).forEach((x, i) => x.onclick = () => { if (m[i] === pasos[k]) { x.dataset.n = ++k; x.classList.add('bien'); x.disabled = true; nota([440 + k * 110]); if (k === pasos.length) listo(err < 2); } else { err++; x.classList.remove('tiembla'); void x.offsetWidth; x.classList.add('tiembla'); nota([200]); } }); } };
+  },
+  dato() {
+    const L = (window.BIT_DATOS || {}).general || ['Un píxel es un puntito de color.'];
+    return { tipo: 'Dato de Bit', e: 'Contáselo a alguien hoy.', html: BIT + '<div class="dato">' + esc(saca(L, 'dato', 1, 0)) + '</div><div class="ops dos"><button type="button">¡No sabía!</button><button type="button">Ya lo sabía</button></div>',
+      vivo(s, listo) { const b = $$('.ops button', s); b.forEach(x => x.onclick = () => { b.forEach(y => y.disabled = true); x.classList.add('bien'); listo(true); }); } };
+  }
+};
+function deHoy(g) {
+  const r = k => azar(HOY + g + k);
+  if (g === 'chicos') { const q = k => { const x = saca(R.chicos, 'chicos', 2, k); return T.opcion(x[0], x[1], x[2], r('q' + k), 'tres', 'Elegí uno'); }; return [q(0), T.pixel(r(1), 3, 20), T.robot(r(2), 3, 2), T.memoria(r(3), 3), T.patron(r(4)), q(1), T.robot(r(6), 4, 3), T.pixel(r(7), 4, 15)]; }
+  const o = saca(R.op, 'op', 1, 0);
+  return [T.vf(saca(R.vf, 'vf', 1, 0)), T.robot(r(1), 5, 0, true), T.opcion(o[0], o[1], o[2], r(2), '', 'Elegí una'), T.pixel(r(3), 5, 7), T.dato(), T.luces(r(5)), T.memoria(r(6), 6), T.ordenar(saca(R.orden, 'orden', 1, 0), r(7))];
+}
+const COL = [['#0b7fab', '#0a4f78'], ['#c2410c', '#8a2c0d'], ['#6d3bd1', '#43208f'], ['#0a7a5c', '#07543f'], ['#b8225f', '#7a1440'], ['#1f56c9', '#163a86'], ['#a34a07', '#6f2f06'], ['#0f6f73', '#0b4a52'], ['#d2452f', '#7a2350']];
+const feed = $('#feed'); let cartas = [], aca = 0;
+const clave = i => G.g + i, cuantos = () => cartas.filter((_, i) => G.r[clave(i)] != null).length;
+function barra() { $('#av').innerHTML = cartas.map((_, i) => '<i class="' + (G.r[clave(i)] != null ? 'si' : '') + (i === aca ? ' ya' : '') + '"></i>').join(''); $('#av').setAttribute('aria-label', cuantos() + ' de ' + cartas.length + ' retos de hoy'); }
+function ir(i) { const s = $$('.c')[Math.max(0, Math.min(cartas.length, i))]; if (s) feed.scrollTo({ top: s.offsetTop, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+function panel(s, i, ok, nuevo) {
+  s.classList.add('hecho');
+  if (nuevo) $('.w', s).insertAdjacentHTML('beforeend', '<div class="pan" role="status"><b>' + (ok ? ['¡Eso!', '¡Muy bien!', '¡Crack!', '¡De una!'][i % 4] : 'Casi') + '</b><p>' + esc(cartas[i].e) + '</p><button type="button">Seguir ↓</button></div>');
+  else $('.w', s).innerHTML = '<span class="tipo">' + cartas[i].tipo + '</span><div class="pan"><b>Este ya lo hiciste</b><p>' + esc(cartas[i].e) + '</p><button type="button">Seguir ↓</button></div>';
+  const b = $('.pan button', s); b.onclick = () => ir(i + 1); const d = $('.baja', s); if (d) d.remove(); if (nuevo) $('.pan', s).scrollIntoView({ block: 'nearest' });
+}
+const figu = k => '<div class="figu" style="--f:' + FIG[k][1] + '"><span><svg viewBox="0 0 100 100" aria-hidden="true">' + FIG[k][3] + '</svg></span><b>' + FIG[k][0] + '</b></div>';
+function final() {
+  const s = $$('.c')[cartas.length], f = cartas.length - cuantos(), w = $('.w', s);
+  if (f) { w.innerHTML = BIT + '<h2>' + (f === 1 ? 'Te falta un reto' : 'Te faltan ' + f + ' retos') + '</h2><p>Cuando termines los ' + cartas.length + ' de hoy, te llevás una figurita.</p><button type="button" class="gran">Ir al que falta</button>'; $('.gran', s).onclick = () => ir(cartas.findIndex((_, i) => G.r[clave(i)] == null)); return; }
+  const nuevo = !G.hechos.includes(HOY); if (nuevo) { G.hechos.push(HOY); guarda(); }
+  const k = G.hechos.indexOf(HOY), bien = cartas.filter((_, i) => G.r[clave(i)]).length;
+  w.innerHTML = '<h2>¡Por hoy ya está!</h2>' + (k < FIG.length ? figu(k) + '<p>' + FIG[k][2] + '</p>' : '<p>Tenés el álbum completo. ¡Qué nivel!</p>') + '<div class="mis"><p><b>Misión sin pantalla:</b> ' + esc(saca(R.afuera, 'afuera', 1, 0)) + '</p></div><p>' + bien + ' de ' + cartas.length + ' bien. Mañana hay retos nuevos.</p><div class="fila"><button type="button" id="veralb">Ver mi álbum</button><a href="/#/">Volver al Rincón</a></div>';
+  $('#veralb').onclick = album;
+}
+function armar() {
+  cartas = deHoy(G.g); aca = 0;
+  feed.innerHTML = cartas.map((c, i) => '<section class="c" style="--a:' + COL[i][0] + ';--b:' + COL[i][1] + '" aria-label="Reto ' + (i + 1) + '"><div class="w"><span class="tipo">' + c.tipo + '</span>' + c.html + '</div>' + (i ? '' : '<span class="baja">Resolvé y deslizá ↑</span>') + '</section>').join('') + '<section class="c" style="--a:' + COL[8][0] + ';--b:' + COL[8][1] + '" aria-label="Final"><div class="w"></div></section>';
+  $$('.c').forEach((s, i) => {
+    vigia.observe(s); if (i === cartas.length) return;
+    if (G.r[clave(i)] != null) return panel(s, i, G.r[clave(i)], false);
+    let ya = false; cartas[i].vivo(s, ok => { if (ya) return; ya = true; G.r[clave(i)] = ok ? 1 : 0; guarda(); nota(ok ? [523, 659, 784] : [330, 262]); panel(s, i, ok, true); barra(); final(); });
+  });
+  barra(); final(); feed.scrollTop = 0; const p = cartas.findIndex((_, i) => G.r[clave(i)] == null); if (p) setTimeout(() => ir(p < 0 ? cartas.length : p), 60);
+}
+const vigia = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { aca = $$('.c').indexOf(e.target); barra(); } }), { root: feed, threshold: .6 });
+const hoja = $('#hoja'); let volvio;
+function cierra() { hoja.hidden = true; hoja.innerHTML = ''; if (volvio && volvio.isConnected) volvio.focus(); }
+function album() {
+  volvio = document.activeElement; const t = Math.min(G.hechos.length, FIG.length);
+  hoja.innerHTML = '<h2>Mi álbum</h2><p>Bichos de Uruguay · ' + t + ' de ' + FIG.length + '</p><div class="alb">' + FIG.map((f, k) => k < t ? '<button type="button" class="ver" style="padding:0;background:none" data-k="' + k + '">' + figu(k) + '</button>' : '<div class="figu no"><span>?</span><b>Día ' + (k + 1) + '</b></div>').join('') + '</div><p id="que" role="status">' + (t ? 'Tocá una figurita para saber más.' : 'Terminá los retos de hoy y ganás la primera.') + '</p><div class="fila"><button type="button" id="cer">Cerrar</button><button type="button" id="cam">Cambiar quién juega</button></div>';
+  hoja.hidden = false; $$('.ver', hoja).forEach(b => b.onclick = () => { $('#que').innerHTML = '<b>' + FIG[b.dataset.k][0] + '.</b> ' + FIG[b.dataset.k][2]; }); $('#cer').onclick = cierra; $('#cam').onclick = quien; $('#cer').focus();
+}
+function quien() {
+  hoja.innerHTML = '<div class="quien">' + BIT + '<h2>¿Quién juega?</h2><button type="button" class="g" data-g="chicos">Los más chicos<small>De 4 a 7 años, casi todo con dibujos</small></button><button type="button" class="g" data-g="grandes">Los más grandes<small>Desde 8 años (y las familias también)</small></button><p>8 retos cortitos por día. Y después, ¡a jugar afuera!</p></div>';
+  hoja.hidden = false; $$('.g', hoja).forEach(b => b.onclick = () => { G.g = b.dataset.g; guarda(); nota([523, 784]); cierra(); armar(); });
+}
+$('#alb').onclick = album; $$('#pc button').forEach(b => b.onclick = () => ir(aca + +b.dataset.ir));
+addEventListener('keydown', e => { if (!hoja.hidden) { if (e.key === 'Escape' && G.g) cierra(); return; } if (['ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); ir(aca + 1); } if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); ir(aca - 1); } });
+addEventListener('resize', () => { const s = $$('.c')[aca]; if (s) feed.scrollTop = s.offsetTop; });
+if (location.protocol === 'file:') $('#vol').href = '../index.html';
+window.__c = { get cartas() { return cartas; }, G, deHoy, T, azar };
+if (G.g) armar(); else quien();
+</script>
+</body>
+</html>

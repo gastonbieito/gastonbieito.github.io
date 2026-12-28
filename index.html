@@ -449,8 +449,13 @@ html:has(.modal:not([hidden])) body,html:has(.cineM:not([hidden])) body{overflow
 .compu .acc button{background:linear-gradient(135deg,#9b7bff,#7b5cf0);color:#fff}
 /* En el celu, cada juego muestra un candadito "Solo en la compu" */
 html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';display:inline-block;margin-bottom:5px;padding:2px 9px;border-radius:999px;background:rgba(36,32,74,.08);color:var(--dim);font:800 11px Nunito,'Segoe UI',sans-serif}
-.solopc .game:not([data-celu]) .info::before{content:'💻 Solo en la compu';display:inline-block;margin-bottom:5px;padding:2px 9px;border-radius:999px;background:rgba(36,32,74,.08);color:var(--dim);font:800 11px Nunito,'Segoe UI',sans-serif}
-.solopc .game:not([data-celu]) .play{display:none}
+.solopc .game:not([data-celu]):not([data-ambos]) .info::before{content:'💻 Solo en la compu';display:inline-block;margin-bottom:5px;padding:2px 9px;border-radius:999px;background:rgba(36,32,74,.08);color:var(--dim);font:800 11px Nunito,'Segoe UI',sans-serif}
+.solopc .game:not([data-celu]):not([data-ambos]) .play{display:none}
+/* Galería de arte en el inicio */
+.galK{display:flex;align-items:center;gap:22px;margin:0 0 26px;padding:16px 24px 16px 16px;border-radius:28px;background:#24204a;color:#fff;text-decoration:none;box-shadow:0 14px 34px rgba(36,32,74,.24)}.galK .gf{display:flex;flex:none}.galK img{width:104px;height:104px;object-fit:cover;border:5px solid #fff;border-radius:6px;background:#cfd6ea}.galK img+img{margin-left:-34px}.galK img:nth-child(1){transform:rotate(-5deg)}.galK img:nth-child(3){transform:rotate(5deg)}.galK b{display:block;font-size:clamp(22px,3vw,32px);line-height:1.1}.galK b+span{display:block;margin-top:4px;color:#d9d6f5}
+@media (max-width:560px){.galK{gap:14px;padding:12px 14px}.galK img{width:62px;height:62px;border-width:3px}.galK img+img{margin-left:-24px}}
+/* Baúl: los juegos de años anteriores, abajo de los de este año */
+.baul{margin-top:44px;padding-top:6px;border-top:3px dashed var(--line)}.baul h2{margin:22px 0 2px}.baul .sub{margin-bottom:16px}
 /* juego que todavía no abre: tarjeta rota */
 .game.bug .cover{background:#120c24;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 2px,transparent 2px 4px),linear-gradient(135deg,#1b1240,#0b0716);overflow:hidden}
 .game.bug .ct{position:relative;color:#fff;font-family:ui-monospace,Consolas,monospace;letter-spacing:2px;text-shadow:2px 0 #ff2a6d,-2px 0 #05d9e8;animation:glitchT 2.4s steps(1) infinite}
@@ -559,6 +564,7 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
 <script src="cine.js"></script>
 <script src="casillero.js"></script>
 <script src="carta.js"></script>
+<script src="verano.js"></script>
 <script src="acto.js"></script>
 <script>
 (function () {
@@ -575,16 +581,20 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
   D.colegios.forEach(function (c) { c.clases.forEach(function (k) { k.juegos.forEach(function (j) { ALL.push({ j: j, c: c, k: k }); }); }); });
   // Juegos con hora de apertura (abre): hasta esa hora la tarjeta sale rota, sin nombre ni pistas (glitch.js de esta página).
   var BUG = []; ALL.forEach(function (x) { var j = x.j; if (j.abre && Date.now() < Date.parse(j.abre)) { j.bug = Date.parse(j.abre); j.nuevo = false; BUG.push(j); if (j.sorpresa === 'regalo') { var ha = new Date(j.bug); j.titulo = 'Un regalo para ' + x.k.nombre; j.desc = 'Se abre a las ' + ha.getHours() + ':' + String(ha.getMinutes()).padStart(2, '0') + '. ¿Qué habrá adentro?'; x.k.regalo = true; } else { j.titulo = 'ERR0R'; j.desc = 'Señal perdida…'; x.k.bug = true; } } });
+  // Baúl: los juegos con "baul": año pasan a una sección aparte de su clase desde la fecha "baulDesde" de juegos.json (probar con ?fecha=2027-03-01).
+  var FE = /[?&]fecha=(\d{4}-\d\d-\d\d)/.exec(location.search), HOY = FE ? Date.parse(FE[1] + 'T12:00:00') : Date.now();
+  var enBaul = function (j) { return !!j.baul && !!D.baulDesde && HOY >= Date.parse(D.baulDesde + 'T00:00:00'); };
+  var deHoy = function (k) { return k.juegos.filter(function (j) { return !enBaul(j); }); };
   var find = function (slug, where) { return ALL.filter(function (x) { return x.j.slug === slug && (!where || x.c.id + '/' + x.k.id === where); })[0]; };
   var norm = function (s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
   // Escudo de cada colegio (img/escudo-<id>.png).
   var ESCUDOS = { scjm: 'Colegio del Sagrado Corazón de Jesús y de María', mta: 'Colegio MTA Schoenstatt' };
-  var escudo = function (c, cls) { return ESCUDOS[c.id] ? '<img class="' + cls + '" src="img/escudo-' + c.id + '.png" alt="Escudo del ' + esc(ESCUDOS[c.id]) + '">' : ''; };
+  var escudo = function (c, cls) { return ESCUDOS[c.id] ? '<img class="' + cls + '" src="img/escudo-' + c.id + '.webp" alt="Escudo del ' + esc(ESCUDOS[c.id]) + '">' : ''; };
   var STAR = function (on) { return '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.5l1.3-6.6L2.5 9.3l6.6-.8z" fill="' + (on ? '#ffd23f' : '#e3e8f7') + '" stroke="' + (on ? '#d6a800' : '#c9d3f0') + '" stroke-width="1.5" stroke-linejoin="round"/></svg>'; };
   function card(x, o) {
     o = o || {};
     var j = x.j, nv = j.nuevo === true || (typeof j.nuevo === 'string' && Date.now() < Date.parse(j.nuevo + 'T00:00:00') + 7 * 864e5);
-    return '<a class="tile game' + (j.bug ? (j.sorpresa === 'regalo' ? ' bug regalo' : ' bug') : '') + '" href="' + esc(j.href) + '" data-slug="' + esc(j.slug) + '" data-where="' + x.c.id + '/' + x.k.id + '"' + (j.celu ? ' data-celu' : '') + (j.bug ? ' data-abre="' + j.bug + '"' : '') + '>' + cover(j) +
+    return '<a class="tile game' + (j.bug ? (j.sorpresa === 'regalo' ? ' bug regalo' : ' bug') : '') + '" href="' + esc(j.href) + '" data-slug="' + esc(j.slug) + '" data-where="' + x.c.id + '/' + x.k.id + '"' + (j.celu ? ' data-celu' : j.ambos ? ' data-ambos' : '') + (j.bug ? ' data-abre="' + j.bug + '"' : '') + '>' + cover(j) +
       '<span class="play"><svg viewBox="0 0 20 20"><path d="M4 2 L18 10 L4 18Z" fill="#24204a"/></svg></span>' +
       '<div class="info"><div class="d">' + esc(j.desc) + '</div>' +
       ((nv && !o.go) || o.where ? '<div class="tags">' + (o.go ? '' : nv ? '<span class="badge">NUEVO</span>' : '') +
@@ -594,7 +604,7 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
   // Tarjetita de "Seguir jugando": portada en miniatura, nombre y clase (sin el colegio si ya está elegido).
   function recCard(x, sinCole) {
     var j = x.j;
-    return '<a class="tile game rec' + (j.bug ? ' bug' : '') + '" href="' + esc(j.href) + '" data-slug="' + esc(j.slug) + '" data-where="' + x.c.id + '/' + x.k.id + '"' + (j.celu ? ' data-celu' : '') + ' style="--k:' + x.k.color + '">' + cover(j) +
+    return '<a class="tile game rec' + (j.bug ? ' bug' : '') + '" href="' + esc(j.href) + '" data-slug="' + esc(j.slug) + '" data-where="' + x.c.id + '/' + x.k.id + '"' + (j.celu ? ' data-celu' : j.ambos ? ' data-ambos' : '') + ' style="--k:' + x.k.color + '">' + cover(j) +
       '<span class="play"><svg viewBox="0 0 20 20"><path d="M4 2 L18 10 L4 18Z" fill="#24204a"/></svg></span>' +
       '<div class="info"><span class="rw"><i style="background:' + x.k.color + '"></i>' + esc(sinCole ? x.k.nombre : x.c.nombre + ' · ' + x.k.nombre) + '</span></div></a>';
   }
@@ -631,7 +641,7 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
   var compu = document.createElement('div'); compu.className = 'modal compu'; compu.hidden = true; document.body.appendChild(compu);
   compu.addEventListener('click', function (e) { if (e.target === compu || e.target.closest('[data-close]')) compu.hidden = true; });
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a.game,a.mini'); if (!a || !CELU() || a.hasAttribute('data-celu')) return;
+    var a = e.target.closest && e.target.closest('a.game,a.mini'); if (!a || !CELU() || a.hasAttribute('data-celu') || a.hasAttribute('data-ambos')) return;
     e.preventDefault(); e.stopPropagation();
     compu.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-label="Juego para la compu"><button class="x" type="button" data-close aria-label="Cerrar">×</button>' +
       '<div class="ico" aria-hidden="true">💻</div><h3>Este juego es solo para la compu</h3><p>Se juega con teclado y mouse. Abrilo desde una compu, en la clase o en casa.</p>' +
@@ -660,7 +670,7 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
   function clasesHTML(c) {
     return '<div class="grid classes">' + c.clases.map(function (k) {
       return '<a class="tile klass' + (k.bug ? ' bug-k' : '') + (k.regalo ? ' regalo-k' : '') + (k.nombre.length > 8 ? ' largo' : '') + (claro(k.color) ? ' claro' : '') + '" href="#/' + c.id + '/' + k.id + '" data-clase="' + c.id + '/' + k.id + '" style="background:' + k.color + ';--k:' + k.color + '"><div class="big">' + esc(k.nombre) + '</div><div class="det">' + esc(k.detalle) + '</div>' +
-        '<span class="count">' + plural(k.juegos.length) + '</span>' + (ARTE_CLASE[c.id + '/' + k.id] ? '<span class="arteK" aria-hidden="true"><svg viewBox="0 0 150 100">' + ARTE_CLASE[c.id + '/' + k.id] + '</svg></span>' : '<div class="stack">' + k.juegos.slice(0, 3).map(function (j) { return '<i style="background:' + j.color + '">' + esc(j.titulo.charAt(0)) + '</i>'; }).join('') + '</div>') + '</a>';
+        '<span class="count">' + plural(deHoy(k).length) + '</span>' + (ARTE_CLASE[c.id + '/' + k.id] ? '<span class="arteK" aria-hidden="true"><svg viewBox="0 0 150 100">' + ARTE_CLASE[c.id + '/' + k.id] + '</svg></span>' : '<div class="stack">' + k.juegos.slice(0, 3).map(function (j) { return '<i style="background:' + j.color + '">' + esc(j.titulo.charAt(0)) + '</i>'; }).join('') + '</div>') + '</a>';
     }).join('') + '</div>';
   }
   // Saludo del inicio: cambia cada día.
@@ -700,13 +710,15 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
     setCrumbs([['Inicio', '#/']]);
     var MIO = miColegio(), mio = function (x) { return !MIO || x.c.id === MIO.id; };
     var rec = ls.get('portalRecientes', []).filter(function (r) { return Date.now() - (r.t || 0) < 5 * 864e5; }).map(function (r) { return find(r.s, r.w); }).filter(Boolean).filter(mio).slice(0, 3);
-    var html = (PERFIL && PERFIL.img ? '<h1 class="hola" style="--fav:' + PERFIL.color + '"><button class="yo" type="button" data-perfil aria-label="Cambiar mi perfil">' + avHTML(PERFIL) + '</button><span>¡Hola, <mark>' + esc(PERFIL.n) + '</mark>! ' + esc(saludo()) + '</span></h1>' : '<h1>¡Hola! ' + esc(saludo()) + '</h1>') + '<p class="sub">' + (MIO ? 'Elegí tu clase, o seguí donde lo dejaste.' : 'Para empezar, elegí tu colegio.') + '</p>';
+    var html = (PERFIL && PERFIL.img ? '<h1 class="hola" style="--fav:' + PERFIL.color + '"><button class="yo" type="button" data-perfil aria-label="Cambiar mi perfil">' + avHTML(PERFIL) + '</button><span>¡Hola, <mark>' + esc(PERFIL.n) + '</mark>! ' + esc(saludo()) + '</span></h1>' : '<h1>¡Hola! ' + esc(saludo()) + '</h1>') + '<p class="sub">' + (MIO ? 'Elegí tu clase, o seguí donde lo dejaste.' : window.VERANO ? 'Jugá los retos de hoy, o elegí tu colegio.' : 'Para empezar, elegí tu colegio.') + '</p>' +
+      // Galería de arte: aparece sola cuando "galeria" en juegos.json tenga enlace.
+      (D.galeria && D.galeria.url ? '<a class="galK" href="' + esc(D.galeria.url) + '"><span class="gf">' + (D.galeria.tapas || []).slice(0, 3).map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy">'; }).join('') + '</span><span><b>Galería de arte</b><span>' + esc(D.galeria.texto || 'Las fotos que sacamos en clase.') + '</span></span></a>' : '');
     if (rec.length) html += '<h2 style="margin-top:6px">Seguir jugando</h2><div class="grid recent">' + rec.map(function (x) { return recCard(x, !!MIO); }).join('') + '</div><h2>Atajos</h2>';
     if (MIO) html += '<div class="bar"><label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#6b6790" stroke-width="2.6"/><path d="M15.5 15.5 L21 21" stroke="#6b6790" stroke-width="2.6" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscar un juego" autocomplete="off" aria-label="Buscar un juego"><kbd>/</kbd></label>' +
       D.colegios.filter(function (c) { return !MIO || c.id === MIO.id; }).map(function (c) { return c.clases.map(function (k) { return '<a class="chip" href="#/' + c.id + '/' + k.id + '" data-clase="' + c.id + '/' + k.id + '"><i style="background:' + k.color + '"></i>' + esc(c.nombre + ' · ' + k.nombre) + '</a>'; }).join(''); }).join('') + '</div>';
     if (MIO) html += '<div id="results"></div><div id="schools">' + clasesHTML(MIO) + minisHTML() + '</div>';
     else html += '<div id="results"></div><div id="schools" class="grid schools">' + D.colegios.map(function (c) {
-      var n = c.clases.reduce(function (s, k) { return s + k.juegos.length; }, 0);
+      var n = c.clases.reduce(function (s, k) { return s + deHoy(k).length; }, 0);
       return '<a class="tile school" href="#/' + c.id + '" data-colegio="' + c.id + '" style="background:' + c.color + ';--k:' + c.color + '"><div class="big">' + esc(c.nombre) + '</div><div class="place">' + esc(c.lugar) + '</div><span class="count">' + plural(n) + '</span>' + (ESCUDOS[c.id] ? '<span class="medal">' + escudo(c, 'esc') + '</span>' : '') + '</a>';
     }).join('') + '</div>';
     app.innerHTML = html;
@@ -729,10 +741,12 @@ html:not(.solopc) .game[data-celu] .info::before{content:'📱 Solo en el celu';
   }
   function klass(c, k) {
     ls.set('portalClase', c.id + '/' + k.id);
+    var js = deHoy(k), anios = {}; k.juegos.filter(enBaul).forEach(function (j) { (anios[j.baul] = anios[j.baul] || []).push(j); });
     setCrumbs([['Inicio', '#/'], [c.nombre, '#/' + c.id, escudo(c, 'ce')], [k.nombre, '#/' + c.id + '/' + k.id]]);
-    app.innerHTML = '<h1 class="tit">' + escudo(c, 'te') + esc(c.nombre) + ' · ' + esc(k.nombre) + '</h1><p class="sub">' + esc(k.detalle) + ' · ' + plural(k.juegos.length) + (CELU() ? '' : ' · con las teclas 1 a ' + Math.min(9, k.juegos.length) + ' se abre cada juego') + '</p><div class="grid games">' +
-      k.juegos.map(function (j, i) { return card({ j: j, c: c, k: k }, { key: i < 9 ? String(i + 1) : '' }); }).join('') + '</div>';
-    if (window.cinePoner) cinePoner(app.querySelector('.grid.games'), c.id + '/' + k.id); // película de la clase, con contraseña (cine.js)
+    app.innerHTML = '<h1 class="tit">' + escudo(c, 'te') + esc(c.nombre) + ' · ' + esc(k.nombre) + '</h1><p class="sub">' + esc(k.detalle) + ' · ' + plural(js.length) + (CELU() || !js.length ? '' : ' · con las teclas 1 a ' + Math.min(9, js.length) + ' se abre cada juego') + '</p><div class="grid games">' +
+      js.map(function (j, i) { return card({ j: j, c: c, k: k }, { key: i < 9 ? String(i + 1) : '' }); }).join('') + '</div>' +
+      Object.keys(anios).sort().reverse().map(function (a) { return '<section class="baul"><h2>📦 Baúl ' + esc(a) + '</h2><p class="sub">Recuerdos y juegos de ese año. Siguen andando.</p><div class="grid games">' + anios[a].map(function (j) { return card({ j: j, c: c, k: k }); }).join('') + '</div></section>'; }).join('');
+    if (window.cinePoner) cinePoner(app.querySelector('.baul .grid.games') || app.querySelector('.grid.games'), c.id + '/' + k.id); // película de la clase, con contraseña (cine.js)
     if (window.casilleroPoner) casilleroPoner(app.querySelector('.grid.games'), c.id + '/' + k.id); // Mi casillero, en la compu arriba de los juegos (abajo de la peli); en el celu abajo de todo (casillero.js)
     document.title = c.nombre + ' ' + k.nombre + ' · Rincón Digital';
   }

@@ -5,7 +5,7 @@
   var m = /[?&]fecha=([\d\-T:]+)/.exec(location.search);
   var ahora = function () { return m ? new Date(m[1].length > 10 ? m[1] : m[1] + 'T09:00') : new Date(); };
   var H0 = ahora();
-  if (H0 < new Date(2026, 11, 12) || H0 >= new Date(2027, 0, 1)) return;
+  if (window.VERANO || H0 < new Date(2026, 11, 12) || H0 >= new Date(2027, 0, 1)) return;
   var VAC = new Date(2026, 11, 19, 0, 0, 0); // el viernes 18 es el último día
   var INI = new Date(2026, 2, 2);
   var DIAS = [
